@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lộ trình Phát triển Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<style>
+/* Layout: one vertical spine of main topics (top → bottom = learning order); subtopics branch left/right; five phases color-coded by stack. */
+:root{
+  --bg:#f2f4f1; --surface:#ffffff; --surface2:#edf0eb; --text:#15201a; --muted:#57635d; --border:#dbe0d8; --border-strong:#c3cbc1;
+  --spine:#9aa69f; --done:#2c7a3b; --done-soft:#e1efdf; --on-strong:#ffffff;
+  --p1:#c2410c; --p1s:#fde9dd; --p2:#2455c3; --p2s:#e4ebfa; --p3:#a16207; --p3s:#faf0cf; --p4:#0e7490; --p4s:#daf0f5; --p5:#2c7a3b; --p5s:#e1efdf;
+  --shadow:0 1px 0 rgba(20,40,28,.04),0 8px 22px -12px rgba(20,40,28,.18);
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c110f; --surface:#131916; --surface2:#19211d; --text:#e2e9e4; --muted:#96a29c; --border:#25302a; --border-strong:#34403a;
+    --spine:#4d5a53; --done:#7cc777; --done-soft:#17301b; --on-strong:#0b140e;
+    --p1:#fb8a5a; --p1s:#3a1d10; --p2:#82a7f5; --p2s:#18233b; --p3:#e8b84f; --p3s:#33280c; --p4:#5ccfe6; --p4s:#0f2c33; --p5:#7cc777; --p5s:#17301b;
+    --shadow:0 1px 0 rgba(0,0,0,.25),0 10px 26px -14px rgba(0,0,0,.6); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c110f; --surface:#131916; --surface2:#19211d; --text:#e2e9e4; --muted:#96a29c; --border:#25302a; --border-strong:#34403a;
+  --spine:#4d5a53; --done:#7cc777; --done-soft:#17301b; --on-strong:#0b140e;
+  --p1:#fb8a5a; --p1s:#3a1d10; --p2:#82a7f5; --p2s:#18233b; --p3:#e8b84f; --p3s:#33280c; --p4:#5ccfe6; --p4s:#0f2c33; --p5:#7cc777; --p5s:#17301b;
+  --shadow:0 1px 0 rgba(0,0,0,.25),0 10px 26px -14px rgba(0,0,0,.6); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"calt" 0,"liga" 0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--p2);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--border);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.top .name{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:9px;margin-right:auto}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--text);color:var(--bg);display:grid;place-items:center;font:700 .7rem var(--mono)}
+.bar{width:200px;height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--done);transition:width .4s}
+.bartxt{font:600 .76rem var(--mono);color:var(--muted);min-width:76px}
+.btn{border:1px solid var(--border-strong);background:var(--surface);border-radius:9px;padding:.4em .85em;font-size:.86rem;font-weight:500;display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface2);border-color:var(--muted)}
+.btn.primary{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
+.btn.primary:hover{opacity:.9;background:var(--text)}
+.btn.sm{padding:.3em .65em;font-size:.8rem}
+
+.hero{padding-block:44px 8px}
+.eyebrow{font:600 .74rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:.3em 0 .25em;text-wrap:balance}
+.lead{font-size:1.08rem;color:var(--muted);max-width:64ch;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin:20px 0 0;padding:0;list-style:none;font:500 .82rem var(--mono);color:var(--muted)}
+.stats b{color:var(--text);font-size:1.1rem;margin-right:5px}
+
+.controls{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;margin:28px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.ctl-label{font:600 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.weeks{display:flex;flex-wrap:wrap;gap:5px}
+.weeks button{border:1px solid var(--border);background:var(--surface2);border-radius:8px;padding:.28em .6em;font:600 .76rem var(--mono);color:var(--muted)}
+.weeks button:hover{border-color:var(--border-strong);color:var(--text)}
+.weeks button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.8rem;color:var(--muted);align-items:center}
+.lg{display:inline-flex;align-items:center;gap:7px}
+.lg i{display:inline-block;width:22px;height:14px;border-radius:4px;border:1.5px solid var(--border-strong);background:var(--surface)}
+.lg i.m{background:var(--p2s);border:2px solid var(--p2)}
+.lg i.ex{border-style:dashed}
+.lg i.qz{border-style:dotted;border-width:2px}
+.lg i.ok{background:var(--done);border-color:var(--done)}
+.hint{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+
+/* ---------- map ---------- */
+.map{position:relative;padding-block:24px 40px}
+#wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+#wires path{fill:none}
+#wires .spine{stroke:var(--spine);stroke-width:3;stroke-linecap:round}
+#wires .w{stroke-width:1.6;stroke-dasharray:5 5;opacity:.75;transition:opacity .2s}
+#wires .w.dim{opacity:.12}
+.p1{--pc:var(--p1);--pcs:var(--p1s)}.p2{--pc:var(--p2);--pcs:var(--p2s)}.p3{--pc:var(--p3);--pcs:var(--p3s)}.p4{--pc:var(--p4);--pcs:var(--p4s)}.p5{--pc:var(--p5);--pcs:var(--p5s)}
+#wires .w{stroke:var(--pc)}
+
+.phase{position:relative;z-index:1;display:flex;justify-content:center;margin:64px 0 6px}
+.phase:first-child{margin-top:8px}
+.pill{display:flex;align-items:center;gap:12px;background:var(--bg);border:2px solid var(--pc);border-radius:16px;padding:10px 16px 10px 12px;max-width:100%}
+.pill .no{width:34px;height:34px;border-radius:10px;background:var(--pc);color:var(--on-strong);display:grid;place-items:center;font:700 .9rem var(--mono);flex:none}
+.pill h2{margin:0;font-size:1.12rem;letter-spacing:-.015em;line-height:1.25}
+.pill small{display:block;font:500 .74rem var(--mono);color:var(--muted);margin-top:2px}
+
+.row{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 250px minmax(0,1fr);column-gap:72px;align-items:center;margin:34px 0}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.col.L{align-items:flex-end}
+.col.R{align-items:flex-start}
+
+.node{position:relative;display:flex;align-items:stretch;background:var(--surface);border:1.5px solid var(--border-strong);border-radius:10px;max-width:270px;transition:border-color .15s,transform .15s,box-shadow .15s,opacity .2s}
+.node a{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:7px 12px 7px 4px;text-decoration:none;min-width:0;border-radius:0 10px 10px 0}
+.node .t{font-size:.86rem;font-weight:500;line-height:1.35}
+.node .meta{display:flex;gap:6px;align-items:center;font:600 .64rem var(--mono);color:var(--muted);letter-spacing:.04em}
+.node .meta .src{padding:0 4px;border-radius:4px;background:var(--surface2)}
+.node .meta .kind{padding:0 5px;border-radius:4px;background:var(--pcs);color:var(--pc)}
+.node:hover{border-color:var(--pc);transform:translateY(-1px);box-shadow:var(--shadow)}
+.node.ex{border-style:dashed}
+.node.qz{border-style:dotted;border-width:2px}
+.chk{flex:none;width:34px;border:0;background:none;display:grid;place-items:center;border-radius:10px 0 0 10px}
+.chk::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid var(--border-strong);background:var(--surface);transition:.15s}
+.chk:hover::before{border-color:var(--done)}
+.node.done{border-color:var(--done);background:var(--done-soft)}
+.node.done .chk::before{background:var(--done) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--done)}
+.node.done .t{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--done) 60%,transparent)}
+
+.node.main{width:250px;max-width:none;background:var(--pcs);border:2px solid var(--pc);border-radius:12px;box-shadow:var(--shadow)}
+.node.main a{padding:11px 14px 11px 4px}
+.node.main .t{font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.node.main .meta{color:var(--pc)}
+.node.main .chk{width:40px}
+.node.main .chk::before{width:18px;height:18px}
+.node.main .count{margin-left:auto;color:var(--muted)}
+.node.main.done{background:var(--pcs);border-color:var(--done)}
+
+.node.dim{opacity:.22}
+.node.exam{box-shadow:0 0 0 2px #e0b43a,var(--shadow)}
+.node .meta .xtag{padding:0 5px;border-radius:4px;background:#f6d36b;color:#3b2a00;font-weight:700}
+.lg i.xm{border:2px solid #e0b43a;box-shadow:0 0 0 1px #e0b43a}
+.exam-cta{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0 0;padding:14px 16px;border:2px solid #e0b43a;border-radius:12px;background:color-mix(in srgb,#f6d36b 14%,var(--surface))}
+.exam-cta b{font-size:1rem}.exam-cta p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+.exam-cta .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.xon{background:#e0b43a;border-color:#e0b43a;color:#1d1500}
+.node.pulse{animation:pulse 1.4s ease-out 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+/* ---------- docs by week ---------- */
+.docs{padding-block:40px 80px;border-top:1px solid var(--border)}
+.docs h2{font-size:1.5rem;letter-spacing:-.02em;margin:0 0 4px}
+.docs p.sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.wcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.wcard .wn{font:700 .72rem var(--mono);color:var(--pc);letter-spacing:.06em}
+.wcard b{font-size:.95rem;line-height:1.35}
+.wcard .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.wcard .none{font-size:.78rem;color:var(--muted)}
+footer{color:var(--muted);font-size:.8rem;padding-block:0 40px}
+
+@media (max-width: 900px){
+  .row{grid-template-columns:minmax(0,1fr);row-gap:8px;margin:22px 0}
+  .row .node.main{order:-1;width:100%}
+  .col,.col.L,.col.R{align-items:stretch;margin-left:20px;padding-left:16px;border-left:2px dashed color-mix(in srgb,var(--pc) 55%,transparent)}
+  .col:empty{display:none}
+  .node{max-width:none}
+  .phase{justify-content:flex-start;margin-top:44px}
+  #wires{display:none}
+  .bar{width:120px}
+}
+@media (max-width: 560px){
+  .top .name span.full{display:none}
+  .controls{padding:14px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <div class="name"><span class="logo">WAD</span><span class="full">Lộ trình Phát triển ứng dụng Web</span></div>
+    <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+    <span class="bartxt" id="barTxt">0/0</span>
+    <button class="btn primary sm" id="resume">Tiếp tục học →</button>
+    <button class="btn sm" id="theme" aria-label="Đổi giao diện sáng/tối">◐</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Phát triển ứng dụng Web · Tuần 01 → 11</div>
+    <h1>Lộ trình học</h1>
+    <p class="lead">Toàn bộ slide của thầy, sắp lại thành một đường đi: từ HTML/CSS, qua JavaScript và React, đến backend Node.js, Express và triển khai bằng Docker. Đi theo trục giữa từ trên xuống; các nhánh trái/phải là mục con, học theo thứ tự nào cũng được. Bấm vào một ô để mở đúng chỗ trong trang học.</p>
+    <ul class="stats" id="stats"></ul>
+    <div class="controls">
+      <div>
+        <div class="ctl-label">Lọc theo tuần</div>
+        <div class="weeks" id="weeks"></div>
+      </div>
+      <div>
+        <div class="ctl-label">Chú thích</div>
+        <div class="legend">
+          <span class="lg"><i class="m"></i>Chủ đề chính</span>
+          <span class="lg"><i></i>Mục con</span>
+          <span class="lg"><i class="ex"></i>Bài tập</span>
+          <span class="lg"><i class="qz"></i>Quiz / ôn tập</span>
+          <span class="lg"><i class="ok"></i>Đã học</span>
+          <span class="lg"><i class="xm"></i>Liên quan đề thi cuối kỳ</span>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Bấm vòng tròn bên trái mỗi ô để đánh dấu đã học. Tiến độ lưu trong trình duyệt này. Ô có nhãn <b>PDF</b> mở thẳng trang slide (Tuần 01 chưa có trang học riêng).</p>
+    <div class="exam-cta"><div><b>Ôn thi cuối kỳ</b><p>Ô viền vàng có nhãn THI là phần bài giảng liên quan trực tiếp đến đề ôn tập mẫu (SPA routing, race condition, 401/403, realtime, upload).</p></div><div class="acts"><button class="btn sm" id="examOnly" type="button" aria-pressed="false">Chỉ hiện phần thi</button><a class="btn primary sm" href="OnTap_CuoiKy.html">Mở trang ôn tập + giải đề →</a></div></div>
+  </header>
+
+  <div class="map" id="map"><svg id="wires" aria-hidden="true"></svg></div>
+</div>
+
+<section class="docs">
+  <div class="wrap">
+    <h2>Tài liệu theo tuần</h2>
+    <p class="sub">Mở nhanh trang học tương tác hoặc slide gốc của từng tuần.</p>
+    <div class="wk" id="wk"></div>
+  </div>
+</section>
+<footer><div class="wrap">Nội dung lấy từ slide môn Phát triển ứng dụng Web (Tuần 01–11) và các trang học trong thư mục này.</div></footer>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+};
+
+/* ---------- files ---------- */
+const PDF = { 1: "Tuan01_p2_HTML, CSS basic.pdf", 2: "Tuan02_ResponsiveDesign.pdf", 3: "Tuan03_JavaScript - basic.pdf", 4: "Tuan04_JavaScript - advanced.pdf", 5: "Tuan05_ReactJS - p1.pdf", 6: "Tuan06_ReactJS - p2.pdf", 7: "Tuan07_ReactJS - p3.pdf", 8: "Tuan08_ReactJS - p4.pdf", 9: "Tuan09 - Node.js.pdf", 10: "Tuan10_Backend_ExpressJS.pdf", 11: "Tuan11_Adv._Backend_ExpressJS.pdf" };
+const PAGE = { 2: "Tuan02_ResponsiveDesign.html", 3: "Tuan03_JavaScript_Basic.html", 4: "Tuan04_JavaScript_Advanced.html", 5: "Tuan05_ReactJS_Part1.html", 6: "Tuan06_ReactJS_Part2.html", 7: "Tuan07_ReactJS_Part3.html", 8: "Tuan08_ReactJS_Part4.html", 9: "Tuan09-Nodejs-HocTap.html", 10: "Tuan10_Backend_ExpressJS.html", 11: "Tuan11_Adv_Backend_ExpressJS.html" };
+const QUIZ = "WAD_Quiz_01-04.html";
+const WEEK_NAME = { 1: "HTML & CSS cơ bản", 2: "Responsive Design", 3: "Semantic HTML, JavaScript cơ bản, DOM, Form", 4: "JavaScript nâng cao", 5: "ReactJS phần 1", 6: "ReactJS phần 2", 7: "ReactJS phần 3", 8: "ReactJS phần 4", 9: "Node.js & Express", 10: "Backend Express: session, auth, CSDL, REST", 11: "Express nâng cao: tìm kiếm, upload, realtime, Docker" };
+
+/* link spec: "pdf:N" (slide page N of that week) · "#id" (anchor in the week's page) · "~text" (scroll-to-text in the week's page) · "quiz:NN" */
+function resolve(spec, w) {
+  if (spec.startsWith("pdf:")) return { href: encodeURI(PDF[w]) + "#page=" + spec.slice(4), src: "PDF", tip: `Slide Tuần ${pad(w)}, trang ${spec.slice(4)}` };
+  if (spec.startsWith("quiz:")) return { href: QUIZ + "#quiz-" + spec.slice(5), src: "QUIZ", tip: `Quiz ${spec.slice(5)} (Moodle)` };
+  if (spec.startsWith("~")) return { href: PAGE[w] + "#:~:text=" + encodeURIComponent(spec.slice(1)).replace(/-/g, "%2D"), src: null, tip: `Trang học Tuần ${pad(w)}` };
+  return { href: PAGE[w] + spec, src: null, tip: `Trang học Tuần ${pad(w)}` };
+}
+const pad = (n) => String(n).padStart(2, "0");
+
+/* ---------- roadmap data ---------- */
+// sub item: [title, spec, kind?, week?]  kind: "ex" = bài tập, "qz" = quiz/ôn tập
+const PHASES = [
+  { title: "Nền tảng HTML & CSS", weeks: "Tuần 01 · 03", topics: [
+    { t: "HTML cơ bản", w: 1, go: "pdf:2",
+      L: [["Cấu trúc tài liệu HTML", "pdf:6"], ["Thẻ định dạng văn bản", "pdf:8"], ["Ký tự đặc biệt (entity)", "pdf:13"], ["Danh sách ol, ul, dl", "pdf:16"]],
+      R: [["Hình ảnh & image map", "pdf:15"], ["Liên kết & URL tương đối", "pdf:19"], ["Bảng, colspan / rowspan", "pdf:25"]] },
+    { t: "CSS cơ bản", w: 1, go: "pdf:32",
+      L: [["Cú pháp CSS & đơn vị đo", "pdf:34"], ["3 cách nhúng CSS & độ ưu tiên", "pdf:38"], ["Các loại selector", "pdf:43"], ["Specificity & kế thừa", "pdf:44"]],
+      R: [["Pseudo-class & pseudo-element", "pdf:49"], ["CSS cho bảng", "pdf:52"], ["Box model, display, float", "pdf:54"], ["Bài tập: trang nhóm bạn thân", "pdf:58", "ex"], ["Quiz 01", "quiz:01", "qz"]] },
+    { t: "Semantic HTML", w: 3, go: "~“Div-itis”",
+      L: [["Semantic HTML là gì?", "~Semantic HTML là gì?"], ["header, nav, main, section", "~header và nav"], ["article vs section", "~article & Phân biệt article vs section"]],
+      R: [["Liên kết & hình ảnh rõ nghĩa", "~Liên kết và Hình ảnh rõ nghĩa"], ["ARIA & quy tắc chọn phần tử", "~ARIA bổ sung & Quy tắc chọn phần tử"], ["Lợi ích của semantic", "~Lợi ích khi sử dụng HTML5 Semantic Structure"]] },
+    { t: "HTML Form", w: 3, go: "~Giới thiệu Form & Cấu trúc cơ bản",
+      L: [["Các form field", "~Các Form Field khác"], ["textarea, select, fieldset, label", "~Textarea, Select, Fieldset & Label"], ["a hay button? Kiểu input HTML5", "~Phân biệt 'a' và 'button'"]],
+      R: [["GET và POST", "~Phương thức GET và POST"], ["Validation & HTML constraint", "~Data Validation & HTML Constraint"]] },
+  ] },
+  { title: "Thiết kế & CSS Layout", weeks: "Tuần 02", topics: [
+    { t: "Nguyên lý thiết kế web", w: 2, go: "#p1",
+      L: [["UI vs UX, mục tiêu trang", "#p1-what"], ["7 nguyên lý thị giác", "#p1-7"], ["Visual hierarchy", "#p1-hier"], ["Màu sắc & typography", "#p1-color"]],
+      R: [["Information architecture", "#p1-ia"], ["Trạng thái tương tác & form", "#p1-state"], ["Accessibility", "#p1-a11y"], ["Lỗi thiết kế phổ biến", "#p1-err"]] },
+    { t: "CSS Layout nền tảng", w: 2, go: "#p2",
+      L: [["Normal flow", "#p2-flow"], ["Thuộc tính display", "#p2-display"]],
+      R: [["box-sizing", "#p2-boxsizing"], ["Box Alignment: trục & 9 thuộc tính", "#p3-axes"]] },
+    { t: "Flexbox", w: 2, go: "#p4",
+      L: [["Flex container", "#p4-container"], ["Flex item: grow, shrink, basis", "#p4-items"]],
+      R: [["Navbar & căn giữa component", "#p4-patterns"], ["Tự kiểm tra Flexbox", "#p4-quiz", "qz"]] },
+    { t: "CSS Grid", w: 2, go: "#p5",
+      L: [["fr, repeat(), minmax()", "#p5-explicit"], ["Đặt item: start/end, span", "#p5-place"], ["Template areas", "#p5-areas"]],
+      R: [["auto-fit vs auto-fill", "#p5-autofit"], ["Alignment trong Grid", "#p5-align"], ["Flexbox hay Grid?", "#p5-vs"]] },
+    { t: "Responsive Web Design", w: 2, go: "#p6",
+      L: [["Meta viewport & fluid layout", "#p6-viewport"], ["Đơn vị tương đối & media query", "#p6-units"], ["Breakpoint & mobile-first", "#p6-mf"]],
+      R: [["Responsive images, clamp()", "#p6-img"], ["Container queries", "#p6-cq"], ["Mẫu layout responsive", "#p6-patterns"]] },
+    { t: "CSS Framework", w: 2, go: "#p7",
+      L: [["Component-based vs utility-first", "#p7-approach"], ["Container & lưới 12 cột", "#p7-grid"], ["Responsive trong Tailwind & Bootstrap", "#p7-tw"]],
+      R: [["Bài tập Tuần 02", "#p8", "ex"], ["Tóm tắt một trang", "#p9", "qz"], ["Quiz 02", "quiz:02", "qz"]] },
+  ] },
+  { title: "JavaScript", weeks: "Tuần 03 · 04", topics: [
+    { t: "JavaScript cơ bản", w: 3, go: "~Giới thiệu Script & JavaScript",
+      L: [["Biến", "~Biến trong JavaScript"], ["Kiểu dữ liệu & ép kiểu", "~Kiểu dữ liệu & Đổi kiểu dữ liệu"], ["Object & Array", "~Object & Array"], ["Toán tử", "~Operators (Toán tử)"]],
+      R: [["Hàm (function)", "~Hàm (Function) & Quy tắc chung"], ["if, switch & vòng lặp", "~Lệnh if, switch & console.log"], ["Scope, hoisting, truthy/falsy", "~Phạm vi biến (Scope), Hoisting, Truthy/Falsy"], ["Destructuring & lỗi thường gặp", "~Destructuring & Lỗi thường gặp"]] },
+    { t: "DOM & Sự kiện", w: 3, go: "~Mô hình DOM, Window, Document",
+      L: [["Truy xuất phần tử", "~Truy xuất phần tử (Selecting Elements)"], ["Đổi nội dung, attribute, class", "~Thay đổi Nội dung, Attributes, Style, Class"], ["Tạo & thêm node an toàn", "~Tạo và Thêm Node (An toàn)"]],
+      R: [["Event & event listener", "~Sự kiện (Event) & Event Listener"], ["Event object, bubbling, delegation", "~The Event Object & Event Bubbling/Delegation"], ["Bài tập Tuần 03", "~Yêu cầu Bài tập", "ex"], ["Quiz 03", "quiz:03", "qz"]] },
+    { t: "JavaScript nâng cao", w: 4, go: "#overview",
+      L: [["Regular Expression", "#part1-regex"], ["Thư viện jQuery", "#part2-jquery"], ["ES6 & ES7", "#part3-es6"]],
+      R: [["JavaScript Modules", "#part4-modules"], ["Debugging & xử lý lỗi", "#part5-debugging"]] },
+    { t: "Bất đồng bộ & AJAX", w: 4, go: "#part6-async",
+      L: [["Callback, Promise, async/await", "#part6-async"], ["AJAX, Fetch API & an toàn web", "#part7-ajax"], ["CSR vs SSR & hydration", "#part8-render"]],
+      R: [["Bài tập: Background Generator", "#ex1-bg-generator", "ex"], ["Bài tập: AJAX danh sách user", "#ex2-reqres-ajax", "ex"], ["Quiz 04", "quiz:04", "qz"]] },
+  ] },
+  { title: "ReactJS", weeks: "Tuần 05 → 08", topics: [
+    { t: "Tư duy React & Vite", w: 5, go: "#part1-intro",
+      L: [["Từ web tĩnh đến app động", "#part1-intro"]],
+      R: [["Build tool & khởi tạo dự án Vite", "#part2-vite"]] },
+    { t: "Components, JSX & Props", w: 5, go: "#part3-components",
+      L: [["Components & cú pháp JSX", "#part3-components"], ["Props: truyền dữ liệu cha → con", "#part4-props"]],
+      R: [["Styling & TailwindCSS", "#part5-tailwind"], ["Module hóa & tái sử dụng", "#part7-modular"]] },
+    { t: "State với useState", w: 5, go: "#part6-state",
+      L: [["Bài tập: 12 con giáp", "#ex1-zodiac", "ex"], ["Bài tập: bàn cờ tướng", "#ex2-chess", "ex"]],
+      R: [["Bài tập: FakeStore e-commerce", "#ex3-fakestore", "ex"]] },
+    { t: "Vòng đời & cơ chế render", w: 6, go: "#module-1",
+      L: [["Render phase & commit phase", "#module-2"]],
+      R: [["Purity & StrictMode", "#module-4"]] },
+    { t: "Hooks & useEffect", w: 6, go: "#module-3",
+      L: [["Hệ thống hooks & state nâng cao", "#module-3"], ["Side effect & useEffect", "#module-5"], ["Cheat sheet hooks", "#module-cheatsheet", "qz"]],
+      R: [["Bài tập: quản lý sinh viên", "#module-w4-hw", "ex"], ["Bài tập: ReqRes Directory", "#module-6", "ex"], ["Quiz & flashcards Tuần 06", "#module-quiz", "qz"]] },
+    { t: "Flux, Context, useReducer", w: 7, go: "#flux",
+      L: [["Flux: 4 thành phần", "#flux-thanh-phan"], ["Vòng đời một tương tác Flux", "#flux-vong-doi"], ["Prop drilling & Context", "#ctx-prop-drilling"], ["Provider + custom hook", "#ctx-provider"]],
+      R: [["Context & hiệu năng", "#ctx-hieu-nang"], ["Reducer là gì?", "#red-la-gi"], ["Cập nhật bất biến", "#red-bat-bien"], ["useReducer + Context = Flux", "#red-ket-hop"]] },
+    { t: "UI Library & Forms", w: 7, go: "#ui-library",
+      L: [["shadcn/ui", "#ui-shadcn"], ["Biến thể với cva", "#ui-cva"], ["Controlled vs uncontrolled", "#form-controlled"]],
+      R: [["react-hook-form", "#form-rhf"], ["Validation với Zod", "#form-zod"], ["Bài tập: Auth + Product", "#bai-tap", "ex"], ["Tự kiểm tra Tuần 07", "#tu-kiem-tra", "qz"]] },
+    { t: "State dùng chung & Redux", w: 8, go: "#state",
+      L: [["Đặt state đúng chỗ", "#state"]],
+      R: [["Redux & Redux Toolkit", "#redux"]] },
+    { t: "SPA & React Router", w: 8, go: "#spa",
+      L: [["Single Page Application", "#spa"], ["React Router", "#router"], ["Data router: loader, action", "#data-router"]],
+      R: [["Nested routes & điều hướng", "#nested"], ["Bài tập: ShopMini", "#practice", "ex"], ["Ôn tập Tuần 08", "#review", "qz"]] },
+  ] },
+  { title: "Backend với Node.js & Express", weeks: "Tuần 09 → 11", topics: [
+    { t: "Node.js runtime", w: 9, go: "#s1",
+      L: [["Node.js là gì?", "#t1-1"], ["Blocking vs non-blocking I/O", "#t1-2"], ["Event loop & thứ tự thực thi", "#t1-3"]],
+      R: [["CommonJS vs ES Modules", "#t1-6"], ["npm & package.json", "#t1-7"], ["Web server với node:http", "#t1-9"]] },
+    { t: "Express & Middleware", w: 9, go: "#s2",
+      L: [["Đọc request", "#t2-3"], ["Gửi response", "#t2-4"], ["Middleware", "#t2-5"]],
+      R: [["Xử lý 404 & lỗi", "#t2-9"], ["Express 5 khác Express 4", "#t2-10"]] },
+    { t: "Routing", w: 9, go: "#s3",
+      L: [["Nguyên tắc REST", "#t3-1"], ["Cú pháp path Express 5", "#t3-2"]],
+      R: [["params, query hay body?", "#t3-4"], ["express.Router & mount", "#t3-6"]] },
+    { t: "Template engine & Layout", w: 9, go: "#s4",
+      L: [["EJS", "#t4-4"], ["Escape chống XSS", "#t4-6"]],
+      R: [["Handlebars", "#t4-7"], ["Layout, partial, section", "#t4-8"]] },
+    { t: "Mô hình MVC", w: 9, go: "#s5",
+      L: [["MVC là gì?", "#t5-2"], ["Mẫu PRG (Post/Redirect/Get)", "#t5-6"], ["Tầng service", "#t5-7"]],
+      R: [["Giải mã 2 bài tập", "#s6", "ex"], ["Quiz Tuần 09", "#s7", "qz"], ["Cheat sheet", "#s8", "qz"]] },
+    { t: "Trạng thái, session & CSRF", w: 10, go: "#overview",
+      L: [["Bản đồ của một request", "#overview"], ["Cookie & nơi lưu trạng thái", "#state"]],
+      R: [["Session: cả vòng đời", "#sessions"], ["CSRF: cookie đúng, ý định sai", "#csrf"]] },
+    { t: "Xác thực & phân quyền", w: 10, go: "#auth",
+      L: [["Đăng ký, đăng nhập, RBAC, IDOR", "#auth"]],
+      R: [["JWT, OAuth 2.0 & OIDC", "#tokens"]] },
+    { t: "Lỗi & CSDL với Knex", w: 10, go: "#errors",
+      L: [["Lỗi có đường đi riêng", "#errors"], ["CSDL, pool & mô hình dữ liệu", "#database"]],
+      R: [["Knex, migration & truy vấn an toàn", "#knex"], ["Transaction & tồn kho", "#transactions"]] },
+    { t: "REST API hoàn chỉnh", w: 10, go: "#rest",
+      L: [["REST, lọc & phân trang", "#rest"], ["Log, HTTP cache & ETag", "#cache"], ["Idempotency, CORS, OpenAPI", "#reliability"]],
+      R: [["Bài tập: SSR → React + API", "#assignments", "ex"], ["Tự kiểm tra Tuần 10", "#practice", "qz"]] },
+    { t: "Tìm kiếm", w: 11, go: "#search-api",
+      L: [["Thiết kế API & giới hạn ILIKE", "#search-api"], ["Full-text search PostgreSQL", "#fts"]],
+      R: [["Gợi ý, debounce & pg_trgm", "#suggest"]] },
+    { t: "Upload file", w: 11, go: "#upload",
+      L: [["multipart/form-data & multer", "#upload"]],
+      R: [["Lỗi, an toàn & phục vụ tệp", "#upload-safety"]] },
+    { t: "Web thời gian thực", w: 11, go: "#realtime",
+      L: [["Pull vs push, 4 kỹ thuật", "#realtime"], ["Short & long polling", "#polling"]],
+      R: [["Server-Sent Events", "#sse"], ["WebSocket & Socket.IO", "#websocket"]] },
+    { t: "Triển khai với Docker", w: 11, go: "#docker",
+      L: [["Image, container & Dockerfile", "#docker"], ["Compose, cấu hình & migration", "#compose"]],
+      R: [["Proxy, health, CI/CD, log", "#deploy"], ["Bài tập: tìm kiếm + avatar", "#assignment", "ex"], ["Tự kiểm tra Tuần 11", "#practice", "qz"]] },
+  ] },
+];
+
+/* ---------- build ---------- */
+const nodes = []; // {id, el, week, phase, main, kind}
+let done = new Set(store.get("wad-roadmap-done", []));
+const map = $("#map");
+
+const NEWPAGE = { "HTML cơ bản": "01-html-co-ban", "CSS cơ bản": "02-css-co-ban", "Semantic HTML": "03-semantic-html", "HTML Form": "04-html-form", "Nguyên lý thiết kế web": "05-nguyen-ly-thiet-ke", "CSS Layout nền tảng": "06-css-layout-nen-tang", "Flexbox": "07-flexbox", "CSS Grid": "08-css-grid", "Responsive Web Design": "09-responsive", "CSS Framework": "10-css-framework", "JavaScript cơ bản": "11-javascript-co-ban" };
+let curPage = null;
+/* nodes liên quan đề ôn tập cuối kỳ (xem OnTap_CuoiKy.html#ban-do) */
+const EXAM = new Set(["4#part6-async", "4#part7-ajax", "6#module-5", "6#module-6", "7#ctx-provider",
+  "8#state", "8#spa", "8#router", "8#data-router", "8#nested", "9#t2-9", "9#t3-1",
+  "10#auth", "10#tokens", "10#errors", "10#rest",
+  "11#suggest", "11#upload", "11#upload-safety", "11#realtime", "11#polling", "11#sse", "11#websocket", "11#deploy"]);
+function nodeHTML(id, title, spec, w, kind, isMain, extra) {
+  let r = resolve(spec, w);
+  if (curPage && !spec.startsWith("quiz:")) r = { href: "roadmap/" + curPage + ".html", src: null, tip: "Trang chủ đề mới" };
+  const kindLabel = kind === "ex" ? "BÀI TẬP" : kind === "qz" ? (r.src === "QUIZ" ? "" : "ÔN TẬP") : "";
+  const isExam = EXAM.has(w + spec);
+  const meta = `<span>T${pad(w)}</span>${r.src ? `<span class="src">${r.src}</span>` : ""}${kindLabel ? `<span class="kind">${kindLabel}</span>` : ""}${isExam ? `<span class="xtag" title="Liên quan đề thi cuối kỳ">THI</span>` : ""}${extra || ""}`;
+  return `<div class="node${isMain ? " main" : ""}${kind ? " " + kind : ""}${isExam ? " exam" : ""}" data-id="${id}" data-week="${w}">
+    <button class="chk" type="button" aria-label="Đánh dấu đã học: ${esc(title)}" aria-pressed="false"></button>
+    <a href="${esc(r.href)}" title="${esc(r.tip)}"><span class="t">${esc(title)}</span><span class="meta">${meta}</span></a></div>`;
+}
+
+let html = "";
+PHASES.forEach((ph, pi) => {
+  const pc = "p" + (pi + 1);
+  html += `<div class="phase ${pc}"><div class="pill"><span class="no">${pi + 1}</span><div><h2>${esc(ph.title)}</h2><small>${esc(ph.weeks)} · <span data-pcount="${pi}"></span></small></div></div></div>`;
+  ph.topics.forEach((tp, ti) => {
+    curPage = NEWPAGE[tp.t] || null;
+    const mid = `${pi}.${ti}`;
+    const sub = (arr, side) => arr.map((s, si) => nodeHTML(`${mid}.${side}${si}`, s[0], s[1], s[3] || tp.w, s[2], false)).join("");
+    html += `<div class="row ${pc}" data-row="${mid}">
+      <div class="col L">${sub(tp.L || [], "L")}</div>
+      ${nodeHTML(mid, tp.t, tp.go, tp.w, null, true, `<span class="count" data-mcount="${mid}"></span>`)}
+      <div class="col R">${sub(tp.R || [], "R")}</div></div>`;
+  });
+});
+map.insertAdjacentHTML("beforeend", html);
+$$(".node", map).forEach((el) => nodes.push({ id: el.dataset.id, el, week: +el.dataset.week, main: el.classList.contains("main"), kind: el.classList.contains("ex") ? "ex" : el.classList.contains("qz") ? "qz" : "" }));
+
+/* stats */
+const subs = nodes.filter((n) => !n.main);
+$("#stats").innerHTML = [
+  [Object.keys(WEEK_NAME).length, "tuần"], [PHASES.length, "giai đoạn"], [nodes.filter((n) => n.main).length, "chủ đề chính"],
+  [subs.filter((n) => !n.kind).length, "mục kiến thức"], [subs.filter((n) => n.kind === "ex").length, "bài tập"],
+].map(([n, l]) => `<li><b>${n}</b>${l}</li>`).join("");
+
+/* ---------- progress ---------- */
+function render() {
+  nodes.forEach((n) => {
+    const d = done.has(n.id);
+    n.el.classList.toggle("done", d);
+    $(".chk", n.el).setAttribute("aria-pressed", d);
+  });
+  $$("[data-mcount]").forEach((c) => {
+    const id = c.dataset.mcount;
+    const kids = nodes.filter((n) => !n.main && n.id.startsWith(id + "."));
+    c.textContent = kids.length ? `${kids.filter((k) => done.has(k.id)).length}/${kids.length}` : "";
+  });
+  $$("[data-pcount]").forEach((c) => {
+    const pi = c.dataset.pcount;
+    const all = nodes.filter((n) => n.id.startsWith(pi + "."));
+    c.textContent = `${all.filter((n) => done.has(n.id)).length}/${all.length} đã học`;
+  });
+  const total = nodes.length, d = nodes.filter((n) => done.has(n.id)).length;
+  $("#barFill").style.width = (d / total) * 100 + "%";
+  $("#barTxt").textContent = `${d}/${total} · ${Math.round((d / total) * 100)}%`;
+}
+map.addEventListener("click", (e) => {
+  const b = e.target.closest(".chk");
+  if (!b) return;
+  const id = b.parentElement.dataset.id;
+  done.has(id) ? done.delete(id) : done.add(id);
+  store.set("wad-roadmap-done", [...done]);
+  render();
+});
+render();
+
+$("#resume").addEventListener("click", () => {
+  const next = nodes.find((n) => !done.has(n.id) && !n.el.classList.contains("dim")) || nodes.find((n) => !done.has(n.id));
+  if (!next) { $("#resume").textContent = "Đã học hết 🎉"; return; }
+  next.el.scrollIntoView({ behavior: "smooth", block: "center" });
+  next.el.classList.remove("pulse"); void next.el.offsetWidth; next.el.classList.add("pulse");
+  setTimeout(() => $("a", next.el).focus({ preventScroll: true }), 500);
+});
+
+/* ---------- week filter ---------- */
+let week = 0;
+$("#weeks").innerHTML = `<button class="on" data-w="0">Tất cả</button>` + Object.keys(WEEK_NAME).map((w) => `<button data-w="${w}" title="${esc(WEEK_NAME[w])}">T${pad(w)}</button>`).join("");
+$("#weeks").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  week = +b.dataset.w;
+  $$("#weeks button").forEach((x) => x.classList.toggle("on", x === b));
+  applyFilter();
+  if (week) { const first = nodes.find((n) => n.week === week); first && first.el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
+let examOnly = false;
+function applyFilter() {
+  nodes.forEach((n) => n.el.classList.toggle("dim", (!!week && n.week !== week) || (examOnly && !n.el.classList.contains("exam"))));
+  $$("#wires .w").forEach((p) => p.classList.toggle("dim", (!!week && +p.dataset.week !== week) || (examOnly && p.dataset.exam !== "1")));
+}
+$("#examOnly").addEventListener("click", (e) => {
+  examOnly = !examOnly;
+  e.currentTarget.classList.toggle("xon", examOnly); e.currentTarget.setAttribute("aria-pressed", examOnly);
+  applyFilter();
+  if (examOnly) { const first = $(".node.exam", map); first && first.scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
+
+/* ---------- wires ---------- */
+const svg = $("#wires");
+function draw() {
+  const W = map.scrollWidth, H = map.scrollHeight;
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (getComputedStyle(svg).display === "none") { svg.innerHTML = ""; return; }
+  const mr = map.getBoundingClientRect();
+  const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - mr.left, r: r.right - mr.left, t: r.top - mr.top, b: r.bottom - mr.top, cx: (r.left + r.right) / 2 - mr.left, cy: (r.top + r.bottom) / 2 - mr.top }; };
+  let out = "";
+  const mains = $$(".node.main", map).map(box);
+  for (let i = 0; i < mains.length - 1; i++) out += `<path class="spine" d="M${mains[i].cx} ${mains[i].b} L${mains[i + 1].cx} ${mains[i + 1].t}"/>`;
+  $$(".row", map).forEach((row) => {
+    const pc = [...row.classList].find((c) => /^p\d$/.test(c));
+    const m = box($(".node.main", row));
+    $$(".col .node", row).forEach((el) => {
+      const s = box(el), left = el.parentElement.classList.contains("L");
+      const x1 = left ? m.l : m.r, x2 = left ? s.r : s.l, y1 = m.cy, y2 = s.cy, mx = (x1 + x2) / 2;
+      out += `<path class="w ${pc}" data-week="${el.dataset.week}" data-exam="${el.classList.contains("exam") ? 1 : 0}" d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}"/>`;
+    });
+  });
+  svg.innerHTML = out;
+  applyFilter();
+}
+let raf = 0;
+const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+new ResizeObserver(redraw).observe(map);
+addEventListener("resize", redraw);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+draw();
+
+/* ---------- docs by week ---------- */
+const phaseOfWeek = { 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 4, 9: 5, 10: 5, 11: 5 };
+$("#wk").innerHTML = Object.keys(WEEK_NAME).map((w) => `
+  <div class="wcard p${phaseOfWeek[w]}"><span class="wn">TUẦN ${pad(w)}</span><b>${esc(WEEK_NAME[w])}</b>
+    <div class="links">${PAGE[w] ? `<a class="btn sm" href="${encodeURI(PAGE[w])}">Trang học</a>` : `<span class="none">Chưa có trang học</span>`}
+    <a class="btn sm" href="${encodeURI(PDF[w])}">Slide PDF</a></div></div>`).join("") +
+  `<div class="wcard p5" style="border:2px solid #e0b43a"><span class="wn">CUỐI KỲ</span><b>Ôn tập cuối kỳ: tổng hợp kiến thức + giải đề mẫu</b><div class="links"><a class="btn primary sm" href="OnTap_CuoiKy.html">Trang ôn tập</a><a class="btn sm" href="OnTap_CuoiKy.html#ban-do">Bản đồ đề ↔ bài</a></div></div>` +
+  `<div class="wcard p2"><span class="wn">ÔN TẬP</span><b>Quiz 01–04 (Moodle)</b><div class="links">${["01", "02", "03", "04"].map((q) => `<a class="btn sm" href="${QUIZ}#quiz-${q}">Quiz ${q}</a>`).join("")}</div></div>`;
+
+/* ---------- theme ---------- */
+function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+applyTheme(store.get("wad-roadmap-theme", null));
+$("#theme").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const nt = cur === "dark" ? "light" : "dark";
+  applyTheme(nt); store.set("wad-roadmap-theme", nt);
+});
+})();
+</script>
+</body>
+</html>

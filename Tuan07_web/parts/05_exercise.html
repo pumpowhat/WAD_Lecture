@@ -1,0 +1,900 @@
+
+<!-- ======================================================= -->
+<section class="part" id="bai-tap" data-short="Bài tập">
+  <div class="part-head"><div class="num" style="background:var(--ok)">6</div><div><h2>Bài tập: Auth + Product Showcase có phân trang</h2><p>Slide 48 — vận dụng toàn bộ ① → ⑤</p></div></div>
+
+  <div class="callout ok"><b>Đề bài (slide 48)</b>
+    Với dữ liệu được cung cấp từ file <code>data.json</code>, hãy xây dựng ứng dụng web có các chức năng: <b>register, login, logout, profile</b> và <b>product showcase có phân trang</b>.</div>
+  <p>Ảnh mẫu trong slide: giao diện <b>MyShop – Product showcase</b> gồm sidebar (Dashboard, Products, Orders, Customers), header có avatar “NV Nguyễn Văn A”, tiêu đề “Sản phẩm nổi bật” với dòng “Đang hiển thị trang 2/10 — mỗi trang 6 sản phẩm, dữ liệu từ data.json”, các thẻ sản phẩm (ảnh 300×150, tên, badge “Hot”, mô tả, giá, ⭐ rating · số đánh giá) và thanh phân trang.</p>
+
+  <h3 id="bt-xem-truoc">6.1 Xem trước sản phẩm cần làm</h3>
+  <p>Bản mô phỏng dưới đây (viết bằng JS thuần) chạy đúng các luồng bạn cần xây bằng React. Hãy thử: <b>đăng ký</b> tài khoản mới → <b>đăng nhập</b> → <b>chuyển trang</b> → sửa <b>profile</b> → <b>đăng xuất</b>. Tài khoản có sẵn: <code>vana@example.com</code> / <code>123456</code>.</p>
+  <div class="demo" id="shopDemo">
+    <div id="shopRoot"></div>
+  </div>
+
+  <h3 id="bt-phan-tich">6.2 Phân tích đề theo 6 bước của Flux</h3>
+  <p>Áp dụng đúng quy trình ở mục <a href="#flux-ap-dung">1.9</a>:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Bước</th><th>Kết quả cho bài này</th></tr>
+    <tr><td>1. Nghiệp vụ chính</td><td>Đăng ký · Đăng nhập · Đăng xuất · Xem/sửa hồ sơ · Xem sản phẩm theo trang (chỉ khi đã đăng nhập)</td></tr>
+    <tr><td>2. State toàn cục</td><td><code>auth = { status: 'guest' | 'authenticated', user }</code> — nhiều nơi cần: header (avatar), route bảo vệ, trang profile. <br>State <b>cục bộ</b>: trang hiện tại (đặt trên URL <code>?page=2</code>), giá trị form (do RHF giữ), danh sách sản phẩm (hook <code>useProducts</code>).</td></tr>
+    <tr><td>3. Action</td><td><code>auth/loggedIn</code>, <code>auth/loggedOut</code>, <code>auth/profileUpdated</code> · <code>products/fetchStarted</code>, <code>products/fetchSucceeded</code>, <code>products/fetchFailed</code></td></tr>
+    <tr><td>4. Store</td><td><code>authReducer</code> + <code>useReducer</code> trong <code>AuthProvider</code>; <code>productsReducer</code> trong <code>useProducts</code></td></tr>
+    <tr><td>5. Kết nối view</td><td>Context + custom hook <code>useAuth()</code> (mẫu ở mục <a href="#ctx-provider">2.4</a>)</td></tr>
+    <tr><td>6. Kiểm thử</td><td>Test <code>authReducer</code> như hàm thuần (mục <a href="#red-fetch-test">3.6</a>)</td></tr>
+  </table></div>
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước — bạn đã làm được một nửa bài này rồi!</span>
+    <ul>
+      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#ex3-fakestore">Bài tập 3 FakeStore</a>: <code>ProductCard</code>, grid sản phẩm, sidebar, dữ liệu dạng FakeStore — dùng lại gần như nguyên vẹn (đổi sang Card của shadcn).</li>
+      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part7-modular">Module hóa &amp; cấu trúc thư mục chuẩn</a>: áp dụng cho cây thư mục ở 6.3.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-6">Bài ReqRes User Directory</a>: component <code>Pagination({ currentPage, totalPages, onPageChange })</code> và custom hook <code>useUsers(page)</code> → đổi thành <code>useProducts()</code> + cắt trang ở client.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">6.6 Race condition &amp; 6.8 localStorage</a>: cờ <code>ignore</code> trong effect tải sản phẩm; lưu phiên đăng nhập.</li>
+    </ul></div>
+
+  <h3 id="bt-kien-truc">6.3 Kiến trúc &amp; cấu trúc thư mục</h3>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Kiến trúc ứng dụng bài tập">
+      <defs><marker id="ar9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="10" y="10" width="880" height="310" rx="14" style="fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:7 5"/>
+        <text x="120" y="32" class="bold" style="fill:var(--teal)">&lt;AuthProvider&gt; (useReducer + Context)</text>
+        <rect x="30" y="45" width="840" height="262" rx="12" style="fill:none;stroke:var(--border);stroke-width:1.5"/>
+        <text x="95" y="64" class="bold muted">&lt;BrowserRouter&gt;</text>
+        <rect class="n-violet" x="50" y="80" width="190" height="56" rx="10"/><text x="145" y="104" class="bold">GuestRoute</text><text x="145" y="122">chưa đăng nhập mới vào</text>
+        <rect class="n-box" x="50" y="160" width="90" height="44" rx="8"/><text x="95" y="187">/login</text>
+        <rect class="n-box" x="150" y="160" width="90" height="44" rx="8"/><text x="195" y="187">/register</text>
+        <rect class="n-ok" x="300" y="80" width="200" height="56" rx="10"/><text x="400" y="104" class="bold">ProtectedRoute</text><text x="400" y="122">chưa đăng nhập → /login</text>
+        <rect class="n-blue" x="300" y="160" width="200" height="56" rx="10"/><text x="400" y="184" class="bold">AppLayout</text><text x="400" y="202">Sidebar + Header (avatar, logout)</text>
+        <rect class="n-box" x="280" y="240" width="110" height="44" rx="8"/><text x="335" y="260">/ (Products)</text><text x="335" y="276" font-size="11">?page=2</text>
+        <rect class="n-box" x="410" y="240" width="110" height="44" rx="8"/><text x="465" y="267">/profile</text>
+        <path class="edge" d="M120 138 L100 158" marker-end="url(#ar9)"/><path class="edge" d="M170 138 L190 158" marker-end="url(#ar9)"/>
+        <path class="edge" d="M400 138 V158" marker-end="url(#ar9)"/>
+        <path class="edge" d="M370 218 L340 238" marker-end="url(#ar9)"/><path class="edge" d="M430 218 L460 238" marker-end="url(#ar9)"/>
+
+        <rect class="n-teal" x="580" y="80" width="270" height="56" rx="10"/><text x="715" y="104" class="bold">useAuth()</text><text x="715" y="122">{ user, status, login, register, logout, updateProfile }</text>
+        <rect class="n-warn" x="580" y="160" width="270" height="56" rx="10"/><text x="715" y="184" class="bold">lib/api.js (fake server)</text><text x="715" y="202">đọc data.json + localStorage, trả 401/409</text>
+        <rect class="n-box" x="580" y="240" width="270" height="44" rx="8"/><text x="715" y="267">src/data/data.json</text>
+        <path class="edge" d="M715 138 V158" marker-end="url(#ar9)"/><path class="edge" d="M715 218 V238" marker-end="url(#ar9)"/>
+        <path class="edge dash" d="M502 108 H576" marker-end="url(#ar9)"/>
+      </g>
+    </svg>
+  </figure>
+  <div class="tree">myshop/
+├── jsconfig.json              <span class="c"># alias @ → src (mục 4.3)</span>
+├── vite.config.js
+└── src/
+    ├── main.jsx               <span class="c"># BrowserRouter + AuthProvider</span>
+    ├── App.jsx                <span class="c"># khai báo routes</span>
+    ├── index.css              <span class="c"># Tailwind + biến theme shadcn</span>
+    ├── data/
+    │   └── data.json          <span class="c"># dữ liệu đề cho</span>
+    ├── lib/
+    │   ├── utils.js           <span class="c"># cn() — shadcn tạo</span>
+    │   └── api.js             <span class="c"># "server giả": login, register, updateProfile, getProducts</span>
+    ├── schemas/
+    │   └── auth.js            <span class="c"># Zod: loginSchema, registerSchema, profileSchema</span>
+    ├── context/
+    │   ├── authReducer.js     <span class="c"># Store (hàm thuần)</span>
+    │   ├── authReducer.test.js
+    │   └── AuthContext.jsx    <span class="c"># AuthProvider + useAuth</span>
+    ├── hooks/
+    │   └── useProducts.js     <span class="c"># productsReducer + useEffect</span>
+    ├── components/
+    │   ├── ui/                <span class="c"># shadcn: button, card, input, label, avatar, badge</span>
+    │   ├── AppLayout.jsx
+    │   ├── ProtectedRoute.jsx <span class="c"># + GuestRoute</span>
+    │   ├── ProductCard.jsx
+    │   ├── Pagination.jsx
+    │   └── FormField.jsx      <span class="c"># label + input + lỗi (a11y)</span>
+    └── pages/
+        ├── LoginPage.jsx
+        ├── RegisterPage.jsx
+        ├── ProfilePage.jsx
+        └── ProductsPage.jsx</div>
+
+  <h3 id="bt-b1">6.4 Bước 1 — Khởi tạo dự án</h3>
+<script type="text/x-code" data-lang="bash" data-title="Terminal">
+npm create vite@latest myshop -- --template react
+cd myshop
+npm i
+# Tailwind 4 cho Vite (như Tuần 05)
+npm i tailwindcss @tailwindcss/vite
+# Router, form, validation
+npm i react-router react-hook-form zod @hookform/resolvers
+# shadcn/ui — nhớ thêm alias @ (vite.config.js + jsconfig.json) TRƯỚC khi init
+npx shadcn@latest init
+npx shadcn@latest add button card input label avatar badge
+</script>
+  <p><code>src/index.css</code> chỉ cần dòng <code>@import "tailwindcss";</code> — lệnh <code>shadcn init</code> sẽ tự thêm các biến theme. Chép <code>data.json</code> vào <code>src/data/</code>.</p>
+  <div class="callout warn"><b>Về cấu trúc data.json</b> — Không có file data.json trong tài liệu, nên trang này <b>giả định</b> dạng dưới (sản phẩm theo kiểu FakeStore như ảnh mẫu và Tuần 05). Nếu file của bạn khác (vd chỉ là mảng sản phẩm, không có <code>users</code>; hoặc dùng <code>name</code> thay <code>title</code>), bạn chỉ cần sửa trong <code>lib/api.js</code> và <code>ProductCard.jsx</code>.</div>
+<script type="text/x-code" data-lang="json" data-title="src/data/data.json (giả định)">
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "nguyenvana",
+      "email": "vana@example.com",
+      "password": "123456",
+      "fullName": "Nguyễn Văn A",
+      "phone": "0901234567",
+      "avatar": ""
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "title": "Mens Cotton Jacket",
+      "price": 55.99,
+      "description": "great outerwear jackets for Spring/Autumn/Winter...",
+      "category": "men's clothing",
+      "image": "https://placehold.co/300x150",
+      "rating": { "rate": 4.7, "count": 500 }
+    }
+  ]
+}
+</script>
+
+  <h3 id="bt-b2">6.5 Bước 2 — “Server giả” <code>lib/api.js</code></h3>
+  <p>Chưa có backend thật, ta viết một module mô phỏng server: hàm <b>async</b>, có <b>độ trễ</b>, trả <b>lỗi có mã HTTP</b> (401, 409). Người dùng mới đăng ký được lưu thêm vào <code>localStorage</code>. Nhờ vậy code React viết y như khi gọi API thật — sau này chỉ thay ruột hàm bằng <code>fetch</code>.</p>
+<script type="text/x-code" data-lang="javascript" data-title="src/lib/api.js">
+import data from "@/data/data.json";
+
+const USERS_KEY = "myshop:users";
+const delay = (ms = 500) => new Promise((r) => setTimeout(r, ms));
+
+// Lỗi mang theo mã HTTP, giống response của server thật
+export class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function loadUsers() {
+  const extra = JSON.parse(localStorage.getItem(USERS_KEY) ?? "[]");
+  // người dùng đã đăng ký/sửa (extra) ghi đè người dùng gốc cùng id
+  const map = new Map(data.users.map((u) => [u.id, u]));
+  extra.forEach((u) => map.set(u.id, u));
+  return [...map.values()];
+}
+function saveUser(user) {
+  const extra = JSON.parse(localStorage.getItem(USERS_KEY) ?? "[]")
+    .filter((u) => u.id !== user.id);
+  localStorage.setItem(USERS_KEY, JSON.stringify([...extra, user]));
+}
+
+// KHÔNG BAO GIỜ trả mật khẩu ra ngoài
+const toPublicUser = ({ password, ...rest }) => rest;
+
+export async function login({ email, password }) {
+  await delay();
+  const user = loadUsers().find(
+    (u) => u.email.toLowerCase() === email.toLowerCase());
+  if (!user || user.password !== password) {
+    throw new ApiError(401, "Sai email hoặc mật khẩu");
+  }
+  return toPublicUser(user);
+}
+
+export async function register({ username, email, password }) {
+  await delay();
+  const users = loadUsers();
+  if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+    throw new ApiError(409, "Email này đã được đăng ký");
+  }
+  const user = {
+    id: Math.max(0, ...users.map((u) => u.id)) + 1,  // side effect nằm ở "server", không ở reducer
+    username, email, password,
+    fullName: username, phone: "", avatar: "",
+  };
+  saveUser(user);
+  return toPublicUser(user);
+}
+
+export async function updateProfile(id, changes) {
+  await delay();
+  const current = loadUsers().find((u) => u.id === id);
+  if (!current) throw new ApiError(404, "Không tìm thấy người dùng");
+  const updated = { ...current, ...changes };       // bất biến
+  saveUser(updated);
+  return toPublicUser(updated);
+}
+
+export async function getProducts() {
+  await delay(400);
+  return data.products;
+}
+</script>
+
+  <h3 id="bt-b3">6.6 Bước 3 — Store: <code>authReducer</code> + <code>AuthContext</code></h3>
+<script type="text/x-code" data-lang="javascript" data-title="src/context/authReducer.js">
+export const AUTH_STORAGE_KEY = "myshop:session";
+
+// Lazy init: đọc phiên đã lưu MỘT lần khi khởi tạo (mục 3.5)
+export function initAuth() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
+    if (saved) return { status: "authenticated", user: saved };
+  } catch { /* dữ liệu hỏng → coi như chưa đăng nhập */ }
+  return { status: "guest", user: null };
+}
+
+// Hàm THUẦN: không gọi API, không đụng localStorage
+export function authReducer(state, action) {
+  switch (action.type) {
+    case "auth/loggedIn":
+      return { status: "authenticated", user: action.payload.user };
+    case "auth/profileUpdated":
+      return { ...state, user: action.payload.user };
+    case "auth/loggedOut":
+      return { status: "guest", user: null };
+    default:
+      throw new Error(`Unknown action: ${action.type}`);
+  }
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/context/AuthContext.jsx">
+import { createContext, useContext, useEffect, useMemo, useReducer } from "react";
+import * as api from "@/lib/api";
+import { authReducer, initAuth, AUTH_STORAGE_KEY } from "./authReducer";
+
+const AuthContext = createContext(null);          // defaultValue = null (mục 2.3)
+
+export function AuthProvider({ children }) {
+  // useReducer(reducer, initialArg, init) — init chỉ chạy 1 lần
+  const [state, dispatch] = useReducer(authReducer, undefined, initAuth);
+
+  // Side effect: đồng bộ phiên ra localStorage (Tuần 06 · 6.8)
+  useEffect(() => {
+    if (state.user) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state.user));
+    else localStorage.removeItem(AUTH_STORAGE_KEY);
+  }, [state.user]);
+
+  // Các hành động: gọi API ở đây (handler), rồi dispatch action mô tả kết quả.
+  // dispatch có identity ổn định → useMemo([]) chỉ tạo object này 1 lần.
+  const actions = useMemo(() => ({
+    async login(credentials) {
+      const user = await api.login(credentials);   // lỗi 401 ném ra cho form xử lý
+      dispatch({ type: "auth/loggedIn", payload: { user } });
+    },
+    async register(values) {
+      return api.register(values);                 // lỗi 409 ném ra cho form xử lý
+    },
+    async updateProfile(id, changes) {
+      const user = await api.updateProfile(id, changes);
+      dispatch({ type: "auth/profileUpdated", payload: { user } });
+    },
+    logout() {
+      dispatch({ type: "auth/loggedOut" });
+    },
+  }), []);
+
+  // Memo hóa value (mục 2.5): chỉ đổi khi state đổi
+  const value = useMemo(() => ({ ...state, ...actions }), [state, actions]);
+
+  return <AuthContext value={value}>{children}</AuthContext>;
+  // React 18: <AuthContext.Provider value={value}>
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (ctx === null) throw new Error("useAuth phải dùng bên trong <AuthProvider>");
+  return ctx;
+}
+</script>
+  <div class="callout"><b>Vì sao gọi API trong <code>actions</code> mà không trong reducer?</b> Reducer phải thuần (mục <a href="#red-lazy">3.5</a>). Hàm <code>login</code> ở đây đóng vai “event handler”: làm việc bất đồng bộ, xong mới <code>dispatch</code> một action mô tả <b>điều đã xảy ra</b> (<code>auth/loggedIn</code>).</div>
+<script type="text/x-code" data-lang="javascript" data-title="src/context/authReducer.test.js (Vitest)">
+import { describe, it, expect } from "vitest";
+import { authReducer } from "./authReducer";
+
+const an = { id: 1, email: "vana@example.com", fullName: "Nguyễn Văn A" };
+
+describe("authReducer", () => {
+  it("đăng nhập → authenticated + user", () => {
+    const prev = Object.freeze({ status: "guest", user: null });
+    const next = authReducer(prev, { type: "auth/loggedIn", payload: { user: an } });
+    expect(next).toEqual({ status: "authenticated", user: an });
+  });
+
+  it("cả kịch bản: login → sửa tên → logout", () => {
+    const actions = [
+      { type: "auth/loggedIn", payload: { user: an } },
+      { type: "auth/profileUpdated", payload: { user: { ...an, fullName: "An" } } },
+      { type: "auth/loggedOut" },
+    ];
+    expect(actions.reduce(authReducer, { status: "guest", user: null }))
+      .toEqual({ status: "guest", user: null });
+  });
+
+  it("action lạ → ném lỗi", () => {
+    expect(() => authReducer({}, { type: "gõ_sai" })).toThrow();
+  });
+});
+</script>
+
+  <h3 id="bt-b4">6.7 Bước 4 — Router, route bảo vệ và layout</h3>
+  <p>Ứng dụng có nhiều “trang” nên cần <b>React Router</b> (tuần trước bạn mới mô phỏng điều hướng bằng state). Bốn khái niệm cần nắm:</p>
+  <div class="grid4">
+    <div class="card"><code>&lt;Routes&gt;/&lt;Route&gt;</code><br>khai báo URL nào → component nào.</div>
+    <div class="card"><code>&lt;Outlet/&gt;</code><br>chỗ route con được hiển thị bên trong route cha (layout).</div>
+    <div class="card"><code>&lt;Navigate/&gt;</code><br>chuyển hướng khi render; <code>useNavigate()</code> chuyển hướng trong handler.</div>
+    <div class="card"><code>useSearchParams()</code><br>đọc/ghi <code>?page=2</code> trên URL.</div>
+  </div>
+<script type="text/x-code" data-lang="jsx" data-title="src/main.jsx">
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import { AuthProvider } from "@/context/AuthContext";
+import App from "./App";
+import "./index.css";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
+      <AuthProvider>          {/* Provider bọc toàn app: ai cũng useAuth() được */}
+        <App />
+      </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>
+);
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/App.jsx">
+import { Routes, Route, Navigate } from "react-router";
+import { ProtectedRoute, GuestRoute } from "@/components/ProtectedRoute";
+import AppLayout from "@/components/AppLayout";
+import LoginPage from "@/pages/LoginPage";
+import RegisterPage from "@/pages/RegisterPage";
+import ProductsPage from "@/pages/ProductsPage";
+import ProfilePage from "@/pages/ProfilePage";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<ProductsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/components/ProtectedRoute.jsx">
+import { Navigate, Outlet, useLocation } from "react-router";
+import { useAuth } from "@/context/AuthContext";
+
+export function ProtectedRoute() {
+  const { status } = useAuth();
+  const location = useLocation();
+  if (status !== "authenticated") {
+    // nhớ trang định vào để đăng nhập xong quay lại
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+  return <Outlet />;
+}
+
+export function GuestRoute() {
+  const { status } = useAuth();
+  return status === "authenticated" ? <Navigate to="/" replace /> : <Outlet />;
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/components/AppLayout.jsx">
+import { NavLink, Outlet, useNavigate } from "react-router";
+import { LayoutDashboard, Package, ShoppingCart, Users, LogOut, Store } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/products", label: "Products", icon: Package, disabled: true },
+  { to: "/orders", label: "Orders", icon: ShoppingCart, disabled: true },
+  { to: "/profile", label: "Profile", icon: Users },
+];
+
+const initials = (name = "") =>
+  name.split(" ").filter(Boolean).map((w) => w[0]).slice(-2).join("").toUpperCase();
+
+export default function AppLayout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();                       // dispatch auth/loggedOut
+    navigate("/login", { replace: true });
+  }
+
+  return (
+    <div className="min-h-screen bg-muted/40">
+      <header className="flex h-14 items-center gap-3 border-b bg-background px-4">
+        <Store className="h-5 w-5" />
+        <b>MyShop</b><span className="text-sm text-muted-foreground">Product showcase</span>
+        <div className="ml-auto flex items-center gap-3">
+          <NavLink to="/profile" className="flex items-center gap-2">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src={user.avatar} alt={user.fullName} />
+              <AvatarFallback>{initials(user.fullName)}</AvatarFallback>
+            </Avatar>
+            <span className="hidden text-sm font-medium sm:inline">{user.fullName}</span>
+          </NavLink>
+          <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOut className="mr-1 h-4 w-4" /> Đăng xuất
+          </Button>
+        </div>
+      </header>
+
+      <div className="grid md:grid-cols-[200px_1fr]">
+        <aside className="hidden border-r bg-background p-3 md:block">
+          <p className="mb-2 px-2 text-xs font-semibold uppercase text-muted-foreground">Navigation</p>
+          {NAV.map(({ to, label, icon: Icon, disabled }) => (
+            <NavLink key={to} to={disabled ? "#" : to} end
+              className={({ isActive }) => cn(
+                "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm",
+                isActive && !disabled ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                disabled && "pointer-events-none opacity-50")}>
+              <Icon className="h-4 w-4" /> {label}
+            </NavLink>
+          ))}
+        </aside>
+        <main className="p-4 md:p-6"><Outlet /></main>
+      </div>
+    </div>
+  );
+}
+</script>
+
+  <h3 id="bt-b5">6.8 Bước 5 — Form: schema Zod, Register, Login</h3>
+<script type="text/x-code" data-lang="javascript" data-title="src/schemas/auth.js">
+import { z } from "zod";
+
+export const loginSchema = z.object({
+  email: z.email({ error: "Email không hợp lệ" }),
+  password: z.string().min(1, { error: "Vui lòng nhập mật khẩu" }),
+});
+
+export const registerSchema = z.object({
+  username: z.string().trim()
+    .min(3, { error: "Username tối thiểu 3 ký tự" })
+    .regex(/^[a-zA-Z0-9_]+$/, { error: "Chỉ gồm chữ, số, dấu _" }),
+  email: z.email({ error: "Email không hợp lệ" }),
+  password: z.string().min(6, { error: "Mật khẩu tối thiểu 6 ký tự" }),
+  confirmPassword: z.string(),
+}).refine((d) => d.password === d.confirmPassword, {
+  error: "Mật khẩu xác nhận không khớp",
+  path: ["confirmPassword"],
+});
+
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(2, { error: "Họ tên tối thiểu 2 ký tự" }),
+  phone: z.string().regex(/^(0\d{9})?$/, { error: "SĐT gồm 10 chữ số, bắt đầu bằng 0" }),
+  avatar: z.union([z.url({ error: "URL ảnh không hợp lệ" }), z.literal("")]),
+});
+</script>
+  <p>Ba form đều có “label + input + lỗi” giống nhau → tách một component nhỏ đảm bảo a11y (mục <a href="#form-server-a11y">5.8</a>):</p>
+<script type="text/x-code" data-lang="jsx" data-title="src/components/FormField.jsx">
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+// props còn lại (...inputProps) là kết quả của register("name")
+export default function FormField({ id, label, error, ...inputProps }) {
+  const errorId = `${id}-error`;
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} aria-invalid={!!error}
+        aria-describedby={error ? errorId : undefined} {...inputProps} />
+      {error && <p id={errorId} role="alert" className="text-sm text-destructive">{error.message}</p>}
+    </div>
+  );
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/pages/RegisterPage.jsx">
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate } from "react-router";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import FormField from "@/components/FormField";
+import { registerSchema } from "@/schemas/auth";
+import { useAuth } from "@/context/AuthContext";
+
+export default function RegisterPage() {
+  const { register: registerUser } = useAuth();  // đổi tên tránh trùng register của RHF
+  const navigate = useNavigate();
+  const {
+    register, handleSubmit, setError,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { username: "", email: "", password: "", confirmPassword: "" },
+    mode: "onTouched",
+  });
+
+  async function onSubmit(values) {               // values đã qua schema (đã trim)
+    try {
+      await registerUser(values);
+      navigate("/login", { state: { registeredEmail: values.email } });
+    } catch (err) {
+      if (err.status === 409) {
+        setError("email", { type: "server", message: err.message }, { shouldFocus: true });
+      } else {
+        setError("root.server", { message: "Đăng ký thất bại, vui lòng thử lại" });
+      }
+    }
+  }
+
+  return (
+    <div className="grid min-h-screen place-items-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Sign Up</CardTitle>
+          <CardDescription>Create an account to access all features.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
+            <FormField id="username" label="Username" placeholder="Enter your username"
+              error={errors.username} {...register("username")} />
+            <FormField id="email" label="Email" type="email" placeholder="m@example.com"
+              error={errors.email} {...register("email")} />
+            <FormField id="password" label="Password" type="password"
+              error={errors.password} {...register("password")} />
+            <FormField id="confirmPassword" label="Confirm Password" type="password"
+              error={errors.confirmPassword} {...register("confirmPassword")} />
+            {errors.root?.server &&
+              <p role="alert" className="text-sm text-destructive">{errors.root.server.message}</p>}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Đang đăng ký…" : "Register"}
+            </Button>
+            <p className="text-center text-sm">Đã có tài khoản? <Link to="/login" className="underline">Đăng nhập</Link></p>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/pages/LoginPage.jsx">
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useLocation, useNavigate } from "react-router";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import FormField from "@/components/FormField";
+import { loginSchema } from "@/schemas/auth";
+import { useAuth } from "@/context/AuthContext";
+
+export default function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const registeredEmail = location.state?.registeredEmail;
+
+  const {
+    register, handleSubmit, setError,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: registeredEmail ?? "", password: "" },
+    mode: "onTouched",
+  });
+
+  async function onSubmit(values) {
+    try {
+      await login(values);                          // thành công → state đổi
+      const to = location.state?.from?.pathname ?? "/";
+      navigate(to, { replace: true });
+    } catch (err) {
+      setError("root.server", {
+        message: err.status === 401 ? err.message : "Không thể kết nối, thử lại sau",
+      });
+    }
+  }
+
+  return (
+    <div className="grid min-h-screen place-items-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Đăng nhập</CardTitle>
+          <CardDescription>Đăng nhập để xem sản phẩm.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {registeredEmail &&
+            <p className="mb-4 rounded-md bg-green-50 p-2 text-sm text-green-700">
+              Đăng ký thành công! Hãy đăng nhập.</p>}
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
+            <FormField id="email" label="Email" type="email" error={errors.email} {...register("email")} />
+            <FormField id="password" label="Password" type="password" error={errors.password} {...register("password")} />
+            {errors.root?.server &&
+              <p role="alert" className="text-sm text-destructive">{errors.root.server.message}</p>}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Đang đăng nhập…" : "Đăng nhập"}
+            </Button>
+            <p className="text-center text-sm">Chưa có tài khoản? <Link to="/register" className="underline">Đăng ký</Link></p>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+</script>
+
+  <h3 id="bt-b6">6.9 Bước 6 — Profile: <code>reset</code>, <code>isDirty</code> và cập nhật store</h3>
+<script type="text/x-code" data-lang="jsx" data-title="src/pages/ProfilePage.jsx">
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import FormField from "@/components/FormField";
+import { profileSchema } from "@/schemas/auth";
+import { useAuth } from "@/context/AuthContext";
+
+const pickEditable = (u) => ({ fullName: u.fullName ?? "", phone: u.phone ?? "", avatar: u.avatar ?? "" });
+
+export default function ProfilePage() {
+  const { user, updateProfile } = useAuth();
+  const {
+    register, handleSubmit, reset, setError,
+    formState: { errors, isSubmitting, isDirty, isSubmitSuccessful },
+  } = useForm({
+    resolver: zodResolver(profileSchema),
+    defaultValues: pickEditable(user),
+    mode: "onTouched",
+  });
+
+  // user trong store đổi (vd vừa lưu xong) → nạp lại form, đặt lại mốc isDirty
+  useEffect(() => { reset(pickEditable(user)); }, [user, reset]);
+
+  async function onSubmit(values) {
+    try {
+      await updateProfile(user.id, values);   // dispatch auth/profileUpdated → header cũng đổi theo
+    } catch {
+      setError("root.server", { message: "Lưu thất bại, vui lòng thử lại" });
+    }
+  }
+
+  return (
+    <Card className="max-w-xl">
+      <CardHeader className="flex-row items-center gap-4">
+        <Avatar className="h-14 w-14">
+          <AvatarImage src={user.avatar} alt={user.fullName} />
+          <AvatarFallback>{user.fullName?.[0]}</AvatarFallback>
+        </Avatar>
+        <div>
+          <CardTitle>{user.fullName}</CardTitle>
+          <p className="text-sm text-muted-foreground">@{user.username} · {user.email}</p>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
+          <FormField id="fullName" label="Họ tên" error={errors.fullName} {...register("fullName")} />
+          <FormField id="phone" label="Số điện thoại" error={errors.phone} {...register("phone")} />
+          <FormField id="avatar" label="URL ảnh đại diện" error={errors.avatar} {...register("avatar")} />
+          {errors.root?.server && <p role="alert" className="text-sm text-destructive">{errors.root.server.message}</p>}
+          {isSubmitSuccessful && !isDirty && <p className="text-sm text-green-600">Đã lưu thay đổi.</p>}
+          <div className="flex gap-2">
+            <Button type="submit" disabled={!isDirty || isSubmitting}>
+              {isSubmitting ? "Đang lưu…" : "Lưu thay đổi"}
+            </Button>
+            <Button type="button" variant="outline" disabled={!isDirty}
+              onClick={() => reset(pickEditable(user))}>Hủy</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+</script>
+  <div class="callout ok"><b>Quan sát luồng Flux:</b> bấm Lưu → <code>updateProfile</code> gọi API → <code>dispatch(auth/profileUpdated)</code> → reducer trả state mới → Context value đổi → <b>cả header lẫn trang profile</b> cập nhật tên mới mà không cần truyền props. Đây chính là vấn đề #4 “dữ liệu lệch giữa các trang” ở slide 1 đã được giải quyết.</div>
+
+  <h3 id="bt-b7">6.10 Bước 7 — Product showcase có phân trang</h3>
+  <p>Tải sản phẩm bằng máy trạng thái (mục <a href="#red-fetch-test">3.6</a>), lưu số trang trên URL để F5 hoặc gửi link vẫn đúng trang.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 150" role="img" aria-label="Công thức phân trang">
+      <g font-size="13" text-anchor="middle">
+        <text x="450" y="20" class="bold">Ví dụ: 20 sản phẩm, PAGE_SIZE = 6 → totalPages = ceil(20 / 6) = 4</text>
+        <rect class="n-box" x="40" y="40" width="190" height="40" rx="8"/><text x="135" y="65">Trang 1: slice(0, 6)</text>
+        <rect class="n-blue" x="250" y="40" width="190" height="40" rx="8"/><text x="345" y="65" class="bold">Trang 2: slice(6, 12)</text>
+        <rect class="n-box" x="460" y="40" width="190" height="40" rx="8"/><text x="555" y="65">Trang 3: slice(12, 18)</text>
+        <rect class="n-box" x="670" y="40" width="190" height="40" rx="8"/><text x="765" y="65">Trang 4: slice(18, 20)</text>
+        <text x="450" y="112">start = (page − 1) × PAGE_SIZE      end = start + PAGE_SIZE</text>
+        <text x="450" y="136" class="muted">page lấy từ URL ?page=…, ép về khoảng [1, totalPages] để chống nhập bậy (vd ?page=99)</text>
+      </g>
+    </svg>
+  </figure>
+<script type="text/x-code" data-lang="javascript" data-title="src/hooks/useProducts.js">
+import { useEffect, useReducer } from "react";
+import { getProducts } from "@/lib/api";
+
+const initialState = { status: "idle", products: [], error: null };
+
+function productsReducer(state, action) {
+  switch (action.type) {
+    case "products/fetchStarted":
+      return { ...state, status: "loading", error: null };
+    case "products/fetchSucceeded":
+      return { status: "success", products: action.payload, error: null };
+    case "products/fetchFailed":
+      return { ...state, status: "error", error: action.payload };
+    default:
+      throw new Error(`Unknown action: ${action.type}`);
+  }
+}
+
+export function useProducts() {
+  const [state, dispatch] = useReducer(productsReducer, initialState);
+
+  useEffect(() => {
+    let ignore = false;                     // chống race condition (Tuần 06 · 6.6)
+    dispatch({ type: "products/fetchStarted" });
+    getProducts()
+      .then((data) => { if (!ignore) dispatch({ type: "products/fetchSucceeded", payload: data }); })
+      .catch((err) => { if (!ignore) dispatch({ type: "products/fetchFailed", payload: err.message }); });
+    return () => { ignore = true; };        // cleanup
+  }, []);
+
+  return state;
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/components/ProductCard.jsx">
+import { Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+
+const formatPrice = (n) => `${n.toLocaleString("vi-VN")} đ`;
+
+export default function ProductCard({ product }) {
+  const { title, price, description, image, rating } = product;
+  const isHot = rating?.count >= 400;      // quy tắc tự đặt: nhiều đánh giá → Hot
+  return (
+    <Card className="flex flex-col">
+      <CardHeader className="flex-row items-start justify-between gap-2">
+        <CardTitle className="line-clamp-1 text-base" title={title}>{title}</CardTitle>
+        {isHot && <Badge variant="destructive">Hot</Badge>}
+      </CardHeader>
+      <CardContent className="flex-1 space-y-2">
+        <img src={image} alt={title} className="h-36 w-full rounded-md object-contain bg-muted" loading="lazy" />
+        <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
+        <p className="text-lg font-bold text-primary">{formatPrice(price)}</p>
+        <p className="flex items-center gap-1 text-sm">
+          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+          {rating?.rate} · {rating?.count} đánh giá
+        </p>
+      </CardContent>
+      <CardFooter><Button size="sm" className="w-full">Xem chi tiết</Button></CardFooter>
+    </Card>
+  );
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/components/Pagination.jsx">
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+// Trả về [1, '…', 4, 5, 6, '…', 10] — giữ trang đầu, cuối và lân cận trang hiện tại
+function getPageItems(current, total) {
+  const pages = new Set([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+  const items = [];
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) items.push("…");
+    items.push(p);
+  });
+  return items;
+}
+
+export default function Pagination({ currentPage, totalPages, onPageChange }) {
+  if (totalPages <= 1) return null;
+  return (
+    <nav aria-label="Phân trang" className="mt-6 flex flex-wrap items-center justify-center gap-1">
+      <Button variant="outline" size="sm" aria-label="Trang trước"
+        disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)}>
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+      {getPageItems(currentPage, totalPages).map((item, i) =>
+        item === "…"
+          ? <span key={`gap-${i}`} className="px-2 text-muted-foreground">…</span>
+          : <Button key={item} size="sm"
+              variant={item === currentPage ? "default" : "outline"}
+              aria-current={item === currentPage ? "page" : undefined}
+              onClick={() => onPageChange(item)}>{item}</Button>
+      )}
+      <Button variant="outline" size="sm" aria-label="Trang sau"
+        disabled={currentPage === totalPages} onClick={() => onPageChange(currentPage + 1)}>
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+    </nav>
+  );
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="src/pages/ProductsPage.jsx">
+import { useSearchParams } from "react-router";
+import { Button } from "@/components/ui/button";
+import ProductCard from "@/components/ProductCard";
+import Pagination from "@/components/Pagination";
+import { useProducts } from "@/hooks/useProducts";
+
+const PAGE_SIZE = 6;
+
+export default function ProductsPage() {
+  const { status, products, error } = useProducts();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Dữ liệu DẪN XUẤT: tính khi render, không lưu vào state (mục 3.3)
+  const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+  const rawPage = Number(searchParams.get("page")) || 1;
+  const page = Math.min(Math.max(1, rawPage), totalPages);       // ép vào [1, totalPages]
+  const start = (page - 1) * PAGE_SIZE;
+  const visible = products.slice(start, start + PAGE_SIZE);
+
+  function goTo(p) {
+    setSearchParams({ page: String(p) });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // UI rẽ nhánh theo MỘT biến status
+  if (status === "idle" || status === "loading") return <p>Đang tải sản phẩm…</p>;
+  if (status === "error") return (
+    <div role="alert">Lỗi: {error} <Button size="sm" onClick={() => window.location.reload()}>Thử lại</Button></div>
+  );
+
+  return (
+    <section>
+      <h1 className="text-2xl font-bold">Sản phẩm nổi bật</h1>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Đang hiển thị trang {page}/{totalPages} — mỗi trang {PAGE_SIZE} sản phẩm, dữ liệu từ data.json.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((p) => <ProductCard key={p.id} product={p} />)}
+      </div>
+      <Pagination currentPage={page} totalPages={totalPages} onPageChange={goTo} />
+    </section>
+  );
+}
+</script>
+
+  <h3 id="bt-checklist">6.11 Checklist tự chấm &amp; lỗi thường gặp</h3>
+  <div class="grid2">
+    <div class="card"><h4>✅ Checklist chức năng</h4>
+      <div id="btChecklist"></div></div>
+    <div class="card"><h4>⚠️ Lỗi thường gặp</h4>
+      <div class="table-wrap" style="margin:0;box-shadow:none"><table>
+        <tr><th>Triệu chứng</th><th>Nguyên nhân · cách sửa</th></tr>
+        <tr><td>“useAuth phải dùng bên trong…”</td><td>Quên bọc <code>&lt;AuthProvider&gt;</code> trong <code>main.jsx</code></td></tr>
+        <tr><td>Import <code>@/…</code> lỗi</td><td>Thiếu alias trong <code>vite.config.js</code>/<code>jsconfig.json</code></td></tr>
+        <tr><td>Đăng nhập xong F5 bị văng ra</td><td>Chưa lưu phiên vào localStorage / chưa lazy init</td></tr>
+        <tr><td>Lỗi không hiện dưới ô</td><td>Quên <code>{...register("x")}</code> hoặc tên trường khác schema</td></tr>
+        <tr><td>Trang reload khi bấm Đăng ký</td><td>Không dùng <code>handleSubmit(onSubmit)</code></td></tr>
+        <tr><td>Tên trên header không đổi sau khi lưu</td><td>Mutate <code>user</code> thay vì dispatch object mới</td></tr>
+        <tr><td><code>?page=99</code> ra trang trắng</td><td>Chưa ép <code>page</code> vào [1, totalPages]</td></tr>
+        <tr><td>Mật khẩu xuất hiện trong localStorage phiên</td><td>Quên <code>toPublicUser</code></td></tr>
+      </table></div></div>
+  </div>
+  <div class="callout violet"><b>Mở rộng (nếu còn thời gian)</b> Ô tìm kiếm + lọc theo category (nhớ <code>setPage(1)</code> khi đổi bộ lọc — câu 5 Tuần 06); trang chi tiết <code>/products/:id</code>; giỏ hàng dùng <code>CartProvider</code> ở mục <a href="#red-ket-hop">3.8</a>; nút đổi dark mode (mục <a href="#ui-theme">4.5</a>).</div>
+
+  <div class="mark-done"><button data-done="bai-tap">☐ Đã làm xong bài tập</button></div>
+</section>
+
+<!-- ======================================================= -->
+<section class="part" id="tu-kiem-tra" data-short="Tự kiểm tra">
+  <div class="part-head"><div class="num" style="background:var(--muted)">7</div><div><h2>Tự kiểm tra</h2><p>Chọn đáp án để xem giải thích</p></div></div>
+  <div id="quiz"></div>
+  <p id="quizScore" style="font-weight:700"></p>
+</section>
+
+<p style="text-align:center;color:var(--muted);font-size:.85rem;margin-top:60px">Tuần 07 · ReactJS (part 3) — Phát triển ứng dụng web · Nội dung bám theo slide của môn học.<br>
+<a href="Tuan06_ReactJS_Part2.html">← Tuần 06: ReactJS part 2</a></p>
+
+</main>
+</div>

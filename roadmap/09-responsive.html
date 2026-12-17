@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsive Web Design</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.sim-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px;overflow:hidden}
+.sim-frame{transform-origin:0 0;border:8px solid #1f2937;border-radius:14px;background:#fff;overflow:hidden}
+.sim-frame iframe{display:block;border:0;background:#fff}
+.sim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.bp{display:flex;gap:0;margin:8px 0 0;font:11px var(--mono);border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.bp span{flex:1;text-align:center;padding:4px 0;background:var(--surface);color:var(--muted)}
+.bp span.on{background:var(--pc);color:var(--on-strong);font-weight:700}
+.cq-wrap{display:grid;grid-template-columns:200px 1fr;gap:12px;background:#f8fafc;border-radius:12px;padding:12px;color:#111}
+.cq-slot{container-type:inline-size;border:1px dashed #94a3b8;border-radius:10px;padding:6px}
+.cq-card{display:grid;gap:8px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px;font:13px system-ui}
+.cq-card .ph{background:linear-gradient(135deg,#9ec5fe,#c7d2fe);border-radius:6px;min-height:60px}
+@container (min-width: 320px){.cq-card{grid-template-columns:120px 1fr}}
+.pat{position:relative;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;gap:6px;transition:all .3s;color:#111;overflow:hidden;margin:auto}
+.pat div{background:#bfe3ff;border:1.5px solid #2455c3;border-radius:6px;min-height:46px;display:grid;place-items:center;font:700 12px var(--mono)}
+.pat .b{background:#fde9dd;border-color:#c2410c}.pat .c{background:#d9f0d4;border-color:#2c7a3b}
+.long-test{border:1px solid var(--border);border-radius:10px;background:#fff;color:#111;padding:10px;font:14px system-ui}
+.long-test .name{font-weight:700}
+</style>
+</head>
+<body class="p2" data-topic="09">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 2 · Thiết kế &amp; CSS Layout · Tuần 02</div>
+  <h1>Responsive Web Design</h1>
+  <p class="lead">Website responsive tự điều chỉnh để xem tốt trên mọi thiết bị (PC, tablet, điện thoại) <b>chỉ bằng HTML và CSS</b>, không cần JavaScript. Trang này có một màn hình giả lập kéo được bề ngang, để bạn thấy media query, mobile-first và các mẫu layout hoạt động.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 02 · tr. 51–62</span><span class="chip">8 mục</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Nêu được 3 trụ cột: fluid grid, flexible images, media queries.</li>
+    <li>Viết meta viewport và media query theo hướng mobile-first.</li>
+    <li>Chọn breakpoint từ nội dung; dùng clamp(), srcset, container query.</li>
+    <li>Nhận ra các mẫu layout responsive và kiểm thử với nội dung dài.</li>
+  </ol>
+</header>
+
+<section class="sec" id="vi-sao" data-title="Vì sao cần responsive & 3 trụ cột">
+  <h2>Vì sao cần responsive &amp; 3 trụ cột</h2>
+  <p>Lưu lượng truy cập trên di động đã vượt máy tính từ nhiều năm. Layout cố định (fixed) trên màn hình nhỏ gây: chữ quá nhỏ, phải phóng to liên tục, cuộn ngang, điều hướng khó chịu → trải nghiệm tệ và người dùng bỏ đi.</p>
+  <div class="grid3">
+    <div class="card"><h4>1. Fluid grids</h4>Chiều rộng cột dùng đơn vị tương đối (%, fr) thay vì px, nên layout co giãn theo viewport.</div>
+    <div class="card"><h4>2. Flexible images</h4><code>max-width: 100%</code> để ảnh và media không bao giờ tràn khỏi vùng chứa.</div>
+    <div class="card"><h4>3. Media queries</h4>“Bộ não” của RWD: áp CSS khác nhau tùy đặc điểm thiết bị (chủ yếu bề ngang màn hình).</div>
+  </div>
+  <p class="small muted">Slide bổ sung hai tư duy: <b>breakpoint xuất phát từ nội dung</b> và <b>mobile-first</b>.</p>
+</section>
+
+<section class="sec" id="viewport-fluid" data-title="Meta viewport & fluid layout">
+  <h2>Meta viewport &amp; fluid layout</h2>
+  <p class="lead2">Trình duyệt điện thoại mặc định giả vờ màn hình rộng khoảng <b>980px</b> rồi thu nhỏ cả trang lại cho vừa. Không có thẻ meta viewport, media query của bạn sẽ không bao giờ “thấy” màn hình nhỏ.</p>
+  <textarea class="code-src" data-lang="html" data-title="Bắt buộc có trong <head> của mọi trang responsive">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </textarea>
+  <div class="widget">
+    <div class="widget-title">Có và không có meta viewport trên điện thoại 375px</div>
+    <div class="grid2">
+      <div><div class="small"><b>Không có viewport</b>: trang render ở 980px rồi thu nhỏ</div><div class="sim-box"><div id="vpNo"></div></div></div>
+      <div><div class="small"><b>Có viewport</b>: trang render đúng 375px</div><div class="sim-box"><div id="vpYes"></div></div></div>
+    </div>
+  </div>
+  <h3>Fluid layout</h3>
+  <div class="grid2">
+    <div class="card dont"><span class="lbl">CỐ ĐỊNH</span><textarea class="code-src" data-lang="css">.page { width: 1200px; }</textarea>Màn hình 375px phải cuộn ngang.</div>
+    <div class="card do"><span class="lbl">CO GIÃN</span><textarea class="code-src" data-lang="css">
+      .page {
+        width: min(100% - 2rem, 1200px);
+        margin-inline: auto;
+      }
+    </textarea>Co theo màn hình nhỏ, tối đa 1200px trên màn hình lớn, luôn chừa 1rem mỗi bên.</div>
+  </div>
+</section>
+
+<section class="sec" id="media-query" data-title="Đơn vị tương đối & media query">
+  <h2>Đơn vị tương đối &amp; media query</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Đơn vị</th><th>Theo</th></tr>
+    <tr><td><code>%</code></td><td>Phần trăm theo ngữ cảnh (thường là cha)</td></tr>
+    <tr><td><code>em</code> / <code>rem</code></td><td>font-size của ngữ cảnh / của gốc html</td></tr>
+    <tr><td><code>vw</code> / <code>vh</code></td><td>1% bề ngang / chiều cao viewport</td></tr>
+    <tr><td><code>fr</code></td><td>Phần không gian còn lại trong Grid</td></tr>
+  </table></div>
+  <textarea class="code-src" data-lang="css" data-title="Cú pháp media query (slide 56)">
+    .container { display: flex; flex-direction: row; }
+
+    @media only screen and (max-width: 600px) {
+      .container { flex-direction: column; }   /* màn hình ≤ 600px: xếp dọc */
+    }
+  </textarea>
+  <div class="widget">
+    <div class="widget-title">Màn hình giả lập: kéo bề ngang</div>
+    <p class="widget-sub">Trang mẫu dùng mobile-first với 2 breakpoint: <code>min-width: 576px</code> (2 cột) và <code>min-width: 992px</code> (sidebar + 3 cột). Menu thu thành nút ☰ khi hẹp.</p>
+    <div class="sim-bar"><div class="seg" id="simPre"><button data-w="360">360 điện thoại</button><button data-w="768" class="on">768 tablet</button><button data-w="1024">1024 laptop</button><button data-w="1280">1280 desktop</button></div></div>
+    <div class="ctl"><label for="simW">bề ngang viewport</label><input type="range" id="simW" min="320" max="1400" value="768"><output id="simWo"></output></div>
+    <div class="bp" id="simBp"><span>&lt; 576 · 1 cột</span><span>576–991 · 2 cột</span><span>≥ 992 · sidebar + 3 cột</span></div>
+    <div class="sim-box" style="margin-top:8px"><div id="sim"></div></div>
+    <details class="deep"><summary>Xem CSS của trang mẫu</summary><textarea class="code-src" data-lang="css" id="simCssSrc"></textarea></details>
+  </div>
+</section>
+
+<section class="sec" id="mobile-first" data-title="Breakpoint & mobile-first">
+  <h2>Breakpoint &amp; mobile-first</h2>
+  <div class="callout key"><b class="t">Breakpoint là quyết định của thiết kế</b>Đừng chỉ nghĩ “iPhone 375, tablet 768, laptop 1024”. Hãy hỏi: <b>ở bề ngang nào layout hiện tại bắt đầu không còn phù hợp?</b> (chữ quá dài một dòng, thẻ bị bóp méo…). Đặt breakpoint ở đó.</div>
+  <div class="grid2">
+    <div class="card"><h4>Desktop-first (<code>max-width</code>)</h4>Viết cho màn hình lớn trước, rồi dùng media query để “sửa lỗi” cho màn hình nhỏ. CSS phức tạp, ghi đè nhiều, điện thoại tải cả những thứ không cần.</div>
+    <div class="card do"><span class="lbl">NÊN DÙNG</span><h4 style="margin-top:4px">Mobile-first (<code>min-width</code>)</h4>Viết cho màn hình nhỏ trước, rồi dùng <code>min-width</code> để <b>thêm</b> và sắp lại layout cho màn hình lớn. Tập trung nội dung chính, nhẹ cho di động, CSS gọn.</div>
+  </div>
+  <div class="tabset">
+    <div data-tab="Mobile-first">
+      <textarea class="code-src" data-lang="css">
+        .grid { display: grid; gap: 1rem; }                 /* mặc định: 1 cột cho điện thoại */
+
+        @media (min-width: 576px) {
+          .grid { grid-template-columns: repeat(2, 1fr); }  /* từ 576px: 2 cột */
+        }
+        @media (min-width: 992px) {
+          .grid { grid-template-columns: repeat(3, 1fr); }  /* từ 992px: 3 cột */
+        }
+      </textarea>
+    </div>
+    <div data-tab="Desktop-first">
+      <textarea class="code-src" data-lang="css">
+        .grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); }  /* mặc định: desktop */
+
+        @media (max-width: 991px) {
+          .grid { grid-template-columns: repeat(2, 1fr); }  /* ghi đè cho tablet */
+        }
+        @media (max-width: 575px) {
+          .grid { grid-template-columns: 1fr; }             /* ghi đè lần nữa cho điện thoại */
+        }
+      </textarea>
+    </div>
+  </div>
+  <div class="callout"><b class="t">Mẹo đọc media query</b><code>min-width: 576px</code> = “<b>từ</b> 576px trở lên”. <code>max-width: 575px</code> = “<b>tới</b> 575px”. Với mobile-first, các khối <code>min-width</code> viết theo thứ tự <b>tăng dần</b> để khối sau ghi đè khối trước.</div>
+</section>
+
+<section class="sec" id="images-clamp" data-title="Responsive images, clamp()">
+  <h2>Responsive images &amp; typography với clamp()</h2>
+  <div class="grid2">
+    <div>
+      <textarea class="code-src" data-lang="css" data-title="Ảnh không bao giờ tràn">
+        img {
+          max-width: 100%;
+          height: auto;   /* giữ đúng tỉ lệ */
+        }
+      </textarea>
+      <textarea class="code-src" data-lang="html" data-title="srcset + sizes: để trình duyệt chọn file vừa đủ">
+        <img src="hero-800.jpg"
+             srcset="hero-400.jpg 400w, hero-800.jpg 800w, hero-1600.jpg 1600w"
+             sizes="(min-width: 992px) 50vw, 100vw"
+             alt="Sinh viên học lập trình web">
+
+        <picture>  <!-- đổi hẳn ảnh theo điều kiện -->
+          <source media="(min-width: 768px)" srcset="banner-wide.jpg">
+          <img src="banner-square.jpg" alt="Banner khóa học">
+        </picture>
+      </textarea>
+    </div>
+    <div class="widget" style="margin:0">
+      <div class="widget-title">clamp(min, fluid, max)</div>
+      <p class="widget-sub"><code>font-size: clamp(2rem, 5vw, 4rem)</code>: tăng theo màn hình (5vw) nhưng không nhỏ hơn 2rem (32px), không lớn hơn 4rem (64px).</p>
+      <div class="ctl"><label for="clW">viewport</label><input type="range" id="clW" min="320" max="1600" value="800"><output id="clWo"></output></div>
+      <div class="out" id="clOut"></div>
+      <div id="clDemo" style="font-weight:800;line-height:1.1;margin-top:8px;overflow:hidden;white-space:nowrap">Tiêu đề</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="container-queries" data-title="Container queries & responsive nav">
+  <h2>Container queries &amp; responsive navigation</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Media query</th><th>Container query</th></tr>
+    <tr><td>Hỏi <b>viewport</b> rộng bao nhiêu</td><td>Hỏi <b>container của component</b> rộng bao nhiêu</td></tr>
+    <tr><td>Hợp với thay đổi theo trang/môi trường</td><td>Hợp với component tái sử dụng ở nhiều chỗ</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Cùng một thẻ, hai chỗ khác nhau</div>
+    <p class="widget-sub">Thẻ sản phẩm tự đổi sang bố cục ngang khi <b>vùng chứa nó</b> rộng ≥ 320px, bất kể màn hình. Ở sidebar hẹp nó xếp dọc, ở vùng chính nó xếp ngang.</p>
+    <div class="cq-wrap"><div class="cq-slot"><div class="cq-card"><div class="ph"></div><div><b>Giày Aero</b><br>1.290.000đ</div></div></div><div class="cq-slot"><div class="cq-card"><div class="ph"></div><div><b>Giày Aero</b><br>1.290.000đ<br><span style="color:#666">Đế êm, thoáng khí.</span></div></div></div></div>
+    <textarea class="code-src" data-lang="css">
+      .slot { container-type: inline-size; }           /* đánh dấu vùng chứa */
+      .card { display: grid; gap: 8px; }
+      @container (min-width: 320px) {                    /* hỏi vùng chứa, không hỏi màn hình */
+        .card { grid-template-columns: 120px 1fr; }
+      }
+    </textarea>
+  </div>
+  <h3>Responsive navigation</h3>
+  <p>Desktop: <code>Logo | Home | Products | Blog | About | Login</code> → Mobile: <code>Logo ☰</code>. Nhưng không chỉ là “ẩn menu”: xác định mục ưu tiên, thiết kế cho chạm, hỗ trợ bàn phím, quản lý focus khi mở/đóng menu. Xem menu ☰ trong màn hình giả lập ở mục 3.</p>
+</section>
+
+<section class="sec" id="patterns" data-title="Mẫu layout responsive">
+  <h2>Mẫu layout responsive &amp; nội dung dài</h2>
+  <div class="widget">
+    <div class="widget-title">Bốn mẫu phổ biến</div>
+    <p class="widget-sub">Chọn mẫu rồi kéo bề ngang để thấy nó biến đổi.</p>
+    <div class="seg" id="patSeg" style="margin-bottom:8px"><button class="on" data-p="fluid">Mostly Fluid</button><button data-p="drop">Column Drop</button><button data-p="shift">Layout Shifter</button><button data-p="off">Off-Canvas</button></div>
+    <div class="ctl"><label for="patW">bề ngang</label><input type="range" id="patW" min="260" max="760" value="700"><output id="patWo"></output></div>
+    <div class="pat" id="pat"><div class="a">A</div><div class="b">B</div><div class="c">C</div></div>
+    <p class="small" id="patInfo"></p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>Bảng</h4>Cho phép cuộn ngang khi phù hợp (bọc trong <code>overflow-x: auto</code>); ưu tiên cột quan trọng; không ép chữ quá nhỏ.</div>
+    <div class="card"><h4>Form</h4>Một cột trên mobile dễ thao tác; label rõ, ô nhập đủ rộng; vùng chạm hợp lý.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Thử thách nội dung dài</div>
+    <p class="widget-sub">Layout tốt phải chịu được nội dung thay đổi. Bật các trường hợp và xem thẻ có vỡ không; bật “sửa” để áp CSS phòng thủ.</p>
+    <div class="row"><label class="small"><input type="checkbox" id="lt1" checked> Tên rất dài</label><label class="small"><input type="checkbox" id="lt2" checked> URL không khoảng trắng</label><label class="small"><input type="checkbox" id="lt3"> Nút có nhãn dài</label><label class="small"><input type="checkbox" id="ltFix"> <b>Bật CSS sửa lỗi</b></label></div>
+    <div style="max-width:280px;margin-top:10px"><div class="long-test" id="lt"></div></div>
+    <div class="out" id="ltCode" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="sec" id="touch-test" data-title="Touch, UX & kiểm thử">
+  <h2>Touch, UX &amp; kiểm thử</h2>
+  <div class="grid2">
+    <ul>
+      <li>Điện thoại <b>không có hover</b>: đừng giấu chức năng sau hover.</li>
+      <li>Vùng chạm tối thiểu <b>44×44px</b>; không đặt nút quan trọng sát nhau.</li>
+      <li>Không phụ thuộc cử chỉ khó phát hiện (vuốt 3 ngón…).</li>
+      <li>Tôn trọng zoom và text scaling: đừng chặn <code>user-scalable</code>.</li>
+      <li>Ảnh: dùng <code>&lt;picture&gt;</code>/<code>srcset</code> để không tải ảnh “siêu to” trên di động.</li>
+    </ul>
+    <div class="callout pc"><b class="t">Công cụ kiểm thử</b>DevTools (F12) → <b>Device Toolbar</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>) giả lập hàng trăm thiết bị. Nhưng <b>luôn kiểm tra trên thiết bị thật</b>: cảm giác chạm thực tế khác giả lập. Framework như Bootstrap, Tailwind có sẵn lưới và lớp tiện ích responsive (chủ đề tiếp theo).</div>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Thiếu <code>&lt;meta name=\"viewport\" …&gt;</code>, trang trên điện thoại sẽ?","o":["Hiển thị bình thường","Render như màn hình rộng ~980px rồi thu nhỏ, media query cho màn hình nhỏ không chạy","Báo lỗi","Tự chuyển sang mobile-first"],"a":1,"why":"Viewport ảo rộng ~980px nên max-width: 600px không bao giờ đúng."},
+    {"q":"Mobile-first dùng loại media query nào là chính?","o":["max-width","min-width","orientation","print"],"a":1,"why":"Viết cho màn hình nhỏ trước, rồi min-width để thêm cho màn hình lớn."},
+    {"q":"<code>font-size: clamp(2rem, 5vw, 4rem)</code> trên viewport 400px (1rem=16px) là?","o":["20px","32px","64px","40px"],"a":1,"why":"5vw = 20px < min 32px → lấy 32px."},
+    {"q":"Breakpoint nên được chọn dựa trên?","o":["Danh sách kích thước iPhone","Chỗ mà layout bắt đầu không còn phù hợp với nội dung","Luôn 768px","Kích thước màn hình của lập trình viên"],"a":1,"why":"Breakpoint là quyết định thiết kế xuất phát từ nội dung."},
+    {"q":"Khi nào nên dùng container query thay vì media query?","o":["Khi component được tái sử dụng ở các vùng có bề ngang khác nhau","Khi in trang","Khi không có meta viewport","Không bao giờ"],"a":0,"why":"Container query hỏi bề ngang vùng chứa của component."},
+    {"q":"CSS nào giúp ảnh không tràn khỏi khung?","o":["width: 1200px","max-width: 100%; height: auto","overflow: visible","float: left"],"a":1,"why":"Flexible images là một trong 3 trụ cột."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+const PAGE_CSS = `*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;color:#1f2421}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#1e3a8a;color:#fff}
+header b{margin-right:auto}
+nav{display:none;gap:14px}
+.burger{font-size:22px;background:none;border:0;color:#fff}
+main{padding:14px;display:grid;gap:12px}
+aside{display:none;background:#eef2ff;border-radius:8px;padding:10px}
+.grid{display:grid;gap:10px}
+.card{background:#f1f5f9;border-radius:8px;padding:10px;min-height:80px}
+.card h3{margin:0 0 4px;font-size:clamp(15px,2.2vw,19px)}
+@media (min-width: 576px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width: 992px){
+  nav{display:flex} .burger{display:none}
+  main{grid-template-columns:220px 1fr}
+  aside{display:block}
+  .grid{grid-template-columns:repeat(3,1fr)}
+}`;
+const PAGE_HTML = `<header><b>ShopMini</b><nav><span>Trang chủ</span><span>Sản phẩm</span><span>Blog</span><span>Đăng nhập</span></nav><button class="burger">☰</button></header>
+<main><aside><b>Danh mục</b><br>Áo · Quần · Giày</aside><div class="grid">${["Áo thun", "Quần jean", "Giày chạy", "Mũ lưỡi trai", "Balo", "Đồng hồ"].map((x) => `<div class="card"><h3>${x}</h3>Mô tả ngắn của sản phẩm.</div>`).join("")}</div></main>`;
+const doc = (css, html, vp) => `<!doctype html><html><head><meta charset="utf-8">${vp ? '<meta name="viewport" content="width=device-width,initial-scale=1">' : ""}<style>${css}</style></head><body>${html}</body></html>`;
+$("#simCssSrc").replaceWith(T.codeBlock(PAGE_CSS, "css"));
+
+/* generic scaled frame */
+function frame(host, W, H, html, renderW) {
+  renderW = renderW || W;
+  const avail = host.parentElement.clientWidth - 4;
+  const outer = W + 16, scale = Math.min(1, avail / outer);
+  host.style.height = (H + 16) * scale + "px";
+  let f = $(".sim-frame", host);
+  if (!f) { host.innerHTML = `<div class="sim-frame"><iframe sandbox="" title="Trang mẫu"></iframe></div>`; f = $(".sim-frame", host); }
+  const ifr = $("iframe", f);
+  ifr.style.width = renderW + "px"; ifr.style.height = H * (renderW / W) + "px";
+  const inner = W / renderW;
+  ifr.style.transform = `scale(${inner})`; ifr.style.transformOrigin = "0 0";
+  f.style.width = outer + "px"; f.style.height = H + 16 + "px"; f.style.transform = `scale(${scale})`;
+  if (ifr.dataset.html !== html) { ifr.srcdoc = html; ifr.dataset.html = html; }
+}
+/* viewport compare: no viewport = page laid out at 980 and shrunk into 375 */
+function vp() {
+  frame($("#vpNo"), 375, 520, doc(PAGE_CSS, PAGE_HTML, false), 980);
+  frame($("#vpYes"), 375, 520, doc(PAGE_CSS, PAGE_HTML, true), 375);
+}
+/* simulator */
+function sim() {
+  const W = +$("#simW").value; $("#simWo").textContent = W + "px";
+  frame($("#sim"), W, 380, doc(PAGE_CSS, PAGE_HTML, true));
+  const i = W < 576 ? 0 : W < 992 ? 1 : 2;
+  $$("#simBp span").forEach((s, k) => s.classList.toggle("on", k === i));
+}
+$("#simW").addEventListener("input", () => { $$("#simPre button").forEach((b) => b.classList.remove("on")); sim(); });
+$("#simPre").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#simPre button").forEach((x) => x.classList.toggle("on", x === b)); $("#simW").value = b.dataset.w; sim(); });
+addEventListener("resize", () => { vp(); sim(); });
+vp(); sim();
+
+/* clamp */
+function cl() {
+  const W = +$("#clW").value; $("#clWo").textContent = W + "px";
+  const fluid = W * 0.05, v = Math.min(64, Math.max(32, fluid));
+  $("#clOut").textContent = `5vw = ${W} × 5% = ${fluid.toFixed(1)}px\nmin 2rem = 32px · max 4rem = 64px\n→ font-size = ${v.toFixed(1)}px ${fluid < 32 ? "(bị chặn dưới)" : fluid > 64 ? "(bị chặn trên)" : "(đang co giãn)"}`;
+  $("#clDemo").style.fontSize = v + "px";
+}
+$("#clW").addEventListener("input", cl); cl();
+
+/* patterns */
+const PAT = {
+  fluid: ["Mostly Fluid: lưới co giãn, chỉ xếp chồng các cột khi rất hẹp. Đơn giản, thích ứng tốt.", (w) => (w < 420 ? "1fr" : w < 600 ? "1fr 1fr" : "2fr 1fr 1fr"), (w) => (w < 600 && w >= 420 ? { a: "1 / -1" } : {})],
+  drop: ["Column Drop: các cột lần lượt rơi xuống dưới khi hết chỗ. Phổ biến cho blog, tin tức.", (w) => (w < 400 ? "1fr" : w < 580 ? "1fr 1fr" : "1fr 1fr 1fr"), () => ({})],
+  shift: ["Layout Shifter: mỗi breakpoint sắp xếp lại hẳn vị trí các khối. Phức tạp nhưng linh hoạt.", (w) => (w < 420 ? "1fr" : w < 600 ? "1fr 1fr" : "1fr 2fr"), (w) => (w < 420 ? {} : w < 600 ? { c: "1 / -1", order: true } : { a: "1 / 2", b: "2 / 3", rowsA: true })],
+  off: ["Off-Canvas: nội dung ít quan trọng (menu A) giấu ra ngoài màn hình, hiện khi bấm. Trên màn hình rộng thì hiện bình thường.", (w) => (w < 560 ? "1fr" : "1fr 2fr 1fr"), (w) => (w < 560 ? { offA: true } : {})],
+};
+let pat = "fluid";
+function patUI() {
+  const W = +$("#patW").value; $("#patWo").textContent = W + "px";
+  const box = $("#pat"), [info, cols, extra] = PAT[pat], ex = extra(W);
+  box.style.width = W + "px"; box.style.gridTemplateColumns = cols(W);
+  const [a, b, c] = $$("div", box);
+  [a, b, c].forEach((x) => { x.style.gridColumn = ""; x.style.gridRow = ""; x.style.order = ""; x.style.position = ""; x.style.left = ""; x.style.width = ""; x.style.height = ""; x.style.zIndex = ""; x.textContent = x.className.toUpperCase(); });
+  if (ex.a) a.style.gridColumn = ex.a;
+  if (ex.c) c.style.gridColumn = ex.c;
+  if (ex.order) c.style.order = -1;
+  if (ex.rowsA) { a.style.gridRow = "1 / 3"; c.style.gridColumn = "2 / 3"; }
+  if (ex.offA) { a.style.position = "absolute"; a.style.left = "-60%"; a.style.width = "55%"; a.style.height = "calc(100% - 16px)"; a.style.zIndex = 2; a.textContent = "A (ẩn, bấm ☰)"; }
+  $("#patInfo").innerHTML = info;
+}
+$("#patSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; pat = b.dataset.p; $$("#patSeg button").forEach((x) => x.classList.toggle("on", x === b)); patUI(); });
+$("#pat").addEventListener("click", () => { if (pat !== "off") return; const a = $("#pat div"); if (a.style.position === "absolute") a.style.left = a.style.left === "8px" ? "-60%" : "8px"; });
+$("#patW").addEventListener("input", patUI); patUI();
+
+/* long content */
+function lt() {
+  const name = $("#lt1").checked ? "Nguyễn Hoàng Thiên Phúc Bảo Ngọc Trâm Anh Khánh Linh" : "Nguyễn An";
+  const url = $("#lt2").checked ? "https://www.example.com/san-pham/giay-chay-bo-sieu-nhe-phien-ban-dac-biet-2026" : "example.com";
+  const btn = $("#lt3").checked ? "Thêm sản phẩm này vào danh sách yêu thích của tôi" : "Lưu";
+  const fix = $("#ltFix").checked;
+  $("#lt").innerHTML = `<div style="display:flex;gap:8px;align-items:center${fix ? ";min-width:0" : ""}"><span style="width:36px;height:36px;border-radius:50%;background:#c7d2fe;flex:none"></span><span class="name" style="${fix ? "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" : "white-space:nowrap"}">${esc(name)}</span></div>
+    <p style="margin:8px 0;${fix ? "overflow-wrap:anywhere" : ""}">${esc(url)}</p><button style="font:13px system-ui;padding:6px 10px;${fix ? "max-width:100%;white-space:normal" : "white-space:nowrap"}">${esc(btn)}</button>`;
+  $("#lt").style.overflow = "visible";
+  $("#ltCode").textContent = fix ? `.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }\np    { overflow-wrap: anywhere; }   /* bẻ URL dài */\nbutton { max-width: 100%; white-space: normal; }` : "Chưa có CSS phòng thủ: tên và URL tràn ra ngoài thẻ.";
+}
+["lt1", "lt2", "lt3", "ltFix"].forEach((id) => $("#" + id).addEventListener("change", lt)); lt();
+})();
+</script>
+</body>
+</html>

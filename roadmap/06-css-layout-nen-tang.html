@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Layout nền tảng</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.stage{background:#fff;color:#222;border:1px solid var(--border);border-radius:12px;padding:12px;font-family:system-ui,sans-serif;overflow:auto}
+.flowlist{display:flex;flex-direction:column;gap:6px}
+.flowlist .fi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--border);border-radius:9px;padding:6px 10px;background:var(--surface);font:12.5px var(--mono)}
+.flowlist .fi button{border:1px solid var(--border-strong);background:var(--surface2);border-radius:6px;padding:0 7px;font-size:12px}
+.dspan-box{background:#1d4ed8;padding:6px}
+.dspan-box span{background:#bfdbfe;padding:0 .5rem;color:#111}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bsbox{background:#8cb6c0;border:var(--bb) solid #222;padding:var(--pp);width:var(--ww);color:#111;font:12px var(--mono);overflow:hidden;white-space:nowrap}
+.ruler{height:8px;background:repeating-linear-gradient(90deg,#c2410c 0 1px,transparent 1px 10px);margin-top:4px;border-bottom:1px solid #c2410c}
+.al-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+.al-ctl .ctl{grid-template-columns:120px 1fr 0}
+.al-grid{display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(2,60px);gap:8px;height:260px;background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 6px,#fff 6px,#fff 12px);border:2px dashed #94a3b8;border-radius:10px;padding:8px;position:relative}
+.al-grid .it{background:#2455c3;color:#fff;border-radius:6px;font:700 13px var(--mono);display:grid;place-items:center;min-width:34px;min-height:28px;padding:4px 8px}
+.al-grid .it.b{background:#c2410c}
+.al-grid .cell{outline:1px dashed #94a3b855}
+.axes{display:flex;gap:16px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted);margin-top:8px}
+.wm-demo{border:2px solid var(--pc);border-radius:10px;padding:10px;height:140px;background:var(--surface);position:relative;overflow:hidden}
+.wm-demo .ax{font:600 12px var(--mono);color:var(--pc)}
+</style>
+</head>
+<body class="p2" data-topic="06">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 2 · Thiết kế &amp; CSS Layout · Tuần 02</div>
+  <h1>CSS Layout nền tảng</h1>
+  <p class="lead">Trước khi học Flexbox và Grid, cần hiểu trình duyệt tự xếp phần tử thế nào khi bạn chưa viết CSS layout gì (normal flow), các kiểu <code>display</code>, cách tính kích thước hộp (<code>box-sizing</code>), và “ngôn ngữ căn chỉnh” chung mà Flexbox lẫn Grid đều dùng (Box Alignment).</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 02 · tr. 17–25</span><span class="chip">5 mục</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Dự đoán được vị trí phần tử theo normal flow.</li>
+    <li>Chọn đúng display: block, inline, inline-block, none.</li>
+    <li>Hiểu vì sao gần như mọi dự án đặt <code>box-sizing: border-box</code>.</li>
+    <li>Đọc được justify/align · content/items/self · place-*.</li>
+  </ol>
+</header>
+
+<section class="sec" id="normal-flow" data-title="Normal flow">
+  <h2>Normal flow</h2>
+  <p class="lead2">Khi chưa có CSS layout đặc biệt, trình duyệt xếp theo <b>normal flow</b>: phần tử <b>block</b> xếp từ trên xuống, phần tử <b>inline</b> xếp nối nhau theo dòng. <b>Thứ tự trong mã HTML</b> quyết định trực tiếp vị trí.</p>
+  <div class="widget">
+    <div class="widget-title">Đổi thứ tự trong HTML, xem trang đổi theo</div>
+    <p class="widget-sub">Dùng nút ↑ ↓ để đổi thứ tự các phần tử trong mã nguồn.</p>
+    <div class="grid2">
+      <div class="flowlist" id="flowList"></div>
+      <div class="stage" id="flowStage"></div>
+    </div>
+  </div>
+  <div class="callout key"><b class="t">Tư duy đúng</b>Viết HTML theo đúng thứ tự đọc hợp lý trước (cũng là thứ tự trình đọc màn hình đọc), rồi mới dùng CSS layout để đổi vị trí hiển thị nếu cần.</div>
+</section>
+
+<section class="sec" id="display" data-title="Thuộc tính display">
+  <h2>Thuộc tính display</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Giá trị</th><th>Xếp hàng</th><th>width / height</th><th>Ví dụ mặc định</th></tr>
+    <tr><td><code>block</code></td><td>Chiếm trọn dòng, xuống hàng trước/sau</td><td>Có tác dụng</td><td>div, p, h1, li, section</td></tr>
+    <tr><td><code>inline</code></td><td>Nằm cùng dòng, rộng bằng nội dung</td><td><b>Bị bỏ qua</b> (padding dọc không đẩy dòng)</td><td>span, a, b, em</td></tr>
+    <tr><td><code>inline-block</code></td><td>Nằm cùng dòng như inline</td><td>Có tác dụng như block</td><td>button, input, img (gần giống)</td></tr>
+    <tr><td><code>none</code></td><td>Biến mất, không chiếm chỗ</td><td>—</td><td>Ẩn menu trên mobile</td></tr>
+    <tr><td><code>flex</code> / <code>grid</code></td><td>Bật layout Flexbox / Grid cho các con</td><td>—</td><td>Hai chủ đề tiếp theo</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Ví dụ slide 17–19: bốn chữ “Đại học KHTN -CNTT”</div>
+    <p class="widget-sub">Mỗi chữ là một <code>&lt;span&gt;</code> nền xanh nhạt, bên trong <code>&lt;div&gt;</code> nền xanh đậm. Đổi display của các span. Ở inline-block, mỗi span có chiều cao khác nhau (1rem → 4rem).</p>
+    <div class="seg" id="dSeg" style="margin-bottom:10px"><button class="on" data-v="inline">inline</button><button data-v="block">block</button><button data-v="inline-block">inline-block</button><button data-v="none">.dnone + .vhidden</button></div>
+    <div class="grid2">
+      <div class="out" id="dCode"></div>
+      <div class="stage"><div class="dspan-box" id="dBox"><span>Đại</span> <span>học</span> <span>KHTN</span> <span>-CNTT</span></div><p class="small" id="dNote" style="color:#555;margin:8px 0 0"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="box-sizing" data-title="box-sizing">
+  <h2>box-sizing: content-box vs border-box</h2>
+  <p class="lead2">Mặc định (<code>content-box</code>), <code>width</code> chỉ là phần nội dung; padding và border <b>cộng thêm</b> ra ngoài. Đặt <code>width: 50%</code> rồi thêm padding là hộp tràn quá 50%, khó kiểm soát bố cục. Với <code>border-box</code>, <code>width</code> <b>đã gồm</b> padding và border.</p>
+  <div class="widget">
+    <div class="widget-title">Cùng width 200px, hai cách tính</div>
+    <div class="ctl"><label for="bsP">padding</label><input type="range" id="bsP" min="0" max="40" value="20"><output id="bsPo"></output></div>
+    <div class="ctl"><label for="bsB">border</label><input type="range" id="bsB" min="0" max="15" value="5"><output id="bsBo"></output></div>
+    <div class="cmp">
+      <div><div class="small"><b>content-box</b> (mặc định)</div><div class="stage"><div class="bsbox" id="bs1" style="box-sizing:content-box">width: 200px</div><div class="ruler" style="width:200px"></div><div class="small" style="color:#c2410c">← vạch đỏ = 200px</div></div><div class="out" id="bs1o"></div></div>
+      <div><div class="small"><b>border-box</b></div><div class="stage"><div class="bsbox" id="bs2" style="box-sizing:border-box">width: 200px</div><div class="ruler" style="width:200px"></div><div class="small" style="color:#c2410c">← vạch đỏ = 200px</div></div><div class="out" id="bs2o"></div></div>
+    </div>
+  </div>
+  <textarea class="code-src" data-lang="css" data-title="Dòng CSS gần như dự án nào cũng có">
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+  </textarea>
+</section>
+
+<section class="sec" id="box-alignment" data-title="Box Alignment: trục & 9 thuộc tính">
+  <h2>Box Alignment: trục &amp; 9 thuộc tính</h2>
+  <p class="lead2">CSS Box Alignment là <b>bộ quy tắc căn chỉnh chung</b> cho Flexbox và Grid. Học một lần, dùng cho cả hai. Mọi phép căn là quan hệ giữa <b>alignment subject</b> (thứ được căn) và <b>alignment container</b> (vùng chứa để căn trong đó).</p>
+  <h3>Trục logic thay cho “ngang/dọc”</h3>
+  <p>CSS hiện đại dùng <b>inline axis</b> (hướng chữ chạy trong một dòng) và <b>block axis</b> (hướng các dòng/khối xếp chồng). Với tiếng Việt viết ngang: inline = ngang, block = dọc. Nhưng nếu đổi <code>writing-mode</code> sang dọc (như tiếng Nhật), hai trục xoay theo.</p>
+  <div class="grid2">
+    <div class="wm-demo" id="wm"><div class="ax">inline axis →</div><div>Chữ chạy theo inline axis. Các dòng xếp theo block axis ↓</div></div>
+    <div><div class="seg" id="wmSeg"><button class="on" data-v="horizontal-tb">horizontal-tb</button><button data-v="vertical-rl">vertical-rl</button></div><p class="small">Ghép với 2 loại thuộc tính: <code>justify-*</code> căn theo <b>inline axis</b> (trong Grid), <code>align-*</code> căn theo <b>block axis</b>. (Trong Flexbox, justify đi theo main axis, align theo cross axis.)</p></div>
+  </div>
+  <h3>Ma trận 9 thuộc tính</h3>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>*-content<br><span style="text-transform:none">cả khối nội dung trong container</span></th><th>*-items<br><span style="text-transform:none">mặc định cho mọi item (khai báo trên container)</span></th><th>*-self<br><span style="text-transform:none">một item riêng (khai báo trên item)</span></th></tr>
+    <tr><td><b>justify-*</b></td><td><code>justify-content</code></td><td><code>justify-items</code></td><td><code>justify-self</code></td></tr>
+    <tr><td><b>align-*</b></td><td><code>align-content</code></td><td><code>align-items</code></td><td><code>align-self</code></td></tr>
+    <tr><td><b>place-*</b> (gộp align + justify)</td><td><code>place-content</code></td><td><code>place-items</code></td><td><code>place-self</code></td></tr>
+  </table></div>
+  <div class="grid3">
+    <div class="card"><h4>Positional</h4><code>start</code>, <code>end</code>, <code>center</code>: căn về đầu, cuối, giữa trục.</div>
+    <div class="card"><h4>Distributed</h4><code>space-between</code>, <code>space-around</code>, <code>space-evenly</code>: chia khoảng trống. Chỉ dùng cho <code>*-content</code>.</div>
+    <div class="card"><h4>Khác</h4><code>stretch</code> kéo giãn lấp đầy; <code>baseline</code> căn theo đường chân chữ.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Sân chơi alignment (Grid 3×2)</div>
+    <p class="widget-sub">Container cao 260px, lưới chỉ chiếm 3×70px × 2×60px nên còn dư chỗ. <code>*-content</code> di chuyển cả lưới; <code>*-items</code> di chuyển item bên trong ô; <code>align-self</code> chỉ áp cho ô B (cam).</p>
+    <div class="al-wrap">
+      <div class="al-ctl" id="alCtl"></div>
+      <div><div class="al-grid" id="alGrid"></div><div class="out" id="alCode" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+  <div class="callout key"><b class="t">Phân biệt content và items</b><code>*-content</code> chỉ có tác dụng khi <b>container còn dư chỗ</b> so với tổng kích thước các track/hàng. <code>*-items</code> chỉ có tác dụng khi <b>item nhỏ hơn ô</b> của nó (stretch là mặc định nên item thường lấp kín ô).</div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Đặt <code>width:100px; height:50px</code> cho một <code>&lt;span&gt;</code> (display mặc định). Kết quả?","o":["span rộng 100px cao 50px","width/height bị bỏ qua vì span là inline","span biến mất","span chiếm cả dòng"],"a":1,"why":"Inline bỏ qua width/height. Dùng inline-block hoặc block."},
+    {"q":"<code>width:200px; padding:20px; border:5px</code> với <code>box-sizing:border-box</code>. Hộp hiển thị rộng?","o":["200px","250px","240px","210px"],"a":0,"why":"border-box: width đã gồm padding và border. Content còn 200-40-10 = 150px."},
+    {"q":"Muốn căn <b>một</b> item khác các item còn lại theo trục block trong Grid, dùng?","o":["align-items trên container","align-content","align-self trên item đó","justify-content"],"a":2,"why":"*-self áp cho một item cụ thể, ghi đè *-items."},
+    {"q":"<code>place-items: center</code> tương đương?","o":["align-content: center; justify-content: center","align-items: center; justify-items: center","align-self: center","text-align: center"],"a":1,"why":"place-items = align-items + justify-items."},
+    {"q":"Khi nào <code>justify-content: space-between</code> trong Grid <b>không</b> có tác dụng gì?","o":["Khi lưới đã lấp đầy chiều ngang container","Khi có 3 cột","Khi item có màu nền","Luôn có tác dụng"],"a":0,"why":"*-content chỉ phân phối phần dư; không dư thì không có gì để chia."},
+    {"q":"Trong normal flow, điều gì quyết định thứ tự hiển thị các phần tử block?","o":["Giá trị z-index","Thứ tự trong mã HTML","Tên class","Kích thước phần tử"],"a":1,"why":"Normal flow xếp theo source order."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+/* normal flow */
+let items = [["h1", "Title"], ["p", "Paragraph 1 có một <b>chữ đậm</b> và <a>link</a> chạy cùng dòng (inline)."], ["img", ""], ["p", "Paragraph 2"], ["span", "span A"], ["span", "span B (inline nên nằm cạnh span A)"]];
+function flow() {
+  $("#flowList").innerHTML = items.map(([t, c], i) => `<div class="fi"><span>&lt;${t}&gt;${esc(c.replace(/<[^>]+>/g, "")).slice(0, 34)}</span><span><button data-u="${i}" aria-label="Lên">↑</button> <button data-d="${i}" aria-label="Xuống">↓</button></span></div>`).join("");
+  $("#flowStage").innerHTML = items.map(([t, c]) => t === "img" ? `<img alt="ảnh (inline)" style="width:60px;height:34px;background:#fca;vertical-align:middle">` : `<${t} style="margin:4px 0;${t === "span" ? "background:#dbeafe;padding:0 4px" : "background:#f1f5f9"}">${c}</${t}>`).join("");
+}
+$("#flowList").addEventListener("click", (e) => {
+  const u = e.target.dataset.u, d = e.target.dataset.d;
+  if (u != null && +u > 0) [items[+u - 1], items[+u]] = [items[+u], items[+u - 1]];
+  if (d != null && +d < items.length - 1) [items[+d + 1], items[+d]] = [items[+d], items[+d + 1]];
+  flow();
+});
+flow();
+
+/* display */
+const DN = {
+  inline: ["inline (mặc định)", "Bốn chữ nằm cùng một dòng, rộng vừa nội dung."],
+  block: ["display: block", "Mỗi span chiếm trọn một dòng, xếp chồng từ trên xuống."],
+  "inline-block": ["display: inline-block", "Vẫn cùng dòng nhưng nhận height (1rem, 2rem, 3rem, 4rem). Các hộp căn theo đường chân chữ (baseline)."],
+  none: ["“học” display:none · “KHTN” visibility:hidden", "“học” biến mất không để lại chỗ; “KHTN” vô hình nhưng vẫn giữ khoảng trống."],
+};
+function disp(v) {
+  const sp = $$("#dBox span");
+  sp.forEach((s, i) => { s.style.display = v === "none" ? "" : v; s.style.height = v === "inline-block" ? (i + 1) + "rem" : ""; s.style.visibility = ""; });
+  if (v === "none") { sp[1].style.display = "none"; sp[2].style.visibility = "hidden"; }
+  $("#dCode").textContent = v === "none"
+    ? `span { background: lightblue; padding: 0 .5rem; }\n.dnone   { display: none; }\n.vhidden { visibility: hidden; }\n\n<span>Đại</span>\n<span class="dnone">học</span>\n<span class="vhidden">KHTN</span>\n<span>-CNTT</span>`
+    : `div  { background-color: blue; }\nspan {\n  background-color: lightblue;\n  padding: 0 0.5rem;${v !== "inline" ? `\n  display: ${v};` : ""}\n}${v === "inline-block" ? "\nspan:nth-child(1) { height: 1rem; }\nspan:nth-child(2) { height: 2rem; }\nspan:nth-child(3) { height: 3rem; }\nspan:nth-child(4) { height: 4rem; }" : ""}`;
+  $("#dNote").innerHTML = `<b>${DN[v][0]}</b>: ${DN[v][1]}`;
+}
+$("#dSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#dSeg button").forEach((x) => x.classList.toggle("on", x === b)); disp(b.dataset.v); });
+disp("inline");
+
+/* box-sizing */
+function bs() {
+  const p = +$("#bsP").value, b = +$("#bsB").value;
+  $("#bsPo").textContent = p + "px"; $("#bsBo").textContent = b + "px";
+  ["#bs1", "#bs2"].forEach((id) => { const el = $(id); el.style.setProperty("--pp", p + "px"); el.style.setProperty("--bb", b + "px"); el.style.setProperty("--ww", "200px"); });
+  $("#bs1o").textContent = `hiển thị = 200 + 2×${p} + 2×${b}\n        = ${200 + 2 * p + 2 * b}px  (tràn vạch đỏ)`;
+  $("#bs2o").textContent = `hiển thị = 200px (đúng vạch)\ncontent  = 200 − ${2 * p} − ${2 * b} = ${200 - 2 * p - 2 * b}px`;
+}
+["bsP", "bsB"].forEach((id) => $("#" + id).addEventListener("input", bs)); bs();
+
+/* writing mode */
+$("#wmSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("#wmSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  $("#wm").style.writingMode = b.dataset.v;
+  $("#wm .ax").textContent = b.dataset.v === "horizontal-tb" ? "inline axis →" : "inline axis ↓";
+});
+
+/* alignment */
+const AL = [
+  ["justify-content", ["normal", "start", "center", "end", "space-between", "space-around", "space-evenly"], "center"],
+  ["align-content", ["normal", "start", "center", "end", "space-between", "space-around", "space-evenly"], "center"],
+  ["justify-items", ["stretch", "start", "center", "end"], "stretch"],
+  ["align-items", ["stretch", "start", "center", "end"], "stretch"],
+  ["align-self (B)", ["auto", "start", "center", "end", "stretch"], "auto"],
+];
+$("#alCtl").innerHTML = AL.map(([p, vals, def], i) => `<div class="ctl"><label for="al${i}">${p}</label><select id="al${i}">${vals.map((v) => `<option ${v === def ? "selected" : ""}>${v}</option>`).join("")}</select><output></output></div>`).join("") + `<div class="row" style="margin-top:6px"><button class="btn sm" id="alC">place-items: center</button><button class="btn sm" id="alR">↺ Đặt lại</button></div>`;
+const g = $("#alGrid");
+g.innerHTML = ["A", "B", "C", "D", "E", "F"].map((x) => `<div class="it ${x === "B" ? "b" : ""}">${x}</div>`).join("");
+function al() {
+  const v = AL.map((_, i) => $("#al" + i).value);
+  g.style.justifyContent = v[0]; g.style.alignContent = v[1]; g.style.justifyItems = v[2]; g.style.alignItems = v[3];
+  $(".it.b", g).style.alignSelf = v[4];
+  $("#alCode").textContent = `.grid {\n  display: grid;\n  grid-template-columns: repeat(3, 70px);\n  grid-template-rows: repeat(2, 60px);\n  height: 260px;\n  justify-content: ${v[0]};\n  align-content: ${v[1]};\n  justify-items: ${v[2]};\n  align-items: ${v[3]};\n}\n.B { align-self: ${v[4]}; }`;
+}
+$("#alCtl").addEventListener("change", al);
+$("#alC").addEventListener("click", () => { $("#al2").value = "center"; $("#al3").value = "center"; al(); });
+$("#alR").addEventListener("click", () => { AL.forEach(([, , d], i) => ($("#al" + i).value = d)); al(); });
+al();
+})();
+</script>
+</body>
+</html>

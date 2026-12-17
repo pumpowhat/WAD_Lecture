@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML cơ bản</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.anat{font:15px/2 var(--mono);background:var(--code-bg);color:var(--code-text);border-radius:12px;padding:14px 16px;overflow-x:auto;white-space:nowrap}
+.anat span{cursor:pointer;border-radius:5px;padding:2px 1px;transition:background .15s}
+.anat span:hover,.anat span.on{background:#ffffff22;box-shadow:inset 0 -2px #ffd27a}
+.anat .a1{color:#8db4ff}.anat .a2{color:#ffd27a}.anat .a3{color:#b5e08a}.anat .a4{color:#e1e8e3}
+.tree{font:13px/1.9 var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.tree div{cursor:pointer;border-radius:6px;padding:0 6px;white-space:nowrap}
+.tree div:hover{background:var(--surface)}
+.tree .from{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.tree .to{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.tree .dir{color:var(--muted);cursor:default}
+.tree .dir:hover{background:none}
+.urlparts{display:flex;flex-wrap:wrap;gap:2px;font:14px/1.9 var(--mono);margin:10px 0}
+.urlparts span{padding:2px 6px;border-radius:6px}
+.u-scheme{background:var(--violet-soft);color:var(--violet)}.u-host{background:var(--blue-soft);color:var(--blue)}.u-port{background:var(--red-soft);color:var(--red)}.u-path{background:var(--ok-soft);color:var(--ok)}.u-query{background:var(--amber-soft);color:var(--amber)}.u-hash{background:var(--teal-soft);color:var(--teal)}
+.pv{background:#fff;color:#1f2421;border:1px solid var(--border);border-radius:10px;padding:12px;font-family:system-ui,sans-serif;overflow-x:auto}
+.pv table{width:auto;font-size:14px}
+.pv td,.pv th{border:1px solid #999;padding:6px 14px;text-align:center;color:#1f2421;background:#fff;font:14px system-ui}
+.pv td.span{background:#fde9dd;font-weight:700}
+.pv td.gone{background:repeating-linear-gradient(45deg,#eee,#eee 4px,#fff 4px,#fff 8px)}
+.ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ws>div{min-width:0}
+.ws .lbl{font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ws textarea{width:100%;min-height:120px;font:13px/1.5 var(--mono)}
+.ws .pv{min-height:120px}
+.ws pre{margin:0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+@media (max-width:760px){.ws{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="p1" data-topic="01">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 1 · Nền tảng HTML &amp; CSS · Tuần 01</div>
+  <h1>HTML cơ bản</h1>
+  <p class="lead">HTML (HyperText Markup Language) là ngôn ngữ <b>đánh dấu</b>: bạn bọc dữ liệu (chữ, ảnh, liên kết) trong các thẻ để trình duyệt biết mỗi phần là gì và hiển thị ra sao. Trang này đi qua đủ các thẻ trong slide Tuần 01: cấu trúc tài liệu, văn bản, ký tự đặc biệt, danh sách, hình ảnh, liên kết và bảng.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 01 · tr. 2–31</span><span class="chip">7 mục</span><span class="chip">5 công cụ tương tác</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Viết được khung một tài liệu HTML đúng chuẩn và đọc được từng phần của một thẻ.</li>
+    <li>Chọn đúng thẻ cho tiêu đề, đoạn văn, danh sách, hình ảnh.</li>
+    <li>Tự tính được đường dẫn tương đối <code>../</code> giữa hai file bất kỳ.</li>
+    <li>Dựng bảng có <code>colspan</code>, <code>rowspan</code> mà không bị lệch cột.</li>
+  </ol>
+</header>
+
+<!-- ============ 1 ============ -->
+<section class="sec" id="cau-truc" data-title="Cấu trúc tài liệu HTML">
+  <h2>Cấu trúc tài liệu HTML</h2>
+  <p class="lead2">Một trang web có hai phần: <b>dữ liệu</b> (văn bản, hình ảnh, âm thanh…) và <b>thẻ</b> mô tả cách hiển thị dữ liệu đó. Trình duyệt đọc thẻ rồi vẽ ra trang.</p>
+
+  <h3>Giải phẫu một thẻ</h3>
+  <p>Cú pháp chung: <code>&lt;thẻ tên_thuộc_tính="giá_trị"&gt; Dữ liệu &lt;/thẻ&gt;</code>. Bấm vào từng phần bên dưới để xem tên gọi:</p>
+  <div class="widget">
+    <div class="widget-title">Bấm vào từng phần của thẻ</div>
+    <div class="anat" id="anat"><span class="a1" data-k="open">&lt;a</span> <span class="a2" data-k="attr">href</span>=<span class="a3" data-k="val">"https://www.hcmus.edu.vn"</span> <span class="a2" data-k="attr2">target</span>=<span class="a3" data-k="val2">"_blank"</span><span class="a1" data-k="open">&gt;</span><span class="a4" data-k="content">Trang trường</span><span class="a1" data-k="close">&lt;/a&gt;</span></div>
+    <div class="callout pc" id="anatInfo" style="margin-bottom:0"><b class="t">Gợi ý</b>Bấm vào <code>&lt;a</code>, <code>href</code>, giá trị trong nháy kép, nội dung hoặc thẻ đóng.</div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h4>Tên thẻ gợi nhớ</h4><code>b</code> = Bold, <code>i</code> = Italic, <code>p</code> = Paragraph, <code>h1</code> = Heading 1.</div>
+    <div class="card"><h4>Giá trị trong nháy kép</h4>Luôn viết <code>width="100%"</code>, không viết <code>width=100%</code>.</div>
+    <div class="card"><h4>Viết chữ thường</h4>HTML không phân biệt hoa/thường, nhưng quy ước bắt buộc viết thường: <code>&lt;body&gt;</code>, không viết <code>&lt;BODY&gt;</code>.</div>
+  </div>
+
+  <h3>Khung tài liệu</h3>
+  <div class="grid2">
+    <div>
+      <textarea class="code-src" data-lang="html" data-title="index.html">
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Welcome to HTML</title>
+          <style>
+            body { background-color: orange; }
+          </style>
+        </head>
+        <body>
+          <h3>Hello World !</h3>
+        </body>
+        </html>
+      </textarea>
+    </div>
+    <div>
+      <dl class="terms">
+        <dt>&lt;!DOCTYPE html&gt;</dt><dd>Khai báo phiên bản: đây là HTML5. Thiếu dòng này trình duyệt chạy ở chế độ “quirks”, CSS có thể hiển thị sai.</dd>
+        <dt>&lt;html&gt;</dt><dd>Thẻ gốc, bao toàn bộ trang.</dd>
+        <dt>&lt;head&gt;</dt><dd>Phần đầu: thông tin <i>về</i> trang (tiêu đề tab, bảng mã, CSS). Không hiện trong khung trang.</dd>
+        <dt>&lt;title&gt;</dt><dd>Chữ hiện trên tab trình duyệt và kết quả tìm kiếm.</dd>
+        <dt>&lt;body&gt;</dt><dd>Phần thân: mọi thứ người dùng nhìn thấy.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3>Phiên bản và chuẩn XHTML</h3>
+  <p>W3C quy định các chuẩn: HTML 4.01 → XHTML 1.0 (Transitional, Strict) → XHTML 1.1 → <b>HTML5</b> (dùng hiện nay). XHTML = HTML + luật chặt của XML: <b>mọi thẻ mở phải có thẻ đóng</b>, kể cả thẻ rỗng:</p>
+  <div class="boxes"><span class="bx">&lt;br&gt;</span><span class="arrow">→</span><span class="bx pc">&lt;br /&gt;</span><span class="bx">&lt;hr&gt;</span><span class="arrow">→</span><span class="bx pc">&lt;hr /&gt;</span><span class="bx">&lt;img&gt;</span><span class="arrow">→</span><span class="bx pc">&lt;img /&gt;</span><span class="bx">&lt;input&gt;</span><span class="arrow">→</span><span class="bx pc">&lt;input /&gt;</span></div>
+  <p class="small muted">HTML5 chấp nhận cả hai cách viết thẻ rỗng. Kiểm tra trang có đúng chuẩn không tại validator.w3.org.</p>
+
+  <div class="play" data-title="Sửa khung trang: đổi tiêu đề, màu nền, nội dung" data-h="220">
+    <textarea data-part="html">
+      <h3>Hello World !</h3>
+      <p>Đây là trang <b>đầu tiên</b> của tôi.</p>
+    </textarea>
+    <textarea data-part="css">
+      body { background-color: orange; }
+    </textarea>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="sec" id="van-ban" data-title="Thẻ định dạng văn bản">
+  <h2>Thẻ định dạng văn bản</h2>
+  <p class="lead2">Slide chia thành hai nhóm: thẻ tạo <b>khối</b> (chiếm cả một dòng) và thẻ định dạng <b>chuỗi</b> nằm trong dòng.</p>
+  <div class="grid2">
+    <div class="card"><h4>Khối văn bản</h4>
+      <ul>
+        <li><code>&lt;h1&gt;</code>…<code>&lt;h6&gt;</code>: tiêu đề 6 cấp, <code>h1</code> lớn và quan trọng nhất.</li>
+        <li><code>&lt;p&gt;</code>: đoạn văn, có khoảng cách trên dưới.</li>
+        <li><code>&lt;hr /&gt;</code>: đường kẻ ngang (thuộc tính cũ: <code>align</code>, <code>width</code>, <code>size</code>, <code>noshade</code>).</li>
+        <li><code>&lt;pre&gt;</code>: giữ nguyên khoảng trắng và xuống dòng như lúc gõ.</li>
+      </ul></div>
+    <div class="card"><h4>Chuỗi văn bản</h4>
+      <ul>
+        <li><code>&lt;b&gt;</code> in đậm, <code>&lt;i&gt;</code> in nghiêng.</li>
+        <li><code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>: nhấn mạnh <i>về nghĩa</i> (trình đọc màn hình đọc nhấn giọng).</li>
+        <li><code>&lt;br /&gt;</code>: xuống dòng trong cùng đoạn.</li>
+        <li><code>&lt;font&gt;</code>: đã lỗi thời, thay bằng CSS.</li>
+      </ul></div>
+  </div>
+
+  <div class="callout key"><b class="t">Luật quan trọng nhất</b>Trình duyệt <b>tự chuẩn hóa văn bản</b>: nhiều khoảng trắng liên tiếp và các dấu xuống dòng trong code đều gộp thành <b>một khoảng trắng</b>. Muốn xuống dòng phải dùng <code>&lt;br /&gt;</code> hoặc <code>&lt;p&gt;</code>; muốn giữ nguyên định dạng thì dùng <code>&lt;pre&gt;</code>.</div>
+
+  <div class="widget">
+    <div class="widget-title">Gõ thử: trình duyệt gộp khoảng trắng thế nào?</div>
+    <p class="widget-sub">Gõ nhiều dấu cách, nhấn Enter vài lần ở ô bên trái rồi so sánh hai kết quả.</p>
+    <div class="ws">
+      <div><div class="lbl">Bạn gõ trong code</div><textarea id="wsIn" spellcheck="false">Ban   co the   xuong dong
+va cach      khoang trang
+      thoai mai</textarea></div>
+      <div><div class="lbl">Trong &lt;p&gt;</div><div class="pv"><p id="wsP" style="margin:0"></p></div></div>
+      <div><div class="lbl">Trong &lt;pre&gt;</div><div class="pv"><pre id="wsPre"></pre></div></div>
+    </div>
+  </div>
+
+  <div class="play" data-title="Thử các thẻ văn bản" data-h="260">
+    <textarea data-part="html">
+      <h1>Tiêu đề cấp 1</h1>
+      <h3>Tiêu đề cấp 3</h3>
+      <p>Đoạn văn có chữ <b>đậm</b>, chữ <i>nghiêng</i>,
+      và chữ <strong>nhấn mạnh</strong>.<br />Dòng này sau thẻ br.</p>
+      <hr />
+      <pre>
+      Cot 1     Cot 2
+      A         B
+      </pre>
+    </textarea>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="sec" id="entity" data-title="Ký tự đặc biệt (entity)">
+  <h2>Ký tự đặc biệt (entity)</h2>
+  <p class="lead2">Dấu <code>&lt;</code> mở đầu một thẻ, nên nếu bạn gõ thẳng <code>&lt;Khoa hoc tu nhien&gt;</code>, trình duyệt sẽ tưởng đó là một thẻ lạ và không hiện gì. Phải viết bằng <b>entity</b>: <code>&amp;tên;</code> hoặc <code>&amp;#số;</code>.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Hiển thị</th><th>Ý nghĩa</th><th>Entity name</th><th>Entity number</th></tr>
+    <tr><td>"</td><td>quotation mark</td><td><code>&amp;quot;</code></td><td><code>&amp;#34;</code></td></tr>
+    <tr><td>&amp;</td><td>ampersand</td><td><code>&amp;amp;</code></td><td><code>&amp;#38;</code></td></tr>
+    <tr><td>&lt;</td><td>less-than</td><td><code>&amp;lt;</code></td><td><code>&amp;#60;</code></td></tr>
+    <tr><td>&gt;</td><td>greater-than</td><td><code>&amp;gt;</code></td><td><code>&amp;#62;</code></td></tr>
+    <tr><td>(khoảng trắng)</td><td>non-breaking space</td><td><code>&amp;nbsp;</code></td><td><code>&amp;#160;</code></td></tr>
+    <tr><td>© ®</td><td>copyright, registered</td><td><code>&amp;copy; &amp;reg;</code></td><td><code>&amp;#169; &amp;#174;</code></td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Bộ chuyển văn bản → mã HTML</div>
+    <p class="widget-sub">Gõ câu có dấu <code>&lt; &gt; &amp; "</code>. Ô giữa là code bạn phải viết, ô phải là thứ trình duyệt hiển thị.</p>
+    <div class="ws">
+      <div><div class="lbl">Muốn hiển thị</div><textarea id="enIn" spellcheck="false">&lt;Khoa hoc tu nhien&gt;    "Khoa hoc tu nhien" &amp; ©</textarea></div>
+      <div><div class="lbl">Code HTML cần viết</div><div class="out" id="enOut"></div></div>
+      <div><div class="lbl">Trình duyệt hiển thị</div><div class="pv" id="enPv"></div></div>
+    </div>
+    <label class="small"><input type="checkbox" id="enNbsp" checked> Giữ nhiều khoảng trắng bằng <code>&amp;nbsp;</code></label>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="sec" id="danh-sach" data-title="Danh sách ol, ul, dl">
+  <h2>Danh sách ol, ul, dl</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Kiểu danh sách</th><th>Thẻ</th><th>Phần tử</th><th>Dùng khi</th></tr>
+    <tr><td>Có thứ tự</td><td><code>&lt;ol&gt;</code></td><td><code>&lt;li&gt;</code></td><td>Thứ tự có nghĩa: các bước, bảng xếp hạng</td></tr>
+    <tr><td>Không thứ tự</td><td><code>&lt;ul&gt;</code></td><td><code>&lt;li&gt;</code></td><td>Liệt kê ngang hàng: menu, tính năng</td></tr>
+    <tr><td>Định nghĩa</td><td><code>&lt;dl&gt;</code></td><td><code>&lt;dt&gt;</code> thuật ngữ, <code>&lt;dd&gt;</code> giải thích</td><td>Từ điển, bảng thuật ngữ, câu hỏi – trả lời</td></tr>
+  </table></div>
+  <p>Danh sách lồng nhau: đặt một <code>&lt;ul&gt;</code>/<code>&lt;ol&gt;</code> mới <b>bên trong</b> một <code>&lt;li&gt;</code> (không đặt trực tiếp trong <code>&lt;ul&gt;</code>).</p>
+
+  <div class="widget">
+    <div class="widget-title">Bộ dựng danh sách</div>
+    <p class="widget-sub">Đổi loại danh sách và các thuộc tính, xem code và kết quả cập nhật ngay.</p>
+    <div class="grid2">
+      <div>
+        <div class="row" style="margin-bottom:8px"><div class="seg" id="lsKind"><button class="on" data-k="ol">ol</button><button data-k="ul">ul</button><button data-k="dl">dl</button></div></div>
+        <div id="lsOl">
+          <div class="ctl"><label for="lsType">type</label><select id="lsType"><option value="1">1, 2, 3</option><option value="A">A, B, C</option><option value="a">a, b, c</option><option value="I">I, II, III</option><option value="i">i, ii, iii</option></select><output></output></div>
+          <div class="ctl"><label for="lsStart">start</label><input type="number" id="lsStart" value="1" min="-5" max="99"><output></output></div>
+          <div class="ctl"><label for="lsRev">reversed</label><input type="checkbox" id="lsRev"><output></output></div>
+        </div>
+        <div id="lsUl" hidden><div class="ctl"><label for="lsStyle">list-style-type (CSS)</label><select id="lsStyle"><option>disc</option><option>circle</option><option>square</option><option>none</option></select><output></output></div></div>
+        <label class="small muted" for="lsItems">Mỗi dòng một mục (với dl: <code>thuật ngữ: giải thích</code>)</label>
+        <textarea id="lsItems" rows="4" style="width:100%;font:13px var(--mono)">HTML: Ngôn ngữ đánh dấu
+CSS: Ngôn ngữ định dạng
+JavaScript: Ngôn ngữ lập trình</textarea>
+      </div>
+      <div><div class="out" id="lsCode"></div><div class="pv" id="lsPv" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="sec" id="hinh-anh" data-title="Hình ảnh & image map">
+  <h2>Hình ảnh &amp; image map</h2>
+  <p class="lead2"><code>&lt;img /&gt;</code> là thẻ rỗng, không có thẻ đóng. Ảnh không nằm trong file HTML, trình duyệt tải nó từ đường dẫn trong <code>src</code>.</p>
+  <dl class="terms">
+    <dt>src</dt><dd>Đường dẫn tới file ảnh (tuyệt đối hoặc tương đối, xem mục Liên kết).</dd>
+    <dt>alt</dt><dd>Chữ thay thế khi ảnh không tải được, và là thứ trình đọc màn hình đọc cho người khiếm thị. <b>Luôn viết alt mô tả nội dung ảnh.</b></dd>
+    <dt>width / height</dt><dd>Kích thước hiển thị. Khai báo trước giúp trang không bị “nhảy” khi ảnh tải xong.</dd>
+    <dt>border, align</dt><dd>Thuộc tính cũ trong slide; nay dùng CSS <code>border</code>, <code>vertical-align</code>.</dd>
+  </dl>
+  <div class="tablewrap"><table>
+    <tr><th>Thẻ</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>&lt;img&gt;</code></td><td>Một hình ảnh trong tài liệu</td></tr>
+    <tr><td><code>&lt;map&gt;</code></td><td>Ảnh bản đồ: một ảnh có nhiều vùng bấm được</td></tr>
+    <tr><td><code>&lt;area&gt;</code></td><td>Một vùng bấm (hình chữ nhật, tròn, đa giác) trong map</td></tr>
+  </table></div>
+  <div class="play" data-title="Thử alt: làm hỏng src để thấy chữ thay thế; bấm vào vùng của image map" data-h="300">
+    <textarea data-part="html">
+      <p>Ảnh tải được:</p>
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90'%3E%3Crect width='120' height='90' fill='%23c2410c'/%3E%3Crect x='120' width='120' height='90' fill='%232455c3'/%3E%3Ctext x='60' y='50' fill='white' font-size='16' text-anchor='middle'%3EHTML%3C/text%3E%3Ctext x='180' y='50' fill='white' font-size='16' text-anchor='middle'%3ECSS%3C/text%3E%3C/svg%3E"
+           alt="Hai ô màu HTML và CSS" usemap="#m" width="240" height="90">
+      <map name="m">
+        <area shape="rect" coords="0,0,120,90" href="html.html" alt="HTML">
+        <area shape="rect" coords="120,0,240,90" href="css.html" alt="CSS">
+      </map>
+
+      <p>Ảnh lỗi đường dẫn (trình duyệt hiện alt):</p>
+      <img src="anh-khong-ton-tai.png" alt="Logo khoa CNTT" width="160">
+    </textarea>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="sec" id="lien-ket" data-title="Liên kết & URL tương đối">
+  <h2>Liên kết &amp; URL tương đối</h2>
+  <p class="lead2">Thẻ <code>&lt;a href="URL" target="…"&gt;nội dung&lt;/a&gt;</code> tạo siêu liên kết, chữ “Hyper” trong HTML. Muốn viết đúng <code>href</code> thì phải đọc được URL và tính được đường dẫn tương đối.</p>
+
+  <h3>Đọc một URL</h3>
+  <p>Slide liệt kê 7 dạng địa chỉ HTTP, thật ra chỉ là các phần của một URL có hoặc không có mặt. Gõ thử một URL:</p>
+  <div class="widget">
+    <div class="widget-title">Mổ xẻ URL</div>
+    <input id="urlIn" style="width:100%;font:14px var(--mono)" value="http://www.microsoft.com:8080/products/greetings.html?hl=vi&amp;q=Teach#Puzzle" aria-label="URL">
+    <div class="row" style="margin-top:8px">
+      <button class="btn sm" data-u="http://www.yahoo.com/">TH1 server/</button>
+      <button class="btn sm" data-u="http://games.yahoo.com/index.php">TH2 file</button>
+      <button class="btn sm" data-u="http://games.yahoo.com/games/">TH3 thư mục/</button>
+      <button class="btn sm" data-u="http://games.yahoo.com/download/Dominoes.exe">TH4 thư mục/file</button>
+      <button class="btn sm" data-u="http://games.yahoo.com/index.php#Puzzle">TH5 #marker</button>
+      <button class="btn sm" data-u="http://www.google.com.vn/search?hl=vi&amp;q=Teach&amp;meta=1">TH6 ?tham số</button>
+      <button class="btn sm" data-u="http://www.microsoft.com:8080/products/greetings.html">TH7 :port</button>
+    </div>
+    <div class="urlparts" id="urlParts"></div>
+    <div id="urlInfo"></div>
+  </div>
+
+  <h3>Thuộc tính target và các loại liên kết</h3>
+  <div class="grid2">
+    <div class="tablewrap" style="margin:0"><table>
+      <tr><th>target</th><th>Mở trang ở đâu</th></tr>
+      <tr><td><code>_self</code></td><td>Chính cửa sổ hiện tại (mặc định)</td></tr>
+      <tr><td><code>_blank</code></td><td>Cửa sổ / tab mới</td></tr>
+      <tr><td><code>_parent</code></td><td>Cửa sổ cha (khi trang nằm trong frame)</td></tr>
+      <tr><td><code>_top</code></td><td>Cửa sổ cao nhất, thoát mọi frame</td></tr>
+      <tr><td><code>tên</code></td><td>Frame có tên đó</td></tr>
+    </table></div>
+    <div class="tablewrap" style="margin:0"><table>
+      <tr><th>Loại</th><th>Ví dụ href</th></tr>
+      <tr><td>External</td><td><code>https://google.com</code></td></tr>
+      <tr><td>Internal</td><td><code>gioi-thieu.html</code></td></tr>
+      <tr><td>Anchor</td><td><code>#lien-he</code> (tới phần tử có <code>id="lien-he"</code>)</td></tr>
+      <tr><td>Email / điện thoại</td><td><code>mailto:ban@mail.com</code>, <code>tel:0901234567</code></td></tr>
+    </table></div>
+  </div>
+
+  <h3>Địa chỉ tuyệt đối và tương đối</h3>
+  <div class="grid2">
+    <div class="card"><h4>Tuyệt đối</h4>Vị trí đầy đủ trên Internet: <code>http://127.0.0.1/demo/Thu muc 1/file B.htm</code>. Dùng cho link sang website khác.</div>
+    <div class="card"><h4>Tương đối</h4>Tính <b>từ thư mục chứa trang hiện tại</b>. Ký hiệu: <code>/</code> gốc website, <code>./</code> thư mục hiện tại, <code>../</code> lên thư mục cha một cấp.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Máy tính đường dẫn (cây thư mục trong slide)</div>
+    <p class="widget-sub">Bấm một file để chọn <b style="color:var(--blue)">file đang đứng</b>, bấm file khác để chọn <b style="color:var(--ok)">file cần liên kết tới</b>. Tự tính trước rồi mới nhìn đáp án.</p>
+    <div class="grid2">
+      <div class="tree" id="tree"></div>
+      <div>
+        <div id="pathSteps" class="out"></div>
+        <details class="reveal" id="pathReveal"><summary>Xem đáp án 3 cách viết href</summary><div id="pathAns"></div></details>
+      </div>
+    </div>
+  </div>
+  <div class="callout"><b class="t">Mẹo tính ../</b>Đếm xem phải <b>đi lên</b> bao nhiêu thư mục để tới thư mục chung của hai file: mỗi lần lên là một <code>../</code>. Sau đó <b>đi xuống</b> theo tên thư mục tới file đích.</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="sec" id="bang" data-title="Bảng, colspan / rowspan">
+  <h2>Bảng, colspan / rowspan</h2>
+  <p class="lead2">Bảng được dựng <b>theo dòng</b>: mỗi <code>&lt;tr&gt;</code> là một dòng, trong đó có các ô <code>&lt;th&gt;</code> (ô tiêu đề, in đậm, căn giữa) hoặc <code>&lt;td&gt;</code> (ô dữ liệu).</p>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="html" data-title="Bảng đơn giản (slide 25)">
+      <table border="1" width="100%">
+        <caption>Bảng HTML đơn giản</caption>
+        <tr>
+          <th>0.1</th>
+          <th>0.2</th>
+        </tr>
+        <tr>
+          <td>1.1</td>
+          <td>1.2</td>
+        </tr>
+      </table>
+    </textarea>
+    <div class="tablewrap" style="margin:14px 0"><table>
+      <tr><th>Thẻ</th><th>Ý nghĩa</th></tr>
+      <tr><td><code>table</code></td><td>Khởi tạo bảng</td></tr>
+      <tr><td><code>caption</code></td><td>Tiêu đề bảng</td></tr>
+      <tr><td><code>tr</code></td><td>Một dòng</td></tr>
+      <tr><td><code>th</code> / <code>td</code></td><td>Ô tiêu đề / ô dữ liệu</td></tr>
+      <tr><td><code>thead</code>, <code>tbody</code>, <code>tfoot</code></td><td>Nhóm dòng đầu, thân, chân</td></tr>
+      <tr><td><code>col</code>, <code>colgroup</code></td><td>Định dạng chung cho một cột / nhóm cột</td></tr>
+    </table></div>
+  </div>
+
+  <h3>colspan và rowspan</h3>
+  <p><code>colspan="2"</code> làm một ô <b>giãn sang phải</b> chiếm 2 cột; <code>rowspan="2"</code> làm ô <b>giãn xuống dưới</b> chiếm 2 dòng. Ô bị chiếm chỗ phải <b>xóa khỏi code</b>, nếu không bảng sẽ thừa ô và lệch.</p>
+  <div class="widget">
+    <div class="widget-title">Giãn ô và xem ô nào phải xóa</div>
+    <p class="widget-sub">Bảng 3×3. Chỉnh colspan/rowspan cho ô A (góc trên trái). Ô sọc là ô bị chiếm chỗ, phải bỏ khỏi code.</p>
+    <div class="grid2">
+      <div>
+        <div class="ctl"><label for="tbC">colspan của A</label><input type="range" id="tbC" min="1" max="3" value="2"><output id="tbCo">2</output></div>
+        <div class="ctl"><label for="tbR">rowspan của A</label><input type="range" id="tbR" min="1" max="3" value="1"><output id="tbRo">1</output></div>
+        <div class="pv" style="margin-top:10px"><div class="small" style="color:#666;margin-bottom:6px">Lưới 3×3 (sọc = ô bị chiếm)</div><table id="tbGrid"></table></div>
+        <div class="pv" style="margin-top:8px"><div class="small" style="color:#666;margin-bottom:6px">Bảng thật trình duyệt vẽ</div><div id="tbReal"></div></div>
+      </div>
+      <div class="out" id="tbCode"></div>
+    </div>
+  </div>
+  <div class="callout key"><b class="t">Kiểm tra nhanh</b>Cộng số cột mỗi dòng (ô có colspan tính bằng giá trị colspan, cộng thêm các ô bị rowspan từ dòng trên đè xuống). Mọi dòng phải có <b>cùng tổng</b>.</div>
+  <div class="play" data-title="Tô màu dòng, ô, cột như slide 28–29" data-h="260">
+    <textarea data-part="html">
+      <table border="1" width="100%">
+        <caption>Bảng HTML đơn giản</caption>
+        <thead>
+          <tr><th style="background:#fca">0.1</th><th>0.2</th></tr>
+        </thead>
+        <tbody>
+          <tr style="background:#cdf"><td>1.1</td><td>1.2</td></tr>
+          <tr><td style="background:#fca">2.1</td><td rowspan="2">gộp 2 dòng</td></tr>
+          <tr><td style="background:#fca">3.1</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2">Chân bảng gộp 2 cột</td></tr>
+        </tfoot>
+      </table>
+    </textarea>
+    <textarea data-part="css">
+      td, th { padding: 6px; text-align: center; }
+    </textarea>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="cards">
+    <div class="fc"><div class="front">&lt;head&gt; vs &lt;body&gt;</div><div class="back">head chứa thông tin về trang (title, meta, CSS), không hiển thị. body chứa nội dung người dùng thấy.</div></div>
+    <div class="fc"><div class="front">Vì sao cần entity?</div><div class="back">Ký tự &lt; &gt; &amp; " có nghĩa đặc biệt trong HTML. Muốn hiển thị chúng phải viết &amp;lt; &amp;gt; &amp;amp; &amp;quot;.</div></div>
+    <div class="fc"><div class="front">ol / ul / dl</div><div class="back">ol: có thứ tự · ul: không thứ tự · dl: thuật ngữ (dt) + giải thích (dd).</div></div>
+    <div class="fc"><div class="front">../</div><div class="back">Lên thư mục cha một cấp. ./ là thư mục hiện tại, / là gốc website.</div></div>
+    <div class="fc"><div class="front">colspan / rowspan</div><div class="back">colspan giãn ô sang ngang, rowspan giãn ô xuống dọc. Ô bị chiếm phải xóa khỏi code.</div></div>
+    <div class="fc"><div class="front">alt</div><div class="back">Chữ thay thế khi ảnh lỗi và cho trình đọc màn hình. Luôn mô tả nội dung ảnh.</div></div>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Đoạn code <code>&lt;p&gt;A&nbsp;&nbsp;&nbsp;&nbsp;B&lt;/p&gt;</code> được gõ bằng 4 dấu cách thường giữa A và B. Trình duyệt hiển thị?","o":["A    B (4 khoảng trắng)","A B (1 khoảng trắng)","AB","A rồi xuống dòng B"],"a":1,"why":"Trình duyệt gộp mọi khoảng trắng liên tiếp thành một. Muốn giữ phải dùng <code>&amp;nbsp;</code> hoặc <code>&lt;pre&gt;</code>."},
+    {"q":"Giá trị <code>target</code> nào mở liên kết trong tab/cửa sổ mới?","o":["_self","_parent","_blank","_top"],"a":2,"why":"<code>_blank</code> mở cửa sổ mới; <code>_self</code> là mặc định."},
+    {"q":"Đang ở <code>demo/Thu muc 1/Thu muc 1_1/file C.htm</code>, link tới <code>demo/Thu muc 2/file F.htm</code> viết tương đối là?","o":["../Thu muc 2/file F.htm","../../Thu muc 2/file F.htm","/Thu muc 2/file F.htm","./Thu muc 2/file F.htm"],"a":1,"why":"Từ <code>Thu muc 1_1</code> lên 2 cấp mới tới <code>demo</code> (thư mục chung), rồi đi xuống <code>Thu muc 2</code>."},
+    {"q":"Muốn hiển thị chữ <code>&lt;br&gt;</code> trên trang (không xuống dòng), phải viết?","o":["&lt;br&gt;","\"&lt;br&gt;\"","&amp;lt;br&amp;gt;","&lt;pre&gt;&lt;br&gt;&lt;/pre&gt;"],"a":2,"why":"Dấu &lt; và &gt; phải thay bằng <code>&amp;lt;</code> và <code>&amp;gt;</code>. Kể cả trong <code>&lt;pre&gt;</code>, thẻ vẫn được hiểu là thẻ."},
+    {"q":"Bảng 3 cột. Dòng 1 có ô đầu <code>colspan=\"2\"</code>. Dòng 1 cần bao nhiêu thẻ <code>&lt;td&gt;</code>?","o":["1","2","3","4"],"a":1,"why":"Ô colspan=2 đã chiếm 2 cột, chỉ còn 1 cột trống: tổng cộng 2 thẻ td."},
+    {"q":"Thẻ nào dùng cho danh sách thuật ngữ kèm giải thích?","o":["&lt;ul&gt; + &lt;li&gt;","&lt;ol&gt; + &lt;li&gt;","&lt;dl&gt; + &lt;dt&gt;/&lt;dd&gt;","&lt;table&gt;"],"a":2,"why":"<code>dl</code> = definition list, <code>dt</code> là thuật ngữ, <code>dd</code> là phần giải thích."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+
+/* anatomy */
+const ANAT = {
+  open: ["Thẻ mở", "<code>&lt;a</code> … <code>&gt;</code> báo cho trình duyệt: bắt đầu một liên kết (a = anchor). Mọi thuộc tính nằm trong thẻ mở."],
+  attr: ["Tên thuộc tính", "<code>href</code> (hypertext reference) cho biết liên kết trỏ đi đâu."],
+  val: ["Giá trị thuộc tính", "Đặt trong nháy kép. Đây là URL tuyệt đối, sẽ học kỹ ở mục Liên kết."],
+  attr2: ["Thuộc tính thứ hai", "Một thẻ có thể có nhiều thuộc tính, cách nhau bằng khoảng trắng, thứ tự không quan trọng."],
+  val2: ["Giá trị của target", "<code>_blank</code>: mở trong tab mới."],
+  content: ["Nội dung (dữ liệu)", "Phần người dùng nhìn thấy và bấm vào."],
+  close: ["Thẻ đóng", "Có dấu <code>/</code>, cùng tên với thẻ mở. Thẻ rỗng như <code>&lt;br /&gt;</code> không có thẻ đóng riêng."],
+};
+$("#anat").addEventListener("click", (e) => {
+  const s = e.target.closest("span[data-k]"); if (!s) return;
+  $$("#anat span").forEach((x) => x.classList.toggle("on", x.dataset.k === s.dataset.k));
+  const [t, d] = ANAT[s.dataset.k];
+  $("#anatInfo").innerHTML = `<b class="t">${t}</b>${d}`;
+});
+
+/* whitespace */
+function ws() { const v = $("#wsIn").value; $("#wsP").textContent = v; $("#wsPre").textContent = v; }
+$("#wsIn").addEventListener("input", ws); ws();
+
+/* entity */
+function en() {
+  let v = $("#enIn").value;
+  let code = v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/©/g, "&copy;").replace(/®/g, "&reg;");
+  if ($("#enNbsp").checked) code = code.replace(/ {2,}/g, (m) => " " + "&nbsp;".repeat(m.length - 1));
+  $("#enOut").textContent = code;
+  $("#enPv").innerHTML = code;
+}
+["input", "change"].forEach((ev) => { $("#enIn").addEventListener(ev, en); $("#enNbsp").addEventListener(ev, en); }); en();
+
+/* list builder */
+let lsKind = "ol";
+function ls() {
+  const items = $("#lsItems").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  $("#lsOl").hidden = lsKind !== "ol"; $("#lsUl").hidden = lsKind !== "ul";
+  let code;
+  if (lsKind === "dl") {
+    code = "<dl>\n" + items.map((it) => { const [a, ...b] = it.split(":"); return `  <dt>${esc(a.trim())}</dt>\n  <dd>${esc(b.join(":").trim() || "…")}</dd>`; }).join("\n") + "\n</dl>";
+  } else {
+    let attrs = "";
+    if (lsKind === "ol") {
+      const ty = $("#lsType").value, st = $("#lsStart").value, rv = $("#lsRev").checked;
+      if (ty !== "1") attrs += ` type="${ty}"`;
+      if (st !== "1") attrs += ` start="${st}"`;
+      if (rv) attrs += " reversed";
+    } else {
+      const sty = $("#lsStyle").value;
+      if (sty !== "disc") attrs += ` style="list-style-type: ${sty}"`;
+    }
+    const lab = (it) => esc(it.split(":")[0].trim());
+    code = `<${lsKind}${attrs}>\n` + items.map((it) => `  <li>${lab(it)}</li>`).join("\n") + `\n</${lsKind}>`;
+  }
+  $("#lsCode").textContent = code;
+  $("#lsPv").innerHTML = code;
+}
+$("#lsKind").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; lsKind = b.dataset.k; $$("#lsKind button").forEach((x) => x.classList.toggle("on", x === b)); ls(); });
+["lsType", "lsStart", "lsRev", "lsStyle", "lsItems"].forEach((id) => { $("#" + id).addEventListener("input", ls); $("#" + id).addEventListener("change", ls); });
+ls();
+
+/* URL */
+const TH = [
+  [(u) => u.port, "TH7: có <b>cổng (port)</b> riêng. Không ghi port thì http dùng 80, https dùng 443."],
+  [(u) => u.search, "TH6: có <b>tham số</b> sau dấu <code>?</code>, dạng <code>tên=giá_trị</code> nối bằng <code>&amp;</code>. Server đọc để xử lý (ví dụ từ khóa tìm kiếm)."],
+  [(u) => u.hash, "TH5: có <b>#marker</b>: trình duyệt cuộn tới phần tử có id đó. Phần này không gửi lên server."],
+  [(u) => /\.[a-z0-9]+$/i.test(u.pathname) && u.pathname.split("/").length > 2, "TH4: thư mục rồi đến file."],
+  [(u) => u.pathname.length > 1 && u.pathname.endsWith("/"), "TH3: chỉ tới <b>thư mục</b>; server tự trả file mặc định (thường là index.html)."],
+  [(u) => u.pathname.length > 1, "TH2: chỉ tới một file nằm ngay ở gốc server."],
+  [() => true, "TH1: chỉ có tên server; server trả trang chủ mặc định."],
+];
+function url() {
+  let u;
+  try { u = new URL($("#urlIn").value.trim()); } catch (e) { $("#urlParts").innerHTML = ""; $("#urlInfo").innerHTML = `<div class="callout bad">Không đọc được URL. URL tuyệt đối phải bắt đầu bằng <code>http://</code> hoặc <code>https://</code>.</div>`; return; }
+  const parts = [["u-scheme", u.protocol + "//", "scheme (giao thức)"], ["u-host", u.hostname, "host (tên server)"]];
+  if (u.port) parts.push(["u-port", ":" + u.port, "port (cổng)"]);
+  parts.push(["u-path", decodeURI(u.pathname), "path (thư mục/file)"]);
+  if (u.search) parts.push(["u-query", u.search, "query (tham số)"]);
+  if (u.hash) parts.push(["u-hash", u.hash, "fragment (#marker)"]);
+  $("#urlParts").innerHTML = parts.map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join("");
+  const th = TH.find(([f]) => f(u))[1];
+  const params = [...u.searchParams].map(([k, v]) => `<code>${esc(k)}</code> = <code>${esc(v)}</code>`).join(", ");
+  $("#urlInfo").innerHTML = `<div class="legend">${parts.map(([c, , l]) => `<span><i class="${c}"></i>${l}</span>`).join("")}</div>
+    <div class="callout pc" style="margin-bottom:0"><b class="t">Dạng địa chỉ</b>${th}${params ? `<br>Tham số đọc được: ${params}` : ""}</div>`;
+}
+$("#urlIn").addEventListener("input", url);
+$$("[data-u]").forEach((b) => b.addEventListener("click", () => { $("#urlIn").value = b.dataset.u; url(); }));
+url();
+
+/* relative path tree (slide 22–24) */
+const FILES = ["file A.htm", "Thu muc 1/file B.htm", "Thu muc 1/Thu muc 1_1/file C.htm", "Thu muc 1/Thu muc 1_2/file D.htm", "Thu muc 1/Thu muc 1_2/Thu muc 1_2_1/file E.htm", "Thu muc 2/file F.htm"];
+const ROWS = [["d", "demo/ (gốc: http://127.0.0.1/demo/)", 0], ["f", 0, 1], ["d", "Thu muc 1/", 1], ["f", 1, 2], ["d", "Thu muc 1_1/", 2], ["f", 2, 3], ["d", "Thu muc 1_2/", 2], ["f", 3, 3], ["d", "Thu muc 1_2_1/", 3], ["f", 4, 4], ["d", "Thu muc 2/", 1], ["f", 5, 2]];
+let from = 0, to = 5, pickFrom = true;
+function tree() {
+  $("#tree").innerHTML = ROWS.map(([k, v, lvl]) => {
+    const pad = "&nbsp;&nbsp;".repeat(lvl);
+    if (k === "d") return `<div class="dir">${pad}📁 ${esc(v)}</div>`;
+    const name = FILES[v].split("/").pop();
+    return `<div data-f="${v}" class="${v === from ? "from" : v === to ? "to" : ""}">${pad}📄 ${esc(name)}${v === from ? " · đang đứng" : v === to ? " · đích" : ""}</div>`;
+  }).join("");
+  const fd = FILES[from].split("/").slice(0, -1), tp = FILES[to].split("/");
+  let c = 0; while (c < fd.length && c < tp.length - 1 && fd[c] === tp[c]) c++;
+  const ups = fd.length - c, down = tp.slice(c);
+  const steps = [`Đang ở thư mục: demo/${fd.map((x) => x + "/").join("")}`];
+  for (let i = 0; i < ups; i++) steps.push(`../  → lên tới demo/${fd.slice(0, fd.length - i - 1).map((x) => x + "/").join("")}`);
+  if (!ups) steps.push("Không cần đi lên: file đích nằm trong thư mục hiện tại (hoặc thư mục con).");
+  down.forEach((d, i) => steps.push(`${i === down.length - 1 ? "chọn file" : "vào thư mục"} ${d}${i === down.length - 1 ? "" : "/"}`));
+  $("#pathSteps").textContent = steps.join("\n");
+  const rel = "../".repeat(ups) + down.join("/");
+  $("#pathAns").innerHTML = `<dl class="terms" style="margin:6px 0 0"><dt>Tuyệt đối</dt><dd><code>http://127.0.0.1/demo/${esc(FILES[to])}</code></dd>
+    <dt>Từ gốc website</dt><dd><code>/demo/${esc(FILES[to])}</code></dd><dt>Tương đối</dt><dd><code>${esc(ups ? rel : "./" + rel)}</code>${ups ? "" : ` hoặc <code>${esc(rel)}</code>`}</dd></dl>`;
+  $("#pathReveal").open = false;
+}
+$("#tree").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-f]"); if (!d) return;
+  const f = +d.dataset.f;
+  if (pickFrom) { from = f; if (to === f) to = (f + 1) % FILES.length; } else if (f !== from) to = f;
+  pickFrom = !pickFrom; tree();
+});
+tree();
+
+/* colspan / rowspan */
+function tb() {
+  const cs = +$("#tbC").value, rs = +$("#tbR").value;
+  $("#tbCo").textContent = cs; $("#tbRo").textContent = rs;
+  const names = [["A", "B", "C"], ["D", "E", "F"], ["G", "H", "I"]];
+  const covered = (r, c) => r < rs && c < cs && !(r === 0 && c === 0);
+  $("#tbGrid").innerHTML = names.map((row, r) => `<tr>${row.map((n, c) => `<td class="${r === 0 && c === 0 ? "span" : covered(r, c) ? "gone" : ""}">${covered(r, c) ? "" : n}</td>`).join("")}</tr>`).join("");
+  let code = "<table border=\"1\">\n";
+  names.forEach((row, r) => {
+    code += "  <tr>\n";
+    row.forEach((n, c) => {
+      if (covered(r, c)) { code += `    <!-- ${n} bị chiếm, xóa -->\n`; return; }
+      const at = r === 0 && c === 0 ? (cs > 1 ? ` colspan="${cs}"` : "") + (rs > 1 ? ` rowspan="${rs}"` : "") : "";
+      code += `    <td${at}>${n}</td>\n`;
+    });
+    code += "  </tr>\n";
+  });
+  code += "</table>";
+  $("#tbCode").textContent = code;
+  $("#tbReal").innerHTML = code.replace(/<td colspan|<td rowspan/, (m) => m.replace("<td", '<td class="span"'));
+}
+["tbC", "tbR"].forEach((id) => $("#" + id).addEventListener("input", tb)); tb();
+})();
+</script>
+</body>
+</html>

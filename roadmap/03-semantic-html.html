@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantic HTML</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.wf{display:grid;grid-template-columns:3fr 1fr;grid-template-areas:"h h" "n n" "m a" "f f";gap:8px;font:600 13px var(--mono)}
+.wf>div,.wf .in{border:2px solid var(--border-strong);border-radius:10px;background:var(--surface);padding:10px;cursor:pointer;transition:.15s;position:relative}
+.wf>div:hover,.wf .in:hover{border-color:var(--pc)}
+.wf .on{border-color:var(--pc)!important;background:var(--pcs)!important}
+.wf .tagn{color:var(--pc)}
+.wf.divmode .tagn{color:var(--muted)}
+.wf .r-h{grid-area:h}.wf .r-n{grid-area:n}.wf .r-m{grid-area:m;display:flex;flex-direction:column;gap:8px;cursor:default}.wf .r-a{grid-area:a}.wf .r-f{grid-area:f}
+.wf .r-m .in{min-height:56px}
+.wf .r-m>.tagn{margin-bottom:-2px}
+.sortq{display:flex;flex-direction:column;gap:8px}
+.sortq .it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--border);border-radius:11px;padding:9px 12px;background:var(--surface)}
+.sortq .it.ok{border-color:var(--ok);background:var(--ok-soft)}
+.sortq .it.no{border-color:var(--red);background:var(--red-soft)}
+.sortq .it .why{grid-column:1/-1;font-size:.85rem;display:none}
+.sortq .it.ok .why,.sortq .it.no .why{display:block}
+.sr{background:#0b0f0d;color:#b5e08a;border-radius:12px;padding:12px 14px;font:13px/1.8 var(--mono);min-height:120px}
+.sr div::before{content:"🔊 ";}
+.tree-q{display:flex;flex-direction:column;gap:10px}
+.tree-q .qbox{border:1.5px solid var(--pc);background:var(--pcs);border-radius:12px;padding:12px 14px;font-weight:600}
+.tree-q .path{display:flex;flex-wrap:wrap;gap:6px;font-size:.8rem}
+.outline{font:13px/1.9 var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.outline .lm{color:var(--pc);font-weight:700}
+</style>
+</head>
+<body class="p1" data-topic="03">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 1 · Nền tảng HTML &amp; CSS · Tuần 03</div>
+  <h1>Semantic HTML</h1>
+  <p class="lead">Semantic nghĩa là “liên quan đến ý nghĩa”. Semantic HTML là dùng thẻ <b>đúng với vai trò của nội dung</b>: phần đầu trang là <code>&lt;header&gt;</code>, menu là <code>&lt;nav&gt;</code>, bài viết là <code>&lt;article&gt;</code>, thay vì bọc mọi thứ bằng <code>&lt;div&gt;</code>.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 03 · tr. 2–13</span><span class="chip">8 mục</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Giải thích được vì sao “div-itis” là vấn đề.</li>
+    <li>Dựng khung trang bằng header, nav, main, section, article, aside, footer.</li>
+    <li>Phân biệt article và section bằng một câu hỏi.</li>
+    <li>Viết link, ảnh, bảng dễ hiểu cho cả người và máy.</li>
+  </ol>
+</header>
+
+<section class="sec" id="semantic-la-gi" data-title="Div-itis & semantic là gì?">
+  <h2>Div-itis &amp; semantic là gì?</h2>
+  <p class="lead2">Từ khi có CSS layout, người ta dùng <code>&lt;div&gt;</code> cho mọi thứ. Trang vẫn đẹp, nhưng mã nguồn mất hết ý nghĩa.</p>
+  <div class="grid2">
+    <div class="card dont"><span class="lbl">DIV-ITIS</span>
+      <textarea class="code-src" data-lang="html">
+        <div id="header">
+          <div class="logo">...</div>
+          <div class="nav">...</div>
+        </div>
+        <div id="content">
+          <div class="post">...</div>
+        </div>
+        <div id="sidebar">...</div>
+        <div id="footer">...</div>
+      </textarea>
+    </div>
+    <div class="card do"><span class="lbl">SEMANTIC</span>
+      <textarea class="code-src" data-lang="html">
+        <header>
+          <div class="logo">...</div>
+          <nav>...</nav>
+        </header>
+        <main>
+          <article>...</article>
+        </main>
+        <aside>...</aside>
+        <footer>...</footer>
+      </textarea>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="callout bad"><b class="t">Vấn đề với máy</b>Trình duyệt, Google Bot, trình đọc màn hình không phân biệt được <code>div</code> nào là menu, <code>div</code> nào là nội dung chính.</div>
+    <div class="callout bad"><b class="t">Vấn đề với người</b>Lập trình viên phải đọc từng <code>id</code>, <code>class</code> mới hiểu cấu trúc. Khó đọc, khó bảo trì.</div>
+  </div>
+  <div class="callout key"><b class="t">Ngữ nghĩa không phải giao diện</b><code>&lt;div&gt;</code> linh hoạt nhưng không có nghĩa; thẻ semantic cho cấu trúc và nghĩa rõ ràng. Hai cách có thể <b>trông giống hệt nhau</b> sau khi có CSS, vì thẻ semantic mặc định cũng là block như div.</div>
+</section>
+
+<section class="sec" id="khung-trang" data-title="header, nav, main, section">
+  <h2>Khung trang HTML5: header, nav, main, section, aside, footer</h2>
+  <textarea class="code-src" data-lang="html" data-title="Khung tài liệu HTML5 (slide 4)">
+    <!doctype html>
+    <html lang="vi">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Tiêu đề trang</title>
+    </head>
+    <body>
+      <header>...</header>
+      <main>...</main>
+      <footer>...</footer>
+    </body>
+    </html>
+  </textarea>
+  <div class="widget">
+    <div class="widget-title">Bản đồ một trang: bấm vào từng vùng</div>
+    <p class="widget-sub">Bật “Xem như toàn div” để thấy máy nhìn trang ra sao khi không dùng semantic.</p>
+    <label class="small"><input type="checkbox" id="divMode"> Xem như toàn <code>&lt;div&gt;</code></label>
+    <div class="grid2" style="margin-top:10px">
+      <div class="wf" id="wf">
+        <div class="r-h" data-k="header"><span class="tagn">&lt;header&gt;</span><br><span class="muted small">Logo · tên site</span></div>
+        <div class="r-n" data-k="nav"><span class="tagn">&lt;nav&gt;</span> <span class="muted small">Trang chủ · Khóa học · Liên hệ</span></div>
+        <div class="r-m"><span class="tagn">&lt;main&gt;</span>
+          <div class="in" data-k="section"><span class="tagn">&lt;section&gt;</span> <span class="muted small">Lộ trình học</span></div>
+          <div class="in" data-k="article"><span class="tagn">&lt;article&gt;</span> <span class="muted small">Bài: HTML Semantic là gì?</span></div>
+        </div>
+        <div class="r-a" data-k="aside"><span class="tagn">&lt;aside&gt;</span><br><span class="muted small">Bài liên quan</span></div>
+        <div class="r-f" data-k="footer"><span class="tagn">&lt;footer&gt;</span> <span class="muted small">© 2026 Khoa CNTT</span></div>
+      </div>
+      <div id="wfInfo"></div>
+    </div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Phần tử</th><th>Vai trò</th><th>Lưu ý từ slide</th></tr>
+    <tr><td><code>header</code></td><td>Phần đầu trang hoặc của một vùng</td><td>Có thể thuộc toàn trang, hoặc thuộc một article/section</td></tr>
+    <tr><td><code>nav</code></td><td>Điều hướng quan trọng</td><td>Không phải nhóm link nào cũng cần nav</td></tr>
+    <tr><td><code>main</code></td><td>Nội dung chính, duy nhất</td><td>Mỗi trang một main; không chứa menu, sidebar chung, footer</td></tr>
+    <tr><td><code>section</code></td><td>Một phần theo chủ đề</td><td>Nên có heading; không dùng chỉ để bọc layout</td></tr>
+    <tr><td><code>article</code></td><td>Nội dung độc lập</td><td>Blog, tin tức, bình luận; có thể chứa header/footer riêng</td></tr>
+    <tr><td><code>aside</code></td><td>Nội dung phụ, liên quan gián tiếp</td><td>Sidebar, bài liên quan, quảng cáo</td></tr>
+    <tr><td><code>footer</code></td><td>Chân trang hoặc chân một vùng</td><td>Bản quyền, tác giả, ngày cập nhật</td></tr>
+  </table></div>
+</section>
+
+<section class="sec" id="article-section" data-title="article vs section">
+  <h2>article vs section</h2>
+  <p class="lead2">Cặp thẻ dễ nhầm nhất. Chỉ cần hỏi một câu:</p>
+  <div class="callout pc" style="font-size:1.05rem"><b class="t">Câu hỏi quyết định</b>Nội dung này <b>đem đăng lại trên một trang khác</b> có còn đầy đủ ý nghĩa không? Có → <code>&lt;article&gt;</code>. Không, nó chỉ là một phần theo chủ đề của trang này → <code>&lt;section&gt;</code>. Chỉ để bọc tạo layout, không có nghĩa → <code>&lt;div&gt;</code>.</div>
+  <div class="grid2">
+    <div class="card"><h4>&lt;article&gt;</h4>Một mẩu nội dung <b>hoàn chỉnh, độc lập</b>, phân phối riêng được. Ví dụ: một bài blog, một bình luận, một bài post trên forum, một thẻ sản phẩm đầy đủ.</div>
+    <div class="card"><h4>&lt;section&gt;</h4>Một <b>khu vực có chủ đề</b> trong trang, thường có heading. Ví dụ: phần “Giới thiệu”, “Sản phẩm nổi bật”, “Liên hệ” trên trang chủ.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Chọn thẻ cho từng nội dung</div>
+    <p class="widget-sub">Bấm thẻ bạn chọn, đáp án và lý do hiện ngay.</p>
+    <div class="sortq" id="sortq"></div>
+    <p class="small" id="sortScore"></p>
+  </div>
+</section>
+
+<section class="sec" id="figure-time" data-title="figure, time & chuyển div → semantic">
+  <h2>figure, time &amp; chuyển div sang semantic</h2>
+  <div class="grid2">
+    <div>
+      <h4><code>&lt;figure&gt;</code> + <code>&lt;figcaption&gt;</code></h4>
+      <p>Bọc một media (ảnh, video, biểu đồ, đoạn code) được nhắc tới trong nội dung chính, kèm chú thích.</p>
+      <textarea class="code-src" data-lang="html">
+        <figure>
+          <img src="chart.png" alt="Biểu đồ tăng trưởng">
+          <figcaption>Hình 1.1 - Biểu đồ tăng trưởng người dùng quý 4.</figcaption>
+        </figure>
+      </textarea>
+    </div>
+    <div>
+      <h4><code>&lt;time datetime&gt;</code></h4>
+      <p>Đánh dấu ngày giờ. Người đọc thấy chữ tự nhiên, máy đọc giá trị chuẩn trong <code>datetime</code>.</p>
+      <textarea class="code-src" data-lang="html">
+        <p>Bài viết được xuất bản vào
+          <time datetime="2025-10-05">ngày 5 tháng 10 năm 2025</time>.
+        </p>
+      </textarea>
+    </div>
+  </div>
+  <h3>Chuyển một trang div sang semantic (slide 9)</h3>
+  <div class="stepper">
+    <div class="step" data-title="Bản gốc toàn div">
+      <textarea class="code-src" data-lang="html">
+        <div id="main-header">...</div>
+        <div id="main-content">
+          <div class="blog-post">
+            <h2>Tiêu đề bài viết</h2>
+            <p>Nội dung...</p>
+            <div class="post-footer">
+              <span>Đăng ngày 5/10/2025</span>
+            </div>
+          </div>
+        </div>
+      </textarea>
+    </div>
+    <div class="step" data-title="Header và nội dung chính">
+      <p><code>#main-header</code> rõ ràng là phần đầu trang → <code>&lt;header&gt;</code>. <code>#main-content</code> là nội dung chính duy nhất → <code>&lt;main&gt;</code>.</p>
+      <textarea class="code-src" data-lang="html" data-mark="1,2,10">
+        <header>...</header>
+        <main>
+          <div class="blog-post">
+            <h2>Tiêu đề bài viết</h2>
+            <p>Nội dung...</p>
+            <div class="post-footer">
+              <span>Đăng ngày 5/10/2025</span>
+            </div>
+          </div>
+        </main>
+      </textarea>
+    </div>
+    <div class="step" data-title="Bài viết là article">
+      <p>Bài blog đem đăng chỗ khác vẫn đủ nghĩa → <code>&lt;article&gt;</code>.</p>
+      <textarea class="code-src" data-lang="html" data-mark="3,9">
+        <header>...</header>
+        <main>
+          <article>
+            <h2>Tiêu đề bài viết</h2>
+            <p>Nội dung...</p>
+            <div class="post-footer">
+              <span>Đăng ngày 5/10/2025</span>
+            </div>
+          </article>
+        </main>
+      </textarea>
+    </div>
+    <div class="step" data-title="Chân bài viết và ngày đăng">
+      <p>Thông tin ngày đăng là chân của article → <code>&lt;footer&gt;</code> bên trong article; ngày dùng <code>&lt;time&gt;</code> để máy đọc được.</p>
+      <textarea class="code-src" data-lang="html" data-mark="6,7,8">
+        <header>...</header>
+        <main>
+          <article>
+            <h2>Tiêu đề bài viết</h2>
+            <p>Nội dung...</p>
+            <footer>
+              <p>Đăng vào <time datetime="2025-10-05">05-10-2025</time></p>
+            </footer>
+          </article>
+        </main>
+      </textarea>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="bang-semantic" data-title="Bảng dữ liệu semantic">
+  <h2>Bảng dữ liệu semantic</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>Dùng <code>&lt;table&gt;</code> cho dữ liệu có quan hệ <b>hàng – cột</b>.</li>
+        <li><b>Không</b> dùng table để dàn layout trang (việc đó của CSS Flexbox/Grid).</li>
+        <li>Bảng semantic có: <code>caption</code>, <code>thead</code>, <code>tbody</code>, <code>th</code>, <code>td</code>.</li>
+        <li><code>scope="col"</code> trên <code>th</code> cho biết ô tiêu đề này áp cho cả cột; trình đọc màn hình đọc kèm tên cột khi đọc từng ô.</li>
+      </ul>
+    </div>
+    <textarea class="code-src" data-lang="html" data-title="Bảng điểm (slide 10)">
+      <table>
+        <caption>Bảng điểm học phần Web</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mã SV</th>
+            <th scope="col">Họ tên</th>
+            <th scope="col">Điểm</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>SV001</td><td>Nguyễn An</td><td>8.5</td></tr>
+        </tbody>
+      </table>
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="lien-ket-anh" data-title="Liên kết & hình ảnh rõ nghĩa">
+  <h2>Liên kết &amp; hình ảnh rõ nghĩa</h2>
+  <p class="lead2">Người dùng trình đọc màn hình thường nghe <b>danh sách tất cả link</b> của trang, tách khỏi đoạn văn xung quanh. Link phải hiểu được khi đứng một mình.</p>
+  <div class="widget">
+    <div class="widget-title">Nghe danh sách link như trình đọc màn hình</div>
+    <div class="seg" id="srSeg" style="margin-bottom:10px"><button class="on" data-v="bad">Cách viết chưa tốt</button><button data-v="good">Cách viết tốt</button></div>
+    <div class="grid2">
+      <div class="out" id="srCode"></div>
+      <div class="sr" id="srOut"></div>
+    </div>
+  </div>
+  <ul>
+    <li>Link text nên hiểu được khi đứng riêng; tránh nhiều link cùng tên “Xem thêm”.</li>
+    <li>Không dùng <code>href="#"</code> nếu không có đích điều hướng thật. Nút bấm để làm việc gì đó thì dùng <code>&lt;button&gt;</code>.</li>
+  </ul>
+  <h3>Thuộc tính alt</h3>
+  <div class="grid3">
+    <div class="card"><h4>Ảnh mang thông tin</h4>Mô tả <b>ý nghĩa</b>: <code>alt="Sơ đồ cây DOM gồm document, main, h1 và p"</code>.</div>
+    <div class="card"><h4>Ảnh trang trí</h4>Để rỗng <code>alt=""</code> để trình đọc màn hình bỏ qua.</div>
+    <div class="card dont"><span class="lbl">TRÁNH</span><br>Nhồi từ khóa SEO, lặp lại y chang caption, viết “ảnh”, “hình” vô nghĩa.</div>
+  </div>
+</section>
+
+<section class="sec" id="aria" data-title="ARIA & quy tắc chọn phần tử">
+  <h2>ARIA &amp; quy tắc chọn phần tử</h2>
+  <div class="grid2">
+    <div class="card dont"><span class="lbl">KHÔNG NÊN</span><textarea class="code-src" data-lang="html"><div role="button">Lưu</div></textarea>Phải tự thêm bàn phím, focus, trạng thái… mà vẫn dễ sót.</div>
+    <div class="card do"><span class="lbl">TỐT HƠN</span><textarea class="code-src" data-lang="html"><button>Lưu</button></textarea>Có sẵn focus, bấm bằng Enter/Space, trình đọc màn hình đọc “nút Lưu”.</div>
+  </div>
+  <div class="callout key"><b class="t">Nguyên tắc ARIA</b>Ưu tiên semantic HTML trước. Chỉ thêm ARIA (<code>role</code>, <code>aria-label</code>…) khi HTML gốc chưa mô tả đủ. Không dùng ARIA để “che” một cấu trúc HTML sai. Ví dụ dùng hợp lý: <code>&lt;nav aria-label="Điều hướng chính"&gt;</code> khi trang có nhiều nav.</div>
+  <div class="widget">
+    <div class="widget-title">Cây quyết định: nội dung này dùng thẻ gì?</div>
+    <p class="widget-sub">Đi theo 6 câu hỏi của slide 12. Nghĩ về một vùng cụ thể trên trang (ví dụ: “khối tin nổi bật bên phải”) rồi trả lời.</p>
+    <div class="tree-q" id="dt"></div>
+  </div>
+</section>
+
+<section class="sec" id="loi-ich" data-title="Lợi ích của semantic">
+  <h2>Lợi ích của semantic</h2>
+  <div class="grid3">
+    <div class="card"><h4>Maintainability</h4>Code sạch, tự diễn giải. Người mới vào dự án nhìn thẻ là hiểu cấu trúc.</div>
+    <div class="card"><h4>SEO</h4>Google hiểu rõ đâu là nội dung chính, đâu là bài viết, nên xếp hạng chính xác hơn.</div>
+    <div class="card"><h4>Accessibility</h4>Trình đọc màn hình cho phép nhảy thẳng tới <code>main</code>, <code>nav</code>, liệt kê các <code>article</code>.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Máy “nhìn” trang của bạn thế nào</div>
+    <p class="widget-sub">Sửa code HTML bên dưới; khung bên phải là bản đồ các vùng (landmark) và tiêu đề mà trình đọc màn hình trích ra. Thử đổi <code>&lt;main&gt;</code> thành <code>&lt;div&gt;</code>.</p>
+    <div class="grid2">
+      <textarea id="olIn" spellcheck="false" style="width:100%;min-height:260px;font:12.5px/1.6 var(--mono)">&lt;header&gt;&lt;h1&gt;Học Phát triển Web&lt;/h1&gt;&lt;/header&gt;
+&lt;nav aria-label="Điều hướng chính"&gt;&lt;a href="/"&gt;Trang chủ&lt;/a&gt;&lt;/nav&gt;
+&lt;main&gt;
+  &lt;section&gt;&lt;h2&gt;Lộ trình học&lt;/h2&gt;&lt;/section&gt;
+  &lt;article&gt;
+    &lt;h2&gt;HTML Semantic là gì?&lt;/h2&gt;
+    &lt;footer&gt;Tác giả: An&lt;/footer&gt;
+  &lt;/article&gt;
+&lt;/main&gt;
+&lt;aside&gt;&lt;h2&gt;Bài liên quan&lt;/h2&gt;&lt;/aside&gt;
+&lt;footer&gt;© 2026 Khoa CNTT&lt;/footer&gt;</textarea>
+      <div class="outline" id="olOut"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Một trang nên có bao nhiêu thẻ <code>&lt;main&gt;</code> đang hiển thị?","o":["Không giới hạn","Đúng một","Mỗi section một cái","Không cần"],"a":1,"why":"main là nội dung chính duy nhất của trang."},
+    {"q":"Một bình luận dưới bài viết nên dùng thẻ gì?","o":["section","article","aside","div"],"a":1,"why":"Bình luận là nội dung độc lập (có tác giả, thời gian), đăng chỗ khác vẫn đủ nghĩa."},
+    {"q":"Phát biểu nào đúng về <code>&lt;aside&gt;</code>?","o":["Bắt buộc nằm bên phải","Là menu điều hướng chính","Chứa nội dung phụ, liên quan gián tiếp; vị trí do CSS quyết định","Chỉ hợp lệ khi đặt ngoài main"],"a":2,"why":"Ngữ nghĩa không phải giao diện: aside nói về vai trò, không nói về vị trí hiển thị."},
+    {"q":"Ảnh chỉ để trang trí nên có alt thế nào?","o":["alt=\"ảnh\"","alt=\"\" (rỗng)","Bỏ hẳn thuộc tính alt","alt chứa nhiều từ khóa SEO"],"a":1,"why":"alt rỗng báo cho trình đọc màn hình bỏ qua ảnh."},
+    {"q":"Vì sao <code>&lt;button&gt;Lưu&lt;/button&gt;</code> tốt hơn <code>&lt;div role=\"button\"&gt;Lưu&lt;/div&gt;</code>?","o":["Vì div không hiển thị được chữ","Vì button có sẵn focus, bàn phím và ngữ nghĩa","Vì role bị cấm trong HTML5","Không khác gì nhau"],"a":1,"why":"ARIA chỉ bổ sung khi HTML gốc không đủ; button gốc đã đủ."},
+    {"q":"Khi nào dùng <code>&lt;table&gt;</code>?","o":["Để chia layout 2 cột","Cho dữ liệu có quan hệ hàng–cột","Để căn giữa phần tử","Cho menu"],"a":1,"why":"Layout là việc của CSS. Table dành cho dữ liệu dạng bảng."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, codeBlock } = T;
+
+/* wireframe */
+const WF = {
+  header: ["&lt;header&gt;", "Phần đầu của trang hoặc một vùng nội dung: logo/tên website, tiêu đề, mô tả, ô tìm kiếm.", `<header>\n  <h1>Học Phát triển Web</h1>\n  <p>Nền tảng HTML, CSS, JavaScript</p>\n</header>`],
+  nav: ["&lt;nav&gt;", "Các liên kết điều hướng <b>quan trọng</b>: menu chính, mục lục, phân trang, breadcrumb. Một nhóm link ở footer thì không nhất thiết là nav.", `<nav aria-label="Điều hướng chính">\n  <a href="/">Trang chủ</a>\n  <a href="/courses">Khóa học</a>\n  <a href="/contact">Liên hệ</a>\n</nav>`],
+  section: ["&lt;section&gt;", "Một phần có <b>chủ đề riêng</b>, thường có heading. Không dùng chỉ để bọc layout hay tạo khoảng cách.", `<section>\n  <h2>Lộ trình học</h2>\n  <p>Người học bắt đầu từ HTML, CSS, rồi JavaScript.</p>\n</section>`],
+  article: ["&lt;article&gt;", "Nội dung <b>tồn tại độc lập</b>: bài blog, tin tức, bài forum, bình luận. Có thể có header/footer riêng.", `<article>\n  <header>\n    <h2>HTML Semantic là gì?</h2>\n    <p>Tác giả: An</p>\n  </header>\n  <p>Semantic HTML giúp tài liệu có ý nghĩa rõ ràng.</p>\n</article>`],
+  aside: ["&lt;aside&gt;", "Nội dung <b>phụ</b>: sidebar, bài liên quan, quảng cáo, trích dẫn phụ. Có thể nằm ngoài hoặc trong article.", `<aside>\n  <h2>Bài liên quan</h2>\n  <ul><li><a href="#">CSS Grid cơ bản</a></li></ul>\n</aside>`],
+  footer: ["&lt;footer&gt;", "Chân của trang hoặc của một vùng: bản quyền, liên kết phụ, tác giả, ngày cập nhật.", `<footer>\n  <p>&copy; 2026 Khoa Công nghệ Thông tin</p>\n</footer>`],
+};
+function wfShow(k) {
+  $$("#wf [data-k]").forEach((x) => x.classList.toggle("on", x.dataset.k === k));
+  const [t, d, c] = WF[k];
+  const info = $("#wfInfo"); info.innerHTML = `<div class="callout pc"><b class="t">${t}</b>${d}</div>`;
+  info.append(codeBlock(c, "html"));
+}
+$("#wf").addEventListener("click", (e) => { const r = e.target.closest("[data-k]"); if (r) wfShow(r.dataset.k); });
+$("#divMode").addEventListener("change", (e) => {
+  $("#wf").classList.toggle("divmode", e.target.checked);
+  $$("#wf .tagn").forEach((t) => { if (!t.dataset.o) t.dataset.o = t.innerHTML; t.innerHTML = e.target.checked ? "&lt;div&gt;" : t.dataset.o; });
+});
+wfShow("header");
+
+/* sorting */
+const SQ = [
+  ["Một bài blog “10 mẹo học CSS” trong trang blog", "article", "Đăng lại ở trang khác vẫn đủ nghĩa."],
+  ["Khu “Sản phẩm nổi bật” trên trang chủ, có tiêu đề h2", "section", "Một phần theo chủ đề của trang chủ, tách ra thì mất ngữ cảnh."],
+  ["Một khung bọc 3 cột chỉ để chia layout bằng CSS", "div", "Không mang nghĩa nội dung, chỉ phục vụ bố cục."],
+  ["Một bình luận của người dùng dưới bài viết", "article", "Bình luận là nội dung độc lập (có tác giả, thời gian)."],
+  ["Phần “Liên hệ” ở cuối trang giới thiệu công ty", "section", "Khu vực có chủ đề trong trang."],
+  ["Thẻ sản phẩm đầy đủ: ảnh, tên, giá, nút mua, trong trang danh sách", "article", "Thẻ sản phẩm hoàn chỉnh có thể đứng riêng (ví dụ nhúng sang trang khác)."],
+];
+$("#sortq").innerHTML = SQ.map(([t, a, w], i) => `<div class="it" data-i="${i}"><span>${t}</span><div class="seg">${["article", "section", "div"].map((x) => `<button data-v="${x}">${x}</button>`).join("")}</div><div class="why"></div></div>`).join("");
+$("#sortq").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const it = b.closest(".it"), [, a, w] = SQ[+it.dataset.i];
+  $$("button", it).forEach((x) => x.classList.toggle("on", x === b));
+  it.classList.remove("ok", "no"); it.classList.add(b.dataset.v === a ? "ok" : "no");
+  $(".why", it).innerHTML = (b.dataset.v === a ? "✓ Đúng. " : `✗ Đáp án: <code>&lt;${a}&gt;</code>. `) + w;
+  const n = $$("#sortq .it.ok").length, d = $$("#sortq .it.ok, #sortq .it.no").length;
+  $("#sortScore").textContent = `Đúng ${n}/${d} câu đã làm (tổng ${SQ.length}).`;
+});
+
+/* screen reader */
+const SR = {
+  bad: [`<p>HTML5 Semantic Structure giúp trang rõ nghĩa. <a href="/html5">Xem thêm</a></p>\n<p>DOM là cây đối tượng của trang. <a href="/dom">Xem thêm</a></p>\n<p><a href="#">Bấm vào đây</a> để tải tài liệu.</p>`, ["Liên kết: Xem thêm", "Liên kết: Xem thêm", "Liên kết: Bấm vào đây"], "Ba link nghe như nhau, không biết dẫn tới đâu."],
+  good: [`<p>HTML5 Semantic Structure giúp trang rõ nghĩa.\n  <a href="/html5">Xem thêm về HTML5 Semantic Structure</a></p>\n<p>DOM là cây đối tượng của trang.\n  <a href="/dom">Xem thêm về DOM trong JavaScript</a></p>\n<p><a href="/tai-lieu.pdf">Tải tài liệu Tuần 03 (PDF)</a></p>`, ["Liên kết: Xem thêm về HTML5 Semantic Structure", "Liên kết: Xem thêm về DOM trong JavaScript", "Liên kết: Tải tài liệu Tuần 03 (PDF)"], "Mỗi link tự nói rõ đích đến."],
+};
+function sr(v) { const [c, list, note] = SR[v]; $("#srCode").textContent = c; $("#srOut").innerHTML = list.map((x) => `<div>${esc(x)}</div>`).join("") + `<p style="color:#9aa59f;margin:8px 0 0">${note}</p>`; }
+$("#srSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#srSeg button").forEach((x) => x.classList.toggle("on", x === b)); sr(b.dataset.v); });
+sr("bad");
+
+/* decision tree */
+const DT = [
+  { q: "1. Nó có phải nội dung chính, trung tâm của trang không?", y: { end: "main", why: "Nội dung chính duy nhất của trang." }, n: 1 },
+  { q: "2. Nó có phải nhóm liên kết điều hướng quan trọng (menu, mục lục, phân trang)?", y: { end: "nav", why: "Vùng điều hướng." }, n: 2 },
+  { q: "3. Nó có phải phần đầu (logo, tiêu đề) hoặc phần chân (bản quyền, tác giả) của trang/vùng?", y: { end: "header / footer", why: "Đầu → header, chân → footer." }, n: 3 },
+  { q: "4. Nó có thể tồn tại độc lập, đem đăng chỗ khác vẫn đủ nghĩa?", y: { end: "article", why: "Nội dung độc lập." }, n: 4 },
+  { q: "5. Nó là một phần nội dung theo chủ đề, có tiêu đề riêng?", y: { end: "section", why: "Khu vực theo chủ đề." }, n: 5 },
+  { q: "6. Nó là nội dung phụ, liên quan gián tiếp (sidebar, bài liên quan)?", y: { end: "aside", why: "Nội dung phụ." }, n: { end: "div", why: "Chỉ phục vụ bố cục, không có nghĩa riêng → div là đúng." } },
+];
+let dtPath = [];
+function dt(i) {
+  const node = DT[i];
+  $("#dt").innerHTML = `<div class="path">${dtPath.map((p) => `<span class="tag">${esc(p)}</span>`).join("")}</div>
+    <div class="qbox">${node.q}</div><div class="row"><button class="btn primary" data-a="y">Có</button><button class="btn" data-a="n">Không</button>${dtPath.length ? '<button class="btn sm" data-a="r">↺ Làm lại</button>' : ""}</div>`;
+  $("#dt").onclick = (e) => {
+    const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return;
+    if (a === "r") { dtPath = []; return dt(0); }
+    const nx = node[a]; dtPath.push(`Câu ${i + 1}: ${a === "y" ? "Có" : "Không"}`);
+    if (typeof nx === "number") return dt(nx);
+    $("#dt").innerHTML = `<div class="path">${dtPath.map((p) => `<span class="tag">${esc(p)}</span>`).join("")}</div>
+      <div class="callout good" style="margin:0"><b class="t">Dùng</b><code style="font-size:1.1rem">&lt;${nx.end}&gt;</code> ${nx.why}</div><div class="row"><button class="btn sm" data-a="r">↺ Thử vùng khác</button></div>`;
+    $("#dt").onclick = (ev) => { if (ev.target.closest("[data-a]")) { dtPath = []; dt(0); } };
+  };
+}
+dt(0);
+
+/* outline */
+const LM = { header: "banner (header)", nav: "navigation (nav)", main: "main", aside: "complementary (aside)", footer: "contentinfo (footer)", article: "article", section: "region (section)" };
+function ol() {
+  const d = new DOMParser().parseFromString(`<body>${$("#olIn").value}</body>`, "text/html");
+  let out = "";
+  (function walk(n, depth) {
+    [...n.children].forEach((c) => {
+      const t = c.tagName.toLowerCase();
+      if (LM[t]) { out += `${"  ".repeat(depth)}<span class="lm">▣ ${LM[t]}</span>${c.getAttribute("aria-label") ? ` “${esc(c.getAttribute("aria-label"))}”` : ""}\n`; walk(c, depth + 1); }
+      else if (/^h[1-6]$/.test(t)) { out += `${"  ".repeat(depth)}${t.toUpperCase()}: ${esc(c.textContent)}\n`; }
+      else walk(c, depth);
+    });
+  })(d.body, 0);
+  $("#olOut").innerHTML = `<pre style="margin:0;font:inherit">${out || "(không tìm thấy vùng nào: toàn div?)"}</pre>`;
+}
+$("#olIn").addEventListener("input", ol); ol();
+})();
+</script>
+</body>
+</html>

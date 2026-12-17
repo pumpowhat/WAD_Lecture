@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Form</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.pv{background:#fff;color:#1f2421;border:1px solid var(--border);border-radius:10px;padding:14px;font:15px system-ui,sans-serif}
+.pv label{display:block;margin:8px 0 3px;font-size:14px}
+.pv input:not([type=checkbox]):not([type=radio]),.pv select,.pv textarea{font:14px system-ui;padding:6px 8px;border:1px solid #aaa;border-radius:6px;background:#fff;color:#111;width:100%;max-width:280px}
+.pv button{font:14px system-ui;padding:6px 14px;border-radius:6px;border:1px solid #2455c3;background:#2455c3;color:#fff;margin-top:10px;cursor:pointer}
+.pv .seg{background:#eef0ec;border-color:#d6dbd3}.pv .seg button{background:transparent;border:0;color:#555;margin:0;padding:.3em .8em}.pv .seg button.on{background:#fff;color:#111;box-shadow:0 0 0 1px #ccc}.pv button[type=submit]{display:block}
+.req{font:13px/1.7 var(--mono);background:var(--code-bg);color:var(--code-text);border-radius:12px;padding:12px 14px;white-space:pre-wrap;word-break:break-all;min-height:150px}
+.req .m{color:#ffd27a;font-weight:700}.req .q{color:#b5e08a}.req .h{color:#8db4ff}.req .dim{color:#76847d}
+.flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font:12.5px var(--mono)}
+.flags span{border:1px solid var(--border);border-radius:7px;padding:4px 8px;background:var(--surface)}
+.flags span.t{border-color:var(--red);background:var(--red-soft);color:var(--red);font-weight:700}
+.flags span.v{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+.vin{width:100%;font:15px var(--mono);padding:8px 10px;border-radius:9px;border:2px solid var(--border-strong)}
+.vin:invalid{border-color:var(--red)} .vin:valid{border-color:var(--ok)}
+</style>
+</head>
+<body class="p1" data-topic="04">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 1 · Nền tảng HTML &amp; CSS · Tuần 03</div>
+  <h1>HTML Form</h1>
+  <p class="lead">Form là công cụ chính để <b>thu thập dữ liệu</b> từ người dùng và gửi yêu cầu tới nơi xử lý (server). Đăng nhập, tìm kiếm, đặt hàng… đều là form. Trang này đi từ các ô nhập, cách dữ liệu được gửi (GET/POST) đến kiểm tra dữ liệu (validation).</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 03 · tr. 49–72</span><span class="chip">8 mục</span><span class="chip">có bài tập</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Dựng form với label, input, select, textarea, fieldset đúng ngữ nghĩa.</li>
+    <li>Biết dữ liệu form đi đâu và trông thế nào với GET và POST.</li>
+    <li>Dùng thuộc tính HTML5 và JavaScript để validate.</li>
+    <li>Làm được bài tập form Đăng ký có kiểm tra dữ liệu.</li>
+  </ol>
+</header>
+
+<section class="sec" id="form-co-ban" data-title="Cấu trúc form cơ bản">
+  <h2>Cấu trúc form cơ bản</h2>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="html" data-title="Form đăng nhập (slide 59)">
+      <form action="/login" method="post">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email">
+
+        <label for="password">Mật khẩu</label>
+        <input id="password" name="password" type="password">
+
+        <button type="submit">Đăng nhập</button>
+      </form>
+    </textarea>
+    <dl class="terms">
+      <dt>&lt;form&gt;</dt><dd>Vùng chứa các ô nhập (form field).</dd>
+      <dt>action</dt><dd>Địa chỉ trang/route nhận và xử lý dữ liệu khi bấm submit.</dd>
+      <dt>method</dt><dd>Cách gửi: <code>get</code> (mặc định) hoặc <code>post</code>.</dd>
+      <dt>name</dt><dd>Trên <b>mỗi ô nhập</b>: tên của dữ liệu khi gửi đi. <b>Ô không có name sẽ không được gửi.</b></dd>
+      <dt>id + label for</dt><dd>Nối nhãn với ô nhập (cho người dùng), khác với name (cho server).</dd>
+    </dl>
+  </div>
+  <div class="callout key"><b class="t">name khác id</b><code>id</code> để CSS/JS và <code>label for</code> tìm phần tử trên trang. <code>name</code> là khóa của dữ liệu gửi lên server: <code>email=an%40mail.com</code>. Hay quên <code>name</code> nhất, rồi thắc mắc vì sao server không nhận được gì.</div>
+  <p>Các loại form field trong slide: text, password, hidden, checkbox, radio, file, submit/reset/button, textarea (nhiều dòng), label, select (pull-down menu, scrolled list), fieldset.</p>
+</section>
+
+<section class="sec" id="form-field" data-title="Các form field">
+  <h2>Các form field</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Field</th><th>Code</th><th>Ghi chú</th></tr>
+    <tr><td>Text</td><td><code>&lt;input type="text" name="txtName" maxlength="30"&gt;</code></td><td>Một dòng văn bản. <code>readonly</code>: chỉ đọc, vẫn gửi đi.</td></tr>
+    <tr><td>Password</td><td><code>&lt;input type="password" name="txtPassword"&gt;</code></td><td>Che ký tự trên màn hình. Không mã hóa khi gửi (phải dùng HTTPS).</td></tr>
+    <tr><td>Hidden</td><td><code>&lt;input type="hidden" name="productId" value="7"&gt;</code></td><td>Không hiển thị, vẫn gửi value. Người dùng vẫn sửa được bằng DevTools, nên không tin tuyệt đối.</td></tr>
+    <tr><td>Checkbox</td><td><code>&lt;input type="checkbox" name="Languages" value="En" checked&gt;</code></td><td>Chọn nhiều. Chỉ ô được tích mới gửi đi.</td></tr>
+    <tr><td>Radio</td><td><code>&lt;input type="radio" name="sex" value="nam"&gt;</code></td><td>Chọn <b>một</b> trong nhóm. Nhóm = các radio <b>cùng name</b>.</td></tr>
+    <tr><td>File</td><td><code>&lt;input type="file" name="fileUpload"&gt;</code></td><td>Form phải có <code>method="post"</code> và <code>enctype="multipart/form-data"</code>.</td></tr>
+    <tr><td>Nút</td><td><code>type="submit"</code> · <code>type="reset"</code> · <code>type="button"</code></td><td>Gửi form · trả về giá trị mặc định · nút thường cho JavaScript.</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Lỗi kinh điển trong slide 53: radio khác name</div>
+    <p class="widget-sub">Bấm chọn Nam rồi Nữ ở cả hai nhóm. Nhóm bên phải đặt <code>name="sex1"</code> và <code>name="sex2"</code> nên trình duyệt coi là hai nhóm riêng.</p>
+    <div class="grid2">
+      <div class="pv"><b>Đúng: cùng name="sex"</b><br>
+        <label style="display:inline"><input type="radio" name="sexA" value="nam" checked> Nam</label>
+        <label style="display:inline;margin-left:14px"><input type="radio" name="sexA" value="nu"> Nữ</label></div>
+      <div class="pv"><b>Sai: name="sex1" / "sex2"</b><br>
+        <label style="display:inline"><input type="radio" name="sexB1" value="nam" checked> Nam</label>
+        <label style="display:inline;margin-left:14px"><input type="radio" name="sexB2" value="nu"> Nữ</label></div>
+    </div>
+    <p class="small muted" style="margin-bottom:0">Bên phải chọn được cả hai, và không bỏ chọn được nữa, vì mỗi nhóm chỉ có một radio.</p>
+  </div>
+  <div class="callout"><b class="t">Lắng nghe submit trên form</b>Slide nhấn mạnh: luôn bắt sự kiện <code>submit</code> trên chính thẻ <code>&lt;form&gt;</code>, không phải sự kiện click trên nút. Người dùng có thể gửi form bằng phím Enter mà không bấm nút.</div>
+</section>
+
+<section class="sec" id="textarea-select" data-title="textarea, select, fieldset, label">
+  <h2>textarea, select, fieldset, label</h2>
+  <div class="grid2">
+    <div>
+      <h4>label: không nên bỏ qua</h4>
+      <textarea class="code-src" data-lang="html">
+        <!-- Cách 1: for + id -->
+        <label for="fullname">Họ tên</label>
+        <input id="fullname" name="fullname">
+
+        <!-- Cách 2: bọc input trong label -->
+        <label>
+          Họ tên <input name="fullname">
+        </label>
+      </textarea>
+      <ul class="small"><li>Bấm vào nhãn sẽ focus ô nhập (checkbox nhỏ dễ bấm hơn).</li><li>Trình đọc màn hình đọc đúng tên trường.</li><li><b>placeholder không thay thế label</b>: nó biến mất khi gõ.</li></ul>
+    </div>
+    <div>
+      <h4>fieldset + legend: nhóm trường</h4>
+      <textarea class="code-src" data-lang="html">
+        <fieldset>
+          <legend>Thông tin liên hệ</legend>
+          <label for="phone">Số điện thoại</label>
+          <input id="phone" name="phone" type="tel">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email">
+        </fieldset>
+      </textarea>
+      <p class="small">Dùng khi các ô thuộc cùng một nhóm ý nghĩa, có nhóm radio/checkbox, hoặc form dài cần chia phần.</p>
+    </div>
+  </div>
+  <div class="play" data-title="Thử textarea, select có optgroup, fieldset (bấm Gửi để xem dữ liệu)" data-h="330">
+    <textarea data-part="html">
+      <form action="/survey" method="get">
+        <fieldset>
+          <legend>Subject</legend>
+          <label><input type="checkbox" name="Subjects" value="Eng"> English</label>
+          <label><input type="checkbox" name="Subjects" value="Math" checked> Mathematics</label>
+        </fieldset>
+        <label for="sw">Phần mềm:</label>
+        <select id="sw" name="DSSoftware">
+          <optgroup label="Multimedia">
+            <option value="WM10">Window Media 10</option>
+            <option value="JA9">Jet Audio 9</option>
+          </optgroup>
+          <optgroup label="Operation System">
+            <option value="WXP">Windows XP</option>
+          </optgroup>
+          <option selected value="Office07">Office 2007</option>
+        </select>
+        <label for="note">Ghi chú:</label>
+        <textarea id="note" name="note" cols="20" rows="3">This is a text on multiline.</textarea>
+        <button type="submit">Gửi</button> <button type="reset">Reset</button>
+      </form>
+    </textarea>
+    <textarea data-part="css">
+      label { display: block; margin: 6px 0 2px; }
+      fieldset label { display: inline; margin-right: 10px; }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="a-button-input" data-title="a hay button? Kiểu input HTML5">
+  <h2>a hay button? Kiểu input HTML5</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Nhu cầu</th><th>Dùng</th><th>Vì sao</th></tr>
+    <tr><td>Chuyển tới URL khác, tải tài nguyên</td><td><code>&lt;a href&gt;</code></td><td>Liên kết điều hướng, có đích rõ ràng</td></tr>
+    <tr><td>Mở/đóng menu</td><td><code>&lt;button type="button"&gt;</code></td><td>Hành động trên giao diện</td></tr>
+    <tr><td>Gửi form</td><td><code>&lt;button type="submit"&gt;</code></td><td>Hành động gửi dữ liệu</td></tr>
+    <tr><td>Xóa, lưu, lọc</td><td><code>&lt;button&gt;</code></td><td>Thao tác chức năng</td></tr>
+  </table></div>
+  <div class="callout bad"><b class="t">Bẫy</b><code>&lt;button&gt;</code> nằm trong form mà không ghi <code>type</code> thì mặc định là <code>submit</code>. Nút “Mở menu” trong form sẽ gửi form luôn. Nút không gửi form thì ghi rõ <code>type="button"</code>.</div>
+  <p>Chọn đúng <code>type</code> cho input giúp: trình duyệt tự kiểm tra định dạng, điện thoại hiện đúng bàn phím (số, email), có sẵn bộ chọn ngày.</p>
+  <div class="play" data-title="Bộ sưu tập kiểu input: thử nhập sai định dạng rồi bấm Gửi" data-h="330">
+    <textarea data-part="html">
+      <form>
+        <label>text <input type="text" name="t"></label>
+        <label>email <input type="email" name="e" value="khong-phai-email"></label>
+        <label>password <input type="password" name="p"></label>
+        <label>number <input type="number" name="n" min="1" max="10"></label>
+        <label>date <input type="date" name="d"></label>
+        <label>tel <input type="tel" name="tel"></label>
+        <label>search <input type="search" name="s"></label>
+        <label>url <input type="url" name="u" value="abc"></label>
+        <label>range <input type="range" name="r"></label>
+        <label>color <input type="color" name="c"></label>
+        <button>Gửi</button>
+      </form>
+    </textarea>
+    <textarea data-part="css">
+      label { display: grid; grid-template-columns: 80px 1fr; gap: 8px; margin: 4px 0; font: 14px monospace; }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="get-post" data-title="GET và POST">
+  <h2>GET và POST</h2>
+  <div class="grid2">
+    <div class="card"><h4>GET</h4>Dữ liệu gắn vào <b>URL</b> sau dấu <code>?</code>: <code>/search?q=html&amp;page=2</code>. Bị giới hạn theo độ dài URL (IE 2.048 ký tự, Apache 8.192, IIS 16.384). Hiện trên thanh địa chỉ, lưu trong lịch sử, bookmark được.<br><b>Dùng cho:</b> tìm kiếm, lọc, phân trang.</div>
+    <div class="card"><h4>POST</h4>Dữ liệu gửi “ngầm” trong <b>thân (body)</b> của request, không phụ thuộc độ dài URL. Chỉ dùng được khi <code>action</code> trỏ tới trang có mã xử lý trên server.<br><b>Dùng cho:</b> đăng nhập, đăng ký, tạo/sửa dữ liệu, upload file.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Xem request trình duyệt gửi đi</div>
+    <p class="widget-sub">Điền form, đổi method, bấm Gửi. Bên phải là thông điệp HTTP thật mà trình duyệt tạo ra.</p>
+    <div class="grid2">
+      <form class="pv" id="hf" action="/register" autocomplete="off">
+        <div class="seg" id="hfM" style="margin-bottom:6px"><button type="button" class="on" data-m="get">method="get"</button><button type="button" data-m="post">method="post"</button></div>
+        <label for="hfName">Họ tên</label><input id="hfName" name="fullname" value="Nguyễn Văn An">
+        <label for="hfPw">Mật khẩu</label><input id="hfPw" name="password" type="password" value="matkhau123">
+        <label><input type="checkbox" name="news" value="yes" checked> Nhận tin</label>
+        <input type="hidden" name="ref" value="roadmap">
+        <label for="hfNo">Ô không có name</label><input id="hfNo" value="sẽ không được gửi">
+        <button type="submit">Gửi</button>
+      </form>
+      <div><div class="req" id="hfReq">Bấm “Gửi” để xem request.</div><p class="small" id="hfNote"></p></div>
+    </div>
+  </div>
+  <div class="callout bad"><b class="t">Đừng gửi mật khẩu bằng GET</b>Mật khẩu sẽ nằm trên URL: hiện trên màn hình, lưu trong lịch sử trình duyệt và log của server.</div>
+</section>
+
+<section class="sec" id="validation" data-title="Validation & HTML constraint">
+  <h2>Validation &amp; HTML constraint</h2>
+  <p class="lead2">Validation là đảm bảo dữ liệu người dùng nhập “sạch”, “chính xác”, “hữu ích”: trường bắt buộc, ngày hợp lệ, số hợp lệ…</p>
+  <div class="grid2">
+    <div class="card"><h4>Phía client</h4>Kiểm tra <b>trước khi gửi</b>: báo lỗi ngay, đỡ một lượt gửi lên server. Nhưng người dùng có thể tắt JavaScript hoặc sửa HTML.</div>
+    <div class="card dont"><span class="lbl">BẮT BUỘC</span><h4 style="margin-top:4px">Phía server</h4>Kiểm tra <b>sau khi nhận</b>. Không bao giờ được bỏ, vì client không đáng tin.</div>
+  </div>
+  <h3>HTML5 constraint validation có 3 phần</h3>
+  <div class="tabset">
+    <div data-tab="1. Thuộc tính input">
+      <div class="tablewrap"><table>
+        <tr><th>Thuộc tính</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+        <tr><td><code>required</code></td><td>Bắt buộc nhập</td><td><code>&lt;input required&gt;</code></td></tr>
+        <tr><td><code>minlength</code> / <code>maxlength</code></td><td>Số ký tự tối thiểu / tối đa</td><td><code>minlength="3" maxlength="8"</code></td></tr>
+        <tr><td><code>pattern</code></td><td>Phải khớp regex</td><td><code>pattern="[A-Za-z]{3,8}"</code></td></tr>
+        <tr><td><code>type</code></td><td>Kiểm tra kiểu (email, url, number)</td><td><code>type="email"</code></td></tr>
+        <tr><td><code>min</code> / <code>max</code></td><td>Giới hạn số / ngày</td><td><code>type="number" min="1" max="10"</code></td></tr>
+        <tr><td><code>step</code></td><td>Bước nhảy hợp lệ</td><td><code>step="2"</code></td></tr>
+      </table></div>
+    </div>
+    <div data-tab="2. CSS pseudo-class">
+      <textarea class="code-src" data-lang="css">
+        input:invalid  { border: 2px solid red; }
+        input:valid    { border: 2px solid green; }
+        input:required { background: #fffbe6; }
+        input:optional { background: white; }
+      </textarea>
+    </div>
+    <div data-tab="3. DOM (JavaScript)">
+      <div class="tablewrap"><table>
+        <tr><th>API</th><th>Chức năng</th></tr>
+        <tr><td><code>checkValidity()</code></td><td>true nếu thỏa mọi ràng buộc</td></tr>
+        <tr><td><code>reportValidity()</code></td><td>Như trên, và hiện bong bóng lỗi của trình duyệt nếu sai</td></tr>
+        <tr><td><code>setCustomValidity(msg)</code></td><td>Đặt lỗi tùy chỉnh; chuỗi rỗng = hợp lệ</td></tr>
+        <tr><td><code>validity</code></td><td>Đối tượng ValidityState gồm các cờ true/false</td></tr>
+        <tr><td><code>validationMessage</code></td><td>Câu thông báo lỗi trình duyệt sẽ hiện</td></tr>
+        <tr><td><code>willValidate</code></td><td>Phần tử có tham gia kiểm tra không</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Soi ValidityState trực tiếp</div>
+    <p class="widget-sub">Chọn một bộ ràng buộc, gõ vào ô nhập, các cờ đỏ là lý do không hợp lệ. Viền ô nhập đổi màu nhờ <code>:valid</code>/<code>:invalid</code>.</p>
+    <div class="seg" id="vsPreset" style="margin-bottom:10px"></div>
+    <div class="out" id="vsCode" style="margin-bottom:8px"></div>
+    <input class="vin" id="vsIn" aria-label="Ô thử validation">
+    <div class="flags" id="vsFlags" style="margin-top:10px"></div>
+    <p class="small" id="vsMsg"></p>
+  </div>
+  <textarea class="code-src" data-lang="js" data-title="JavaScript validation thủ công (slide 69)">
+    function valid() {
+      const inpAge = document.querySelector('#numAge');
+      const eM = document.querySelector('#errorMsg');
+      const str = inpAge.value;
+      if (str.length === 0) {
+        eM.innerHTML = "Can nhap tuoi";
+      } else {
+        const age = parseInt(str);
+        if (age < inpAge.min) eM.innerHTML = `Tuoi phai >= ${inpAge.min}`;
+        else if (age > inpAge.max) eM.innerHTML = `Tuoi phai <= ${inpAge.max}`;
+        else eM.innerHTML = "";
+      }
+    }
+  </textarea>
+</section>
+
+<section class="sec" id="bai-tap" data-title="Bài tập: form Đăng ký" data-kind="ex">
+  <h2>Bài tập: form Đăng ký có validation</h2>
+  <div class="callout pc"><b class="t">Đề bài 3 (slide 72)</b>Tạo trang Đăng ký với: <b>Họ tên</b> (viết hoa chữ đầu mỗi từ), <b>Username</b> (không khoảng trắng, chỉ chữ, số và <code>_</code>, không bắt đầu bằng số), <b>Email</b> (chuẩn thông thường), <b>Số phone</b> (10 số, bắt đầu bằng 0), <b>Ngày sinh</b> (dd/mm/yyyy, tuổi trong [15, 55]). Bố cục giữa màn hình, label và input thẳng hàng. Khi submit phải validate và báo lỗi chính xác.</div>
+  <h3>Bước 1: chuyển từng yêu cầu thành regex</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Trường</th><th>Regex</th><th>Đọc là</th></tr>
+    <tr><td>Họ tên</td><td><code>^([A-ZÀ-Ỹ][a-zà-ỹ]*)(\s[A-ZÀ-Ỹ][a-zà-ỹ]*)*$</code></td><td>Mỗi từ: 1 chữ hoa + các chữ thường, các từ cách nhau 1 khoảng trắng</td></tr>
+    <tr><td>Username</td><td><code>^[A-Za-z_][A-Za-z0-9_]*$</code></td><td>Ký tự đầu là chữ hoặc <code>_</code>, sau đó chữ/số/<code>_</code></td></tr>
+    <tr><td>Email</td><td><code>^[^\s@]+@[^\s@]+\.[^\s@]+$</code></td><td>có-gì-đó @ có-gì-đó . có-gì-đó, không khoảng trắng</td></tr>
+    <tr><td>Phone</td><td><code>^0\d{9}$</code></td><td>Số 0 rồi đúng 9 chữ số nữa</td></tr>
+    <tr><td>Ngày sinh</td><td><code>^(\d{2})\/(\d{2})\/(\d{4})$</code></td><td>Định dạng đúng, sau đó kiểm tra ngày có thật và tuổi bằng code</td></tr>
+  </table></div>
+  <p class="small muted">Regex sẽ học kỹ ở chủ đề <a href="13-javascript-nang-cao.html#regex">JavaScript nâng cao</a>. Khoảng <code>À-Ỹ</code> phủ hầu hết chữ có dấu tiếng Việt.</p>
+  <h3>Bước 2: lời giải chạy được</h3>
+  <div class="play" data-title="Form Đăng ký: thử nhập sai từng trường rồi bấm Đăng ký" data-h="460">
+    <textarea data-part="html">
+      <form id="reg" novalidate>
+        <h2>Đăng ký</h2>
+        <div class="f"><label for="name">Họ tên</label><input id="name" name="name" value="nguyễn văn an"><small></small></div>
+        <div class="f"><label for="user">Username</label><input id="user" name="user" value="1an"><small></small></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" value="an@mail"><small></small></div>
+        <div class="f"><label for="phone">Số phone</label><input id="phone" name="phone" value="0912345678"><small></small></div>
+        <div class="f"><label for="dob">Ngày sinh</label><input id="dob" name="dob" placeholder="dd/mm/yyyy" value="31/02/2005"><small></small></div>
+        <button type="submit">Đăng ký</button>
+      </form>
+    </textarea>
+    <textarea data-part="css">
+      body { display: grid; place-items: center; min-height: 90vh; background: #f2f4f1; }
+      form { background: #fff; padding: 20px 24px; border-radius: 12px; box-shadow: 0 4px 20px #0001; width: 380px; }
+      h2 { margin: 0 0 12px; text-align: center; }
+      .f { display: grid; grid-template-columns: 90px 1fr; gap: 2px 10px; align-items: center; margin-bottom: 10px; }
+      .f small { grid-column: 2; color: #b2362b; min-height: 1em; font-size: 12px; }
+      input { padding: 6px 8px; border: 1px solid #aaa; border-radius: 6px; }
+      input.bad { border-color: #b2362b; background: #fdf1ef; }
+      button { width: 100%; padding: 8px; background: #2455c3; color: #fff; border: 0; border-radius: 6px; }
+    </textarea>
+    <textarea data-part="js">
+      const rules = {
+        name:  [/^([A-ZÀ-Ỹ][a-zà-ỹ]*)(\s[A-ZÀ-Ỹ][a-zà-ỹ]*)*$/, "Viết hoa chữ đầu mỗi từ, ví dụ: Nguyễn Văn An"],
+        user:  [/^[A-Za-z_][A-Za-z0-9_]*$/, "Chỉ chữ, số, dấu _ và không bắt đầu bằng số"],
+        email: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email chưa đúng định dạng"],
+        phone: [/^0\d{9}$/, "Gồm 10 số và bắt đầu bằng 0"],
+      };
+      function checkDob(v) {
+        const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!m) return "Định dạng phải là dd/mm/yyyy";
+        const [, d, mo, y] = m.map(Number);
+        const date = new Date(y, mo - 1, d);
+        if (date.getDate() !== d || date.getMonth() !== mo - 1) return "Ngày không tồn tại";
+        const now = new Date();
+        let age = now.getFullYear() - y;
+        if (now < new Date(now.getFullYear(), mo - 1, d)) age--;   // chưa tới sinh nhật năm nay
+        if (age < 15 || age > 55) return `Tuổi phải trong [15, 55], hiện là ${age}`;
+        return "";
+      }
+      document.getElementById("reg").addEventListener("submit", (e) => {
+        e.preventDefault();                      // chặn gửi để kiểm tra trước
+        let ok = true;
+        for (const input of e.target.querySelectorAll("input")) {
+          const v = input.value.trim();
+          let msg = "";
+          if (!v) msg = "Không được để trống";
+          else if (input.id === "dob") msg = checkDob(v);
+          else if (!rules[input.id][0].test(v)) msg = rules[input.id][1];
+          input.classList.toggle("bad", !!msg);
+          input.nextElementSibling.textContent = msg;
+          if (msg) ok = false;
+        }
+        console.log(ok ? "Hợp lệ, có thể gửi lên server" : "Còn lỗi, chưa gửi");
+      });
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">Vì sao kiểm tra ngày bằng new Date?</b>Regex chỉ biết “31/02/2005” có đúng dạng 2-2-4 chữ số. <code>new Date(2005, 1, 31)</code> tự tràn sang ngày 3/3, nên so lại ngày/tháng là biết ngày đó không tồn tại.</div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Một ô <code>&lt;input id=\"email\"&gt;</code> không có <code>name</code>. Khi submit form, server nhận được gì từ ô này?","o":["email=giá trị","Không nhận được gì","id=email","Lỗi submit"],"a":1,"why":"Chỉ những ô có name mới được đưa vào dữ liệu form."},
+    {"q":"Form tìm kiếm sản phẩm nên dùng method nào?","o":["GET","POST","Cả hai như nhau","Không cần method"],"a":0,"why":"Tìm kiếm không thay đổi dữ liệu và nên bookmark/chia sẻ được URL kết quả."},
+    {"q":"Upload file cần những gì trên thẻ form?","o":["method=\"get\"","method=\"post\" và enctype=\"multipart/form-data\"","Chỉ cần input type=\"file\"","action=\"upload\""],"a":1,"why":"File gửi trong body nên phải POST, và cần enctype multipart."},
+    {"q":"Hai radio <code>name=\"sex1\"</code> và <code>name=\"sex2\"</code>. Điều gì xảy ra?","o":["Chỉ chọn được một","Chọn được cả hai vì là hai nhóm khác nhau","Trình duyệt báo lỗi","Không chọn được cái nào"],"a":1,"why":"Nhóm radio được xác định bởi name giống nhau."},
+    {"q":"Vì sao vẫn phải validate phía server dù client đã kiểm tra?","o":["Vì client chạy chậm","Vì người dùng có thể bỏ qua/sửa mã client","Vì HTML5 không hỗ trợ validation","Không cần thiết"],"a":1,"why":"Client không đáng tin: có thể tắt JS, sửa HTML, hoặc gửi request trực tiếp."},
+    {"q":"<code>setCustomValidity(\"\")</code> làm gì?","o":["Xóa ô nhập","Đánh dấu phần tử là hợp lệ (xóa lỗi tùy chỉnh)","Báo lỗi rỗng","Gửi form"],"a":1,"why":"Chuỗi rỗng nghĩa là không còn lỗi tùy chỉnh."},
+    {"q":"<code>&lt;button&gt;Mở menu&lt;/button&gt;</code> đặt trong form, không có type. Bấm vào sẽ?","o":["Chỉ mở menu","Gửi form","Không làm gì","Reset form"],"a":1,"why":"button trong form mặc định type=\"submit\". Cần ghi type=\"button\"."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+/* request visualizer */
+let hfMethod = "get";
+$("#hfM").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; hfMethod = b.dataset.m; $$("#hfM button").forEach((x) => x.classList.toggle("on", x === b)); });
+$("#hf").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  const qq = q.split("&").map((p) => `<span class="q">${esc(p)}</span>`).join("<span class='dim'>&amp;</span>");
+  if (hfMethod === "get") {
+    $("#hfReq").innerHTML = `<span class="m">GET</span> /register?${qq} HTTP/1.1\n<span class="h">Host:</span> localhost:3000\n<span class="h">Accept:</span> text/html\n\n<span class="dim">(không có body)</span>`;
+    $("#hfNote").innerHTML = "Toàn bộ dữ liệu nằm trên URL, kể cả mật khẩu. Ô không có name đã bị bỏ qua.";
+  } else {
+    $("#hfReq").innerHTML = `<span class="m">POST</span> /register HTTP/1.1\n<span class="h">Host:</span> localhost:3000\n<span class="h">Content-Type:</span> application/x-www-form-urlencoded\n<span class="h">Content-Length:</span> ${q.length}\n\n${qq}`;
+    $("#hfNote").innerHTML = "URL sạch; dữ liệu nằm trong body (vẫn đọc được nếu không dùng HTTPS). Ô không có name đã bị bỏ qua.";
+  }
+});
+
+/* validity inspector */
+const PRESETS = [
+  ["required", { required: "" }, ""],
+  ["email", { type: "email", required: "" }, "an@mail"],
+  ["pattern", { pattern: "[A-Za-z]{3,8}", title: "3–8 chữ cái" }, "ab1"],
+  ["min/max", { type: "number", min: "10", max: "50", required: "" }, "60"],
+  ["step", { type: "number", step: "2" }, "3"],
+  ["minlength", { minlength: "4", maxlength: "8" }, "abc"],
+];
+let cur = 0;
+$("#vsPreset").innerHTML = PRESETS.map((p, i) => `<button class="${i ? "" : "on"}" data-i="${i}">${p[0]}</button>`).join("");
+function setPreset(i) {
+  cur = i;
+  const inp = $("#vsIn"), [, attrs, val] = PRESETS[i];
+  [...inp.attributes].forEach((a) => { if (!["class", "id", "aria-label"].includes(a.name)) inp.removeAttribute(a.name); });
+  Object.entries(attrs).forEach(([k, v]) => inp.setAttribute(k, v));
+  inp.value = val;
+  $("#vsCode").textContent = `<input${Object.entries(attrs).map(([k, v]) => (v === "" ? " " + k : ` ${k}="${v}"`)).join("")}>`;
+  vs();
+}
+function vs() {
+  const v = $("#vsIn").validity;
+  const keys = ["valueMissing", "typeMismatch", "patternMismatch", "tooShort", "tooLong", "rangeUnderflow", "rangeOverflow", "stepMismatch", "customError", "valid"];
+  $("#vsFlags").innerHTML = keys.map((k) => `<span class="${v[k] ? (k === "valid" ? "v" : "t") : ""}">${k}: ${v[k]}</span>`).join("");
+  $("#vsMsg").innerHTML = v.valid ? "✓ <b>checkValidity()</b> trả về true." : `✗ <b>validationMessage</b>: “${esc($("#vsIn").validationMessage)}”`;
+}
+$("#vsPreset").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#vsPreset button").forEach((x) => x.classList.toggle("on", x === b)); setPreset(+b.dataset.i); });
+$("#vsIn").addEventListener("input", vs);
+setPreset(0);
+})();
+</script>
+</body>
+</html>

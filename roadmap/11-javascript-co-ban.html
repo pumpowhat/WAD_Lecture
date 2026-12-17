@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript cơ bản</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.tl{display:flex;flex-direction:column;gap:6px;font:12px var(--mono)}
+.tl-row{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center}
+.tl-bar{position:relative;height:24px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.tl-bar span{position:absolute;top:0;bottom:0;display:grid;place-items:center;font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden}
+.s-parse{background:#2455c3}.s-dl{background:repeating-linear-gradient(45deg,#94a3b8,#94a3b8 4px,#cbd5e1 4px,#cbd5e1 8px);color:#123!important}.s-exec{background:#c2410c}.s-block{background:#b2362b}
+.coer{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.coer select{width:100%;font:13px var(--mono)}
+.eqt td,.eqt th{text-align:center;font:12px var(--mono);padding:.4em .5em}
+.eqt td.t{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.eqt td.f{color:var(--muted)}
+.loopviz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+.lcode{background:var(--code-bg);color:var(--code-text);border-radius:10px;padding:10px 0;font:12.5px/1.8 var(--mono)}
+.lcode div{padding:0 12px;border-left:3px solid transparent;white-space:pre}
+.lcode div.hl{background:#ffd27a22;border-left-color:#ffd27a}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.vars span{border:1.5px solid var(--pc);background:var(--pcs);color:var(--pc);border-radius:8px;padding:3px 10px;font:600 12.5px var(--mono)}
+.scope{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;background:var(--blue-soft);font:12.5px/1.7 var(--mono)}
+.scope .scope{border-color:var(--violet);background:var(--violet-soft);margin-top:6px}
+.scope .scope .scope{border-color:var(--ok);background:var(--ok-soft)}
+.scope b{font-family:var(--sans);font-size:.78rem}
+.tf{display:flex;gap:6px;flex-wrap:wrap}
+.tf button{font:13px var(--mono)}
+.tf button.tru{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.tf button.fal{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+</style>
+</head>
+<body class="p3" data-topic="11">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 3 · JavaScript · Tuần 03</div>
+  <h1>JavaScript cơ bản</h1>
+  <p class="lead">HTML là nội dung, CSS là hình thức, <b>JavaScript là hành động</b>: phản hồi người dùng, xử lý sự kiện, đổi nội dung trang. JavaScript là ngôn ngữ <b>client-side script</b> chạy ngay trong trình duyệt, giảm việc phải gửi lên server.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 03 · tr. 14–29</span><span class="chip">9 mục</span><span class="chip">mọi ví dụ đều chạy được</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Nhúng JavaScript đúng chỗ và biết vì sao nên dùng <code>defer</code>.</li>
+    <li>Dùng let/const, các kiểu dữ liệu, object, array; tránh bẫy ép kiểu.</li>
+    <li>Viết hàm, if/switch, các loại vòng lặp.</li>
+    <li>Hiểu scope, hoisting, truthy/falsy, destructuring và các lỗi hay gặp.</li>
+  </ol>
+</header>
+
+<section class="sec" id="gioi-thieu" data-title="Script & cách nhúng JavaScript">
+  <h2>Script &amp; cách nhúng JavaScript</h2>
+  <div class="grid2">
+    <div class="card"><h4>Client-side script</h4>Chạy tại <b>trình duyệt</b>: menu chuyển động, kiểm tra dữ liệu nhập, phản hồi click. Ví dụ: JavaScript.</div>
+    <div class="card"><h4>Server-side script</h4>Chạy tại <b>server</b>: kết nối CSDL, đọc file, sinh HTML trả về. Ví dụ: Node.js (Tuần 09), PHP. Kết quả trả về trình duyệt gồm HTML và client-script.</div>
+  </div>
+  <p><b>DHTML</b> (Dynamic HTML) = HTML + CSS + JavaScript (+ DOM): trang thay đổi theo hành động người dùng mà không tải lại.</p>
+  <div class="grid3">
+    <textarea class="code-src" data-lang="html" data-title="Viết trực tiếp">
+      <script>
+        console.log("Xin chào Web!");
+      </script>
+    </textarea>
+    <textarea class="code-src" data-lang="html" data-title="Liên kết file ngoài">
+      <script src="app.js"></script>
+    </textarea>
+    <textarea class="code-src" data-lang="html" data-title="Dùng defer (nên dùng)">
+      <script src="app.js" defer></script>
+    </textarea>
+  </div>
+  <p>Trình duyệt chạy các <code>&lt;script&gt;</code> <b>theo thứ tự từ trên xuống</b>, cùng thứ tự với thẻ HTML; hàm chỉ chạy khi được gọi. Script thường <b>chặn</b> việc đọc HTML trong lúc tải và chạy.</p>
+  <div class="widget">
+    <div class="widget-title">Dòng thời gian: script đặt ở đâu?</div>
+    <p class="widget-sub">Xanh = trình duyệt đang đọc HTML; sọc = đang tải file JS; cam = đang chạy JS; đỏ = HTML bị chặn chờ.</p>
+    <div class="seg" id="tlSeg" style="margin-bottom:10px"><button class="on" data-m="head">&lt;script&gt; trong head</button><button data-m="body">cuối body</button><button data-m="defer">defer</button><button data-m="async">async</button></div>
+    <div class="tl" id="tl"></div>
+    <div class="callout pc" id="tlInfo" style="margin-bottom:0"></div>
+  </div>
+</section>
+
+<section class="sec" id="bien" data-title="Biến">
+  <h2>Biến: let, const, var</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>Tên biến bắt đầu bằng chữ cái, <code>_</code> (hoặc <code>$</code>); gồm <code>A–Z a–z 0–9 _</code>; <b>phân biệt hoa thường</b> (<code>count</code> ≠ <code>Count</code>).</li>
+        <li>Biến <b>không có kiểu cố định</b>: kiểu theo giá trị đang lưu.</li>
+        <li><code>const</code>: không gán lại được. <code>let</code>: gán lại được. <code>var</code>: cách cũ, ít dùng (sẽ thấy lý do ở mục Scope).</li>
+      </ul>
+      <div class="callout key"><b class="t">Quy tắc thực hành</b>Mặc định dùng <code>const</code>; chỉ đổi sang <code>let</code> khi thật sự cần gán lại. Không dùng <code>var</code>.</div>
+    </div>
+    <div class="play" data-title="Thử: bỏ comment dòng cuối để thấy lỗi gán lại const" data-h="200" style="margin:0">
+      <textarea data-part="js">
+        let count = 10, amount;
+        console.log(count, amount);   // amount chưa gán → undefined
+        count = count + 5;
+        console.log("count =", count);
+
+        const PI = 3.14;
+        console.log("PI =", PI);
+        // PI = 3;   // TypeError: Assignment to constant variable
+      </textarea>
+    </div>
+  </div>
+  <p class="small muted">Slide ghi “không cần khai báo biến trước khi dùng”: gán vào tên chưa khai báo sẽ tạo biến toàn cục ngầm, là nguồn lỗi khó tìm. Luôn khai báo bằng let/const.</p>
+</section>
+
+<section class="sec" id="kieu-du-lieu" data-title="Kiểu dữ liệu & ép kiểu">
+  <h2>Kiểu dữ liệu &amp; ép kiểu</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Kiểu</th><th>Ví dụ</th><th><code>typeof</code></th></tr>
+    <tr><td>String</td><td><code>"The cow jumped"</code>, <code>'abc'</code>, <code>`x = ${x}`</code></td><td>"string"</td></tr>
+    <tr><td>Number</td><td><code>10</code>, <code>0.066218</code> (số nguyên và thực chung một kiểu, chuẩn IEEE 754)</td><td>"number"</td></tr>
+    <tr><td>Boolean</td><td><code>true</code> / <code>false</code></td><td>"boolean"</td></tr>
+    <tr><td>undefined</td><td><code>let x;</code> khai báo nhưng chưa gán</td><td>"undefined"</td></tr>
+    <tr><td>null</td><td><code>connection = null</code>: cố ý “không có gì”</td><td>"object" (lỗi lịch sử của JS)</td></tr>
+    <tr><td>Object (gồm Array)</td><td><code>{ id: 1 }</code>, <code>[1, 2]</code>, <code>new Array(10)</code></td><td>"object"</td></tr>
+  </table></div>
+  <p>Biến tự đổi kiểu khi giá trị đổi. Khi trộn kiểu trong phép toán, JavaScript <b>tự ép kiểu</b>: <code>"12" + 34.5</code> → <code>"1234.5"</code> (dấu <code>+</code> gặp chuỗi thì nối chuỗi). Đổi chuỗi sang số: <code>parseInt()</code>, <code>parseFloat()</code>, <code>Number()</code>.</p>
+  <div class="widget">
+    <div class="widget-title">Phòng thí nghiệm ép kiểu</div>
+    <p class="widget-sub">Đoán kết quả trước, rồi đổi toán hạng và phép toán.</p>
+    <div class="coer"><select id="cA"></select><select id="cOp"><option>+</option><option>-</option><option>*</option><option>/</option><option>==</option><option>===</option></select><select id="cB"></select></div>
+    <div class="out" id="cOut" style="margin-top:10px"></div>
+  </div>
+  <div class="play" data-title="parseInt, parseFloat, Number" data-h="180">
+    <textarea data-part="js">
+      console.log(parseInt("42px"));     // 42: đọc tới khi gặp ký tự không phải số
+      console.log(parseFloat("3.14abc"));// 3.14
+      console.log(Number("42px"));       // NaN: phải là số trọn vẹn
+      console.log(Number(""));           // 0
+      console.log("5" * "2", "5" + "2"); // 10 "52"
+      console.log(typeof NaN);           // "number" (!)
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="object-array" data-title="Object & Array">
+  <h2>Object &amp; Array</h2>
+  <div class="grid2">
+    <div><h4>Object: mô hình hóa một thực thể</h4><p class="small">Nhóm các thuộc tính liên quan; là nền tảng cho dữ liệu DOM và API (JSON).</p></div>
+    <div><h4>Array: danh sách có thứ tự</h4><p class="small">Truy cập bằng chỉ số bắt đầu từ <b>0</b>; dùng để lặp và hiển thị danh sách ra giao diện.</p></div>
+  </div>
+  <div class="play" data-title="Đọc/ghi thuộc tính, duyệt mảng" data-h="300">
+    <textarea data-part="js">
+      const student = {
+        id: "SV001",
+        fullName: "Nguyễn An",
+        age: 20,
+        isActive: true,
+      };
+      console.log(student.fullName);       // dấu chấm
+      console.log(student["age"]);         // ngoặc vuông (khi tên thuộc tính nằm trong biến)
+      student.email = "an@mail.com";       // thêm thuộc tính mới
+      console.log(Object.keys(student));
+
+      const courses = ["HTML cơ bản", "CSS Layout", "JavaScript DOM"];
+      console.log(courses[0], courses.length);
+      courses.push("ReactJS");             // thêm cuối
+      console.log(courses[courses.length - 1]);
+      console.log(courses[10]);            // ngoài phạm vi → undefined, không báo lỗi
+    </textarea>
+  </div>
+  <div class="callout"><b class="t">const với object</b><code>const student = {…}</code> nghĩa là không gán <code>student</code> sang object khác được, nhưng <b>vẫn sửa được thuộc tính bên trong</b> (<code>student.age = 21</code> hợp lệ).</div>
+</section>
+
+<section class="sec" id="toan-tu" data-title="Toán tử">
+  <h2>Toán tử</h2>
+  <div class="grid4">
+    <div class="card"><b>Số học</b><br><code>+ - * / %</code><br><span class="small muted"><code>7 % 3</code> = 1 (chia lấy dư)</span></div>
+    <div class="card"><b>Gán</b><br><code>= += -=</code><br><span class="small muted"><code>x += 2</code> = <code>x = x + 2</code></span></div>
+    <div class="card"><b>So sánh</b><br><code>== === != !== &gt; &lt;</code></div>
+    <div class="card"><b>Logic</b><br><code>&amp;&amp; || !</code><br><span class="small muted">AND, OR, NOT</span></div>
+  </div>
+  <h3><code>==</code> và <code>===</code></h3>
+  <p><code>==</code> so sánh <b>giá trị sau khi ép kiểu</b>; <code>===</code> so sánh <b>cả giá trị và kiểu</b>, không ép. Bảng dưới cho thấy vì sao nên luôn dùng <code>===</code>:</p>
+  <div class="seg" id="eqSeg" style="margin-bottom:8px"><button class="on" data-m="==">Bảng ==</button><button data-m="===">Bảng ===</button></div>
+  <div class="tablewrap"><table class="eqt" id="eqT"></table></div>
+</section>
+
+<section class="sec" id="ham" data-title="Hàm (function)">
+  <h2>Hàm (function)</h2>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="js" data-title="Khai báo và gọi hàm (slide 22–23)">
+      function Sum(x, y) {
+        const tong = x + y;
+        return tong;          // trả giá trị về chỗ gọi
+      }
+      const x = Sum(10, 20);  // 30
+    </textarea>
+    <div>
+      <ul>
+        <li>Khối lệnh bọc trong <code>{ }</code>; mỗi lệnh nên kết thúc bằng <code>;</code>.</li>
+        <li>Chú thích: <code>// một dòng</code>, <code>/* nhiều dòng */</code>.</li>
+        <li><b>Quên return</b> → hàm trả về <code>undefined</code> (lỗi hay gặp số 3 trong slide).</li>
+        <li>Slide viết <code>tong = x + y</code> không khai báo: nên thêm <code>const</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="play" data-title="Hàm thường, hàm trả về, arrow function, console.log để debug" data-h="260">
+    <textarea data-part="js">
+      function greet(name) {
+        return "Xin chào " + name;
+      }
+      function forgot(a, b) {
+        a + b;                         // quên return!
+      }
+      const square = (n) => n * n;     // arrow function (học kỹ ở Tuần 04)
+
+      console.log(greet("An"));
+      console.log(forgot(2, 3));       // undefined
+      console.log(square(7));
+
+      const start = Date.now();
+      for (let i = 0; i < 1e6; i++) {}
+      console.log("Vòng lặp mất " + (Date.now() - start) + " ms");
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="dieu-khien" data-title="if, switch & vòng lặp">
+  <h2>if, switch &amp; vòng lặp</h2>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="js" data-title="if … else">
+      let x = 5, y = 6, z;
+      if (x === 5) {
+        if (y === 6) z = 17;
+      } else {
+        z = 20;
+      }
+    </textarea>
+    <div class="play" data-title="switch: xóa một break để thấy rơi xuống case sau" data-h="230" style="margin:14px 0">
+      <textarea data-part="js">
+        const diem = "K";
+        switch (diem) {
+          case "Y":  console.log("Yếu"); break;
+          case "TB": console.log("Trung bình"); break;
+          case "K":  console.log("Khá"); break;
+          case "G":  console.log("Giỏi"); break;
+          default:   console.log("Xuất sắc");
+        }
+      </textarea>
+    </div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Chạy vòng lặp for từng bước</div>
+    <p class="widget-sub">Theo dõi thứ tự: khởi tạo (1 lần) → kiểm tra điều kiện → thân vòng lặp → cập nhật → kiểm tra lại…</p>
+    <div class="row" style="margin-bottom:8px"><button class="btn sm primary" id="lpNext">Bước tiếp →</button><button class="btn sm" id="lpReset">↺ Lại từ đầu</button></div>
+    <div class="loopviz"><div class="lcode" id="lpCode"></div><div><div class="vars" id="lpVars"></div><div class="out" id="lpLog" style="margin-top:8px"></div></div></div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Vòng lặp</th><th>Dùng khi</th><th>Ví dụ</th></tr>
+    <tr><td><code>for</code></td><td>Biết số lần lặp</td><td><code>for (let i = 0; i &lt; 10; i++)</code></td></tr>
+    <tr><td><code>for…in</code></td><td>Duyệt <b>tên thuộc tính</b> (key) của object</td><td><code>for (let k in person)</code> → "fname", "lname", "age"</td></tr>
+    <tr><td><code>for…of</code></td><td>Duyệt <b>giá trị</b> của mảng/chuỗi</td><td><code>for (let s of arr)</code> → "A", "B", "C"</td></tr>
+    <tr><td><code>while</code></td><td>Lặp khi điều kiện còn đúng (có thể 0 lần)</td><td><code>while (i &lt; 10) {…}</code></td></tr>
+    <tr><td><code>do…while</code></td><td>Chạy ít nhất 1 lần rồi mới kiểm tra</td><td><code>do {…} while (i &lt; 10);</code></td></tr>
+  </table></div>
+  <div class="play" data-title="for…in vs for…of; while vs do…while với i = 9 (slide 27)" data-h="260">
+    <textarea data-part="js">
+      const person = { fname: "A", lname: "Tran", age: 20 };
+      for (let e in person) console.log("in:", e, "=", person[e]);
+
+      const arr = ["A", "B", "C"];
+      for (let s of arr) console.log("of:", s);
+
+      let i = 9, total = 0;
+      while (i < 10) { total += i * 3 + 5; i = i + 5; }
+      console.log("while total =", total);   // 32: chạy 1 lần
+
+      i = 19; total = 0;
+      do { total += i * 3 + 5; i = i + 5; } while (i < 10);
+      console.log("do…while total =", total); // 62: vẫn chạy 1 lần dù điều kiện sai ngay
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="scope" data-title="Scope, hoisting, truthy/falsy">
+  <h2>Scope, hoisting, truthy/falsy</h2>
+  <div class="grid2">
+    <div>
+      <div class="scope"><b>Global scope</b>: khai báo ngoài mọi hàm, dùng được ở mọi nơi.<br>let appName = "Shop";
+        <div class="scope"><b>Function scope</b>: chỉ dùng trong hàm.<br>function buy() { let total = 0;
+          <div class="scope"><b>Block scope</b> (let/const): chỉ trong { }.<br>if (vip) { let discount = 10; }<br>// discount không còn ở đây</div>
+        }</div>
+      </div>
+    </div>
+    <div class="tablewrap" style="margin:0"><table>
+      <tr><th></th><th>let / const</th><th>var</th></tr>
+      <tr><td>Phạm vi</td><td>Khối <code>{ }</code></td><td>Cả hàm</td></tr>
+      <tr><td>Khai báo lại cùng phạm vi</td><td>Báo lỗi</td><td>Cho phép (dễ ghi đè nhầm)</td></tr>
+      <tr><td>Dùng trước dòng khai báo</td><td>Lỗi ReferenceError</td><td>Ra <code>undefined</code></td></tr>
+    </table></div>
+  </div>
+  <div class="play" data-title="Bẫy kinh điển: var trong vòng lặp với setTimeout" data-h="220">
+    <textarea data-part="js">
+      for (var i = 0; i < 3; i++) {
+        setTimeout(() => console.log("var i =", i), 0);   // 3 3 3: cả 3 hàm dùng chung MỘT i
+      }
+      for (let j = 0; j < 3; j++) {
+        setTimeout(() => console.log("let j =", j), 0);   // 0 1 2: mỗi vòng một j riêng
+      }
+
+      sayHello();                       // hoisting: function declaration gọi trước được
+      function sayHello() { console.log("Hello"); }
+
+      try { console.log(later); } catch (e) { console.log("Lỗi:", e.message); }
+      let later = 1;                    // let không truy cập trước khai báo
+    </textarea>
+  </div>
+  <h3>Truthy và falsy</h3>
+  <p>Trong <code>if (…)</code>, mọi giá trị đều bị quy về true/false. Chỉ có <b>6 giá trị falsy</b>: <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Mọi thứ khác là truthy, kể cả <code>"0"</code>, <code>"false"</code>, <code>[]</code>, <code>{}</code>.</p>
+  <div class="widget">
+    <div class="widget-title">Bấm để đoán: truthy hay falsy?</div>
+    <div class="tf" id="tf"></div>
+    <p class="small" id="tfMsg">Bấm vào từng giá trị.</p>
+  </div>
+</section>
+
+<section class="sec" id="destructuring" data-title="Destructuring & lỗi thường gặp">
+  <h2>Destructuring &amp; lỗi thường gặp</h2>
+  <div class="play" data-title="Tách dữ liệu từ object và array (dùng rất nhiều trong React)" data-h="240">
+    <textarea data-part="js">
+      const student = { fullName: "Nguyễn An", age: 20, city: "HCM" };
+      const { fullName, age } = student;           // lấy theo TÊN thuộc tính
+      console.log(fullName, age);
+
+      const { city: noiO = "chưa rõ" } = student;  // đổi tên + giá trị mặc định
+      console.log(noiO);
+
+      const colors = ["red", "green", "blue"];
+      const [firstColor, secondColor] = colors;    // lấy theo VỊ TRÍ
+      console.log(firstColor, secondColor);
+
+      function show({ fullName, age }) {           // destructuring ngay ở tham số
+        console.log(`${fullName} - ${age} tuổi`);
+      }
+      show(student);
+    </textarea>
+  </div>
+  <h3>6 lỗi hay gặp (slide 29)</h3>
+  <div class="grid3">
+    <div class="card"><b>1. Dùng biến trước khi khai báo</b><br><span class="small">let/const → ReferenceError.</span></div>
+    <div class="card"><b>2. Nhầm == với ===</b><br><span class="small"><code>0 == ""</code> là true.</span></div>
+    <div class="card"><b>3. Quên return</b><br><span class="small">Hàm trả về undefined.</span></div>
+    <div class="card"><b>4. Đọc thuộc tính của null/undefined</b><br><span class="small"><code>user.name</code> khi user = null → TypeError.</span></div>
+    <div class="card"><b>5. Sai chỉ số mảng</b><br><span class="small">Phần tử cuối là <code>arr[arr.length - 1]</code>.</span></div>
+    <div class="card"><b>6. Sai ngoặc/dấu phẩy</b><br><span class="small">SyntaxError, cả file không chạy.</span></div>
+  </div>
+  <div class="play" data-title="Sửa lỗi: đoạn code có 3 bug, đọc Console rồi sửa từng cái" data-h="230">
+    <textarea data-part="js">
+      const scores = [7, 8, 9];
+      function average(arr) {
+        let sum = 0;
+        for (let i = 0; i <= arr.length; i++) sum += arr[i];   // bug 1: <= thay vì <
+        sum / arr.length;                                      // bug 2: quên return
+      }
+      console.log("Trung bình:", average(scores));
+      const user = null;
+      console.log(user.name);                                  // bug 3: null
+      // Gợi ý sửa bug 3: user?.name  hoặc  if (user) {...}
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>let x = \"12\" + 34.5;</code> Giá trị của x?","o":["46.5","\"1234.5\"","NaN","Lỗi"],"a":1,"why":"+ gặp chuỗi thì nối chuỗi."},
+    {"q":"<code>0 == \"\"</code> và <code>0 === \"\"</code> lần lượt là?","o":["true, true","true, false","false, false","false, true"],"a":1,"why":"== ép \"\" thành 0; === khác kiểu nên false."},
+    {"q":"Đoạn nào in ra <code>0 1 2</code>?","o":["for (var i=0;i<3;i++) setTimeout(()=>console.log(i))","for (let i=0;i<3;i++) setTimeout(()=>console.log(i))","Cả hai","Không đoạn nào"],"a":1,"why":"let tạo biến riêng mỗi vòng; var dùng chung một biến nên in 3 3 3."},
+    {"q":"Giá trị nào là <b>truthy</b>?","o":["0","\"\"","\"0\"","null"],"a":2,"why":"Chuỗi khác rỗng luôn truthy, kể cả \"0\"."},
+    {"q":"<code>for (let k in {a:1, b:2})</code> lặp qua?","o":["1, 2","\"a\", \"b\"","[\"a\",1], [\"b\",2]","Lỗi"],"a":1,"why":"for…in duyệt key; for…of duyệt giá trị của iterable (mảng, chuỗi)."},
+    {"q":"Thuộc tính <code>defer</code> trên thẻ script làm gì?","o":["Chạy script ngay lập tức","Tải song song, chạy sau khi đọc xong HTML, giữ thứ tự","Không bao giờ chạy","Chạy trước khi tải HTML"],"a":1,"why":"defer không chặn việc đọc HTML và chạy theo thứ tự xuất hiện."},
+    {"q":"<code>const { name: tenSV = \"?\" } = { age: 20 };</code> tenSV là?","o":["undefined","\"?\"","20","Lỗi"],"a":1,"why":"Không có thuộc tính name → dùng giá trị mặc định."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+/* script timeline (units of 0..100) */
+const TL = {
+  head: { rows: [["Đọc HTML", [["parse", 0, 12, "head"], ["block", 12, 52, "chờ script"], ["parse", 52, 100, "body…"]]], ["app.js", [["dl", 12, 40, "tải"], ["exec", 40, 52, "chạy"]]]], info: "Script trong <head> chặn việc đọc HTML: trang trắng lâu hơn, và lúc script chạy thì <body> chưa có, nên <code>document.querySelector</code> trả về null." },
+  body: { rows: [["Đọc HTML", [["parse", 0, 70, "đọc toàn bộ HTML"], ["block", 70, 100, ""]]], ["app.js", [["dl", 70, 88, "tải"], ["exec", 88, 100, "chạy"]]]], info: "Đặt cuối body: HTML hiện ra trước, phần tử đã có khi script chạy. Nhưng file JS chỉ bắt đầu tải khi đọc tới cuối trang." },
+  defer: { rows: [["Đọc HTML", [["parse", 0, 70, "đọc HTML (không bị chặn)"]]], ["app.js", [["dl", 12, 40, "tải song song"], ["exec", 70, 82, "chạy"]]]], info: "<b>defer</b>: tải song song khi đọc HTML, chạy sau khi đọc xong HTML, giữ đúng thứ tự giữa các file defer. Cách nên dùng cho hầu hết script." },
+  async: { rows: [["Đọc HTML", [["parse", 0, 40, "đọc HTML"], ["block", 40, 52, "dừng"], ["parse", 52, 80, "đọc tiếp"]]], ["app.js", [["dl", 12, 40, "tải song song"], ["exec", 40, 52, "chạy ngay khi tải xong"]]]], info: "<b>async</b>: chạy ngay khi tải xong, không đợi HTML và không giữ thứ tự. Hợp với script độc lập như thống kê truy cập." },
+};
+function tl(m) {
+  const d = TL[m];
+  $("#tl").innerHTML = d.rows.map(([n, segs]) => `<div class="tl-row"><span>${n}</span><div class="tl-bar">${segs.map(([k, a, b, t]) => `<span class="s-${k}" style="left:${a}%;width:${b - a}%">${t}</span>`).join("")}</div></div>`).join("") + `<div class="tl-row"><span></span><div class="small muted">thời gian →</div></div>`;
+  $("#tlInfo").innerHTML = `<b class="t">${m}</b>${d.info}`;
+}
+$("#tlSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#tlSeg button").forEach((x) => x.classList.toggle("on", x === b)); tl(b.dataset.m); });
+tl("head");
+
+/* coercion lab */
+const VALS = [['"12"', "12"], ["34.5", 34.5], ['"5"', "5"], ["2", 2], ["true", true], ["null", null], ["undefined", undefined], ['""', ""], ["0", 0], ['"abc"', "abc"], ["[]", []], ["[1,2]", [1, 2]]];
+const opt = (i) => VALS.map(([l], k) => `<option value="${k}" ${k === i ? "selected" : ""}>${esc(l)}</option>`).join("");
+$("#cA").innerHTML = opt(0); $("#cB").innerHTML = opt(1);
+const show = (v) => (typeof v === "string" ? JSON.stringify(v) : Array.isArray(v) ? JSON.stringify(v) : String(v));
+function coer() {
+  const [la, a] = VALS[+$("#cA").value], [lb, b] = VALS[+$("#cB").value], op = $("#cOp").value;
+  let r;
+  try { r = { "+": () => a + b, "-": () => a - b, "*": () => a * b, "/": () => a / b, "==": () => a == b, "===": () => a === b }[op](); } catch (e) { r = "Lỗi"; }
+  let why = "";
+  if (op === "+") why = typeof a === "string" || typeof b === "string" || typeof a === "object" || typeof b === "object" ? "Có toán hạng là chuỗi (hoặc object bị đổi thành chuỗi) → + NỐI CHUỖI." : "Cả hai quy được về số → cộng số. true→1, null→0, undefined→NaN.";
+  else if (["-", "*", "/"].includes(op)) why = "Các phép - * / luôn ép về SỐ. Chuỗi không phải số → NaN.";
+  else if (op === "==") why = "== ép kiểu trước khi so sánh (null chỉ == undefined).";
+  else why = "=== không ép kiểu: khác kiểu là false ngay.";
+  $("#cOut").textContent = `${la} ${op} ${lb}\n→ ${show(r)}   (typeof: ${typeof r})\n\n${why}`;
+}
+["cA", "cB", "cOp"].forEach((id) => $("#" + id).addEventListener("change", coer)); coer();
+
+/* equality table */
+const EQV = [["0", 0], ['""', ""], ['"0"', "0"], ["false", false], ["null", null], ["undefined", undefined], ["NaN", NaN], ["[]", []]];
+function eq(m) {
+  $("#eqT").innerHTML = `<tr><th>${m}</th>${EQV.map(([l]) => `<th>${esc(l)}</th>`).join("")}</tr>` + EQV.map(([la, a], i) => `<tr><th>${esc(la)}</th>${EQV.map(([, b], j) => { const r = m === "==" ? a == b : (i === j && !Number.isNaN(a) && la !== "[]") ? true : a === b; return `<td class="${r ? "t" : "f"}">${r ? "true" : "·"}</td>`; }).join("")}</tr>`).join("");
+}
+$("#eqSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#eqSeg button").forEach((x) => x.classList.toggle("on", x === b)); eq(b.dataset.m); });
+eq("==");
+
+/* loop stepper: for (let i = 0; i < 3; i++) { sum += i; } */
+const LC = ["let sum = 0;", "for (let i = 0; i < 3; i++) {", "  sum += i;", "  console.log(i, sum);", "}", "console.log('Xong, sum =', sum);"];
+let lp;
+function lpReset() { lp = { step: 0, i: undefined, sum: undefined, phase: "start", log: [] }; lpDraw(0, "Bắt đầu"); }
+function lpDraw(line, note) {
+  $("#lpCode").innerHTML = LC.map((l, k) => `<div class="${k === line ? "hl" : ""}">${esc(l)}</div>`).join("");
+  $("#lpVars").innerHTML = `<span>sum = ${lp.sum}</span><span>i = ${lp.i}</span>`;
+  $("#lpLog").textContent = `${note}\n\nConsole:\n${lp.log.join("\n")}`;
+}
+$("#lpNext").addEventListener("click", () => {
+  const s = lp;
+  if (s.phase === "start") { s.sum = 0; s.phase = "init"; return lpDraw(0, "Khai báo sum = 0"); }
+  if (s.phase === "init") { s.i = 0; s.phase = "cond"; return lpDraw(1, "Khởi tạo i = 0 (chỉ làm MỘT lần)"); }
+  if (s.phase === "cond") { const ok = s.i < 3; s.phase = ok ? "body" : "end"; return lpDraw(1, `Kiểm tra ${s.i} < 3 → ${ok}${ok ? ", vào thân vòng lặp" : ", thoát vòng lặp"}`); }
+  if (s.phase === "body") { s.sum += s.i; s.phase = "log"; return lpDraw(2, `sum += i → sum = ${s.sum}`); }
+  if (s.phase === "log") { s.log.push(`${s.i} ${s.sum}`); s.phase = "upd"; return lpDraw(3, "In ra console"); }
+  if (s.phase === "upd") { s.i++; s.phase = "cond"; return lpDraw(1, `Cập nhật i++ → i = ${s.i}`); }
+  if (s.phase === "end") { s.log.push(`Xong, sum = ${s.sum}`); s.phase = "done"; return lpDraw(5, "Chạy lệnh sau vòng lặp. Hết."); }
+});
+$("#lpReset").addEventListener("click", lpReset); lpReset();
+
+/* truthy/falsy */
+const TF = [["0", 0], ['"0"', "0"], ['""', ""], ['" "', " "], ["[]", []], ["{}", {}], ["null", null], ["undefined", undefined], ["NaN", NaN], ['"false"', "false"], ["-1", -1], ["false", false]];
+$("#tf").innerHTML = TF.map(([l], i) => `<button class="btn sm" data-i="${i}">${esc(l)}</button>`).join("");
+$("#tf").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const [l, v] = TF[+b.dataset.i];
+  b.classList.add(v ? "tru" : "fal");
+  $("#tfMsg").innerHTML = `<code>if (${esc(l)})</code> → <b>${v ? "truthy" : "falsy"}</b>. ${v ? "" : "Đây là một trong 6 giá trị falsy."}`;
+});
+})();
+</script>
+</body>
+</html>

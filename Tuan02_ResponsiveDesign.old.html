@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài giảng Web Cơ bản - Chi tiết Từng Slide Tuần 02 & Labs</title>
+    <style>
+        :root {
+            --primary: #3498db; --secondary: #2ecc71; --dark: #2c3e50; 
+            --bg: #f4f7f6; --card-bg: #ffffff; --text: #333;
+            --border: #e0e6ed;
+        }
+
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); display: flex; }
+        
+        /* Sidebar */
+        #sidebar { width: 300px; height: 100vh; background: var(--dark); color: #ecf0f1; position: fixed; overflow-y: auto; padding: 20px; box-sizing: border-box; z-index: 1000;}
+        #sidebar h2 { color: var(--primary); font-size: 1.1em; text-transform: uppercase; border-bottom: 1px solid #34495e; padding-bottom: 10px; margin-top: 0;}
+        #sidebar ul { list-style: none; padding: 0; margin-bottom: 30px;}
+        #sidebar li { margin-bottom: 8px; }
+        #sidebar a { color: #bdc3c7; text-decoration: none; font-size: 0.95em; transition: 0.2s; display: block;}
+        #sidebar a:hover { color: #fff; padding-left: 5px; border-left: 3px solid var(--secondary); }
+        .sub-menu { margin-left: 15px; font-size: 0.9em; margin-top: 5px; border-left: 1px solid #455a64; padding-left: 10px;}
+        
+        /* Main Content */
+        #main-content { margin-left: 300px; padding: 40px; box-sizing: border-box; width: calc(100% - 300px); max-width: 1400px; }
+        h1 { color: var(--dark); border-bottom: 3px solid var(--primary); padding-bottom: 10px; margin-bottom: 10px;}
+        .subtitle { color: #7f8c8d; margin-bottom: 40px; font-size: 1.1em;}
+        
+        h2.section-heading { color: white; background: var(--dark); margin-top: 50px; padding: 15px 20px; border-radius: 5px; text-transform: uppercase; font-size: 1.2em; border-left: 8px solid var(--primary);}
+        h3 { color: #2980b9; border-bottom: 1px dashed #ccc; padding-bottom: 5px; margin-top: 30px;}
+        
+        .card { background: var(--card-bg); padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; line-height: 1.6;}
+        
+        ul.slide-list { padding-left: 20px; }
+        ul.slide-list li { margin-bottom: 8px; }
+
+        /* Labs */
+        .lab-container { border: 2px solid var(--primary); border-radius: 8px; overflow: hidden; margin: 30px 0; background: #fff;}
+        .lab-header { background: var(--primary); color: white; padding: 12px 20px; font-weight: bold; font-size: 1.1em; display: flex; align-items: center;}
+        .lab-header::before { content: '🧪'; margin-right: 10px; font-size: 1.3em;}
+        .lab-body { display: flex; flex-wrap: wrap;}
+        .lab-controls { flex: 1; min-width: 250px; background: #f8f9fa; padding: 20px; border-right: 1px solid var(--border); }
+        .lab-preview-area { flex: 2; min-width: 300px; padding: 20px; background: #e9ecef; display: flex; flex-direction: column;}
+        
+        .control-group { margin-bottom: 15px; }
+        .control-group label { display: block; font-weight: bold; margin-bottom: 5px; color: var(--dark); font-size: 0.9em;}
+        .control-group select, .control-group input[type="text"], .control-group input[type="range"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;}
+        
+        /* Box styles for preview */
+        .preview-box { background: #fff; border: 2px dashed #bdc3c7; border-radius: 4px; padding: 10px; overflow: hidden; position: relative;}
+        .box-item { background: var(--primary); color: white; padding: 15px; font-size: 1.2em; font-weight: bold; text-align: center; border-radius: 4px; border: 2px solid #2980b9;}
+        .box-item:nth-child(even) { background: var(--secondary); border-color: #27ae60;}
+        .box-item:nth-child(3n) { background: #e67e22; border-color: #d35400;}
+
+        /* Code & Tables */
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+        th { background: #f1f3f5; color: var(--dark);}
+        pre { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: monospace; line-height: 1.4;}
+        code { background: #f1f2f6; padding: 2px 5px; border-radius: 3px; color: #e74c3c; font-family: monospace;}
+
+        .highlight-text { background: #ffeaa7; padding: 2px 5px; border-radius: 3px; font-weight: bold; color: #d35400;}
+        .note { background: #e8f4f8; padding: 15px; border-left: 4px solid var(--primary); margin: 15px 0; border-radius: 4px;}
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+        <h2>Responsive Design</h2>
+        <ul>
+            <li><a href="#phan1">1. Nguyên lý Thiết kế Web (Slide 2-16)</a></li>
+            <li><a href="#phan2">2. CSS Layout Cơ bản (Slide 17-25)</a>
+                <ul class="sub-menu">
+                    <li><a href="#lab-boxsizing">🧪 Lab: Box-sizing</a></li>
+                </ul>
+            </li>
+            <li><a href="#phan3">3. Flexible Box (Flexbox) (Slide 26-37)</a>
+                <ul class="sub-menu">
+                    <li><a href="#lab-flexbox">🧪 Lab: Flexbox Playground</a></li>
+                </ul>
+            </li>
+            <li><a href="#phan4">4. CSS Grid Layout (Slide 38-50)</a>
+                <ul class="sub-menu">
+                    <li><a href="#lab-grid">🧪 Lab: Grid Playground</a></li>
+                </ul>
+            </li>
+            <li><a href="#phan5">5. Responsive Web Design (Slide 51-63)</a>
+                <ul class="sub-menu">
+                    <li><a href="#lab-responsive">🧪 Lab: Media Queries</a></li>
+                </ul>
+            </li>
+            <li><a href="#phan6">6. CSS Frameworks (Slide 64-71)</a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-content">
+        <h1>Phát triển Ứng dụng Web: Responsive Design (Full PDF)</h1>
+        <div class="subtitle">Bản trình bày chi tiết mọi nội dung từ Slide 1 đến 72, giải thích cặn kẽ kèm các Lab thực hành trực tiếp.</div>
+
+        <!-- ========================================== -->
+        <!-- PHẦN 1 -->
+        <!-- ========================================== -->
+        <h2 id="phan1" class="section-heading">Phần 1: Nguyên lý thiết kế Web hiện đại (Slide 2 - 16)</h2>
+        <div class="card">
+            <h3>1. Thiết kế quan trọng như thế nào? UI vs UX</h3>
+            <ul class="slide-list">
+                <li><strong>Tác động đến lập trình viên:</strong> Hỗ trợ cấu trúc code, giảm sửa đổi.</li>
+                <li><strong>Tác động đến người dùng:</strong> Ấn tượng đầu tiên (chỉ trong 50ms), tạo sự tin tưởng, cải thiện trải nghiệm, dẫn dắt hành động => tăng tỷ lệ chuyển đổi.</li>
+                <li><strong>UI (User Interface - Giao diện người dùng):</strong> Những gì người dùng <em>nhìn thấy và tương tác</em> (nút bấm, màu sắc, layout). <strong>Mục tiêu:</strong> Thẩm mỹ, hấp dẫn, nhất quán.</li>
+                <li><strong>UX (User Experience - Trải nghiệm người dùng):</strong> <em>Cảm nhận, cảm xúc</em> khi sử dụng. Có dễ dùng không? Giải quyết được vấn đề không? <strong>Mục tiêu:</strong> Hữu ích, hiệu quả.</li>
+            </ul>
+
+            <h3>2. Bảy Nguyên lý Vàng trong Thiết kế Thị giác & Visual Hierarchy</h3>
+            <ul class="slide-list">
+                <li><strong>Lặp lại:</strong> Sử dụng nhất quán tạo thống nhất.</li>
+                <li><strong>Tương phản:</strong> Nổi bật yếu tố quan trọng thu hút sự chú ý. Có thể dùng Sáng/tối, Lớn/nhỏ, Đậm/nhạt, Màu nhấn/nền.</li>
+                <li><strong>Cân bằng:</strong> Tạo sự ổn định và hài hòa.</li>
+                <li><strong>Gần gũi (Proximity):</strong> Nhóm các yếu tố liên quan, khoảng cách phản ánh cấu trúc nội dung. Tránh dùng margin ngẫu nhiên.</li>
+                <li><strong>Không gian trắng (White Space):</strong> Tạo "khoảng thở", giảm rối mắt, tách nhóm. Không nhất thiết phải là màu trắng.</li>
+                <li><strong>Thống nhất (Consistency):</strong> Lặp lại kiểu nút, màu, spacing, typography. Giảm thời gian học giao diện, dễ bảo trì.</li>
+                <li><strong>Phân cấp thị giác (Visual Hierarchy):</strong> Kích thước (lớn gây chú ý trước), Vị trí (ảnh hưởng thứ tự quét mắt), Typography (font-size, đậm nhạt tạo cấp bậc).</li>
+            </ul>
+
+            <h3>3. Lý thuyết Màu sắc & Typography</h3>
+            <ul class="slide-list">
+                <li><strong>Tâm lý màu sắc:</strong> Xanh dương (Tin tưởng), Đỏ (Nguy hiểm, khẩn cấp), Xanh lá (Tự nhiên, bình yên).</li>
+                <li><strong>Quy tắc 60-30-10:</strong> 60% Màu chủ đạo (nền), 30% Màu thứ cấp, 10% Màu nhấn (nút Call-to-action).</li>
+                <li><strong>Typography:</strong> <em>Serif</em> (có chân) hợp in ấn, trang trọng. <em>Sans-serif</em> (không chân) hợp màn hình kỹ thuật số, hiện đại.
+                    <br><strong>Quy tắc vàng:</strong> Chỉ dùng 2-3 font/trang, đảm bảo tương phản với nền, line-height thường là 1.5 lần font-size.</li>
+                <li><strong>Icon:</strong> Hỗ trợ nội dung, không làm phân tán, nên có label đi kèm nếu khó đoán.</li>
+            </ul>
+
+            <h3>4. Content-First, Navigation & Form</h3>
+            <ul class="slide-list">
+                <li><strong>Content-first Design:</strong> Tránh chọn template trước rồi nhét nội dung vào. Xác định kiến trúc thông tin (Information Architecture) trước (ví dụ: Trang chủ > Sản phẩm > Chi tiết).</li>
+                <li><strong>Navigation (Điều hướng):</strong> Phải trả lời được "Tôi ở đâu?", "Đi đâu?", "Quay lại bằng cách nào?". Label phải rõ ràng, có trạng thái <code>active</code>.</li>
+                <li><strong>Affordance và Signifier:</strong> Nút bấm trông phải giống nút bấm. Link phải có dấu hiệu nhận biết.
+                    <br>Trạng thái tương tác: <em>Default, Hover, Focus, Active, Disabled, Loading.</em></li>
+                <li><strong>Thiết kế Form:</strong> Label rõ ràng, gom nhóm liên quan, chỉ yêu cầu dữ liệu cần, báo lỗi tại chỗ, <em>không bắt nhập lại dữ liệu hợp lệ nếu submit lỗi</em>.</li>
+            </ul>
+            
+            <h3>5. Accessibility, Performance & Lỗi phổ biến</h3>
+            <p><strong>Accessibility:</strong> Web cho mọi người (kể cả khuyết tật). Dùng thẻ <code>alt</code> cho ảnh, tương phản màu tốt, semantic HTML, hỗ trợ bàn phím (Focus visibility).</p>
+            <p><strong>Thiết kế Mobile:</strong> Ưu tiên nội dung, touch target đủ lớn (nút bấm tối thiểu 44x44px), tránh chiều rộng cố định, giảm phụ thuộc <code>hover</code>.</p>
+            <div class="note">
+                <strong>Các lỗi thiết kế phổ biến:</strong> Quá nhiều màu/kiểu chữ, mọi thứ đều "nổi bật" (không có phân cấp), chữ quá nhỏ, nút bấm không nhất quán, nội dung tràn màn hình, popup che toàn bộ nội dung ngay khi mở.
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PHẦN 2 -->
+        <!-- ========================================== -->
+        <h2 id="phan2" class="section-heading">Phần 2: CSS Layout Cơ bản (Slide 17 - 25)</h2>
+        <div class="card">
+            <h3>1. Normal Flow & Display</h3>
+            <ul class="slide-list">
+                <li><strong>Normal Flow:</strong> Trình duyệt sắp xếp mặc định. Thẻ <code>block</code> (như div, p, h1) xếp từ trên xuống, chiếm trọn hàng. Thẻ <code>inline</code> (như span, a) xếp theo dòng kế tiếp nhau.</li>
+                <li><strong>Display property:</strong>
+                    <ul>
+                        <li><code>display: block;</code> / <code>display: inline;</code></li>
+                        <li><code>display: none;</code>: Ẩn hoàn toàn, không chiếm không gian. Khác với <code>visibility: hidden;</code> (vẫn chiếm không gian).</li>
+                        <li><code>display: inline-block;</code>: Cư xử như inline (xếp trên cùng dòng) nhưng vẫn cho phép gán <code>width</code>, <code>height</code>, <code>padding</code>, <code>margin</code>.</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>2. CSS Box Alignment & Các Trục</h3>
+            <p>Hệ thống quy tắc căn chỉnh phần tử. Khái niệm <strong>Logical axes</strong> trong CSS hiện đại:</p>
+            <ul>
+                <li><strong>Inline Axis:</strong> Trục theo chiều chữ viết (ví dụ Trái sang Phải).</li>
+                <li><strong>Block Axis:</strong> Trục theo chiều các block rơi xuống (ví dụ Trên xuống Dưới).</li>
+            </ul>
+            <p><strong>Các thuộc tính cốt lõi:</strong></p>
+            <ul>
+                <li><code>justify-*</code>: Căn dọc theo Inline Axis. <code>align-*</code>: Căn dọc theo Block Axis.</li>
+                <li><code>content</code>: Căn nội dung của container. <code>items</code>: Căn mặc định cho các child items. <code>self</code>: Một item cụ thể tự căn chỉnh nó.</li>
+                <li><em>Giá trị thường dùng:</em> <code>start/end</code>, <code>center</code>, <code>space-between/around</code>, <code>stretch</code> (kéo giãn), <code>baseline</code> (đường cơ sở của chữ).</li>
+            </ul>
+
+            <h3 id="lab-boxsizing">3. Box-sizing (content-box vs border-box)</h3>
+            <p>Đây là khái niệm cực kỳ quan trọng giúp kiểm soát kích thước khi thêm padding và border.</p>
+            <ul>
+                <li><code>content-box</code> (mặc định): <code>Width tổng = width + padding + border</code>. Box bị phình to ra.</li>
+                <li><code>border-box</code>: <code>Width tổng = width</code>. Nội dung bên trong sẽ bị bóp nhỏ lại để nhường chỗ cho padding và border, giữ nguyên kích thước ngoài cùng.</li>
+            </ul>
+
+            <!-- LAB 1: BOX SIZING -->
+            <div class="lab-container">
+                <div class="lab-header">Lab 1: Thí nghiệm Box-Sizing</div>
+                <div class="lab-body">
+                    <div class="lab-controls">
+                        <div class="control-group">
+                            <label>Thuộc tính box-sizing:</label>
+                            <select id="lab1-boxsizing" onchange="updateLab1()">
+                                <option value="content-box">content-box (Phình to)</option>
+                                <option value="border-box">border-box (Giữ nguyên kích thước)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Padding (Khoảng cách trong): <span id="lab1-pad-val" class="highlight-text">20</span>px</label>
+                            <input type="range" id="lab1-padding" min="0" max="60" value="20" oninput="updateLab1()">
+                        </div>
+                        <div class="control-group">
+                            <label>Border (Độ dày viền): <span id="lab1-brd-val" class="highlight-text">5</span>px</label>
+                            <input type="range" id="lab1-border" min="0" max="25" value="5" oninput="updateLab1()">
+                        </div>
+                        <div style="background: #fff3cd; padding: 10px; border-radius: 4px; font-size: 0.9em; margin-top:10px;">
+                            <strong>Note:</strong> Box màu xanh luôn được cài <code>width: 300px; height: 100px;</code>. Thay đổi padding/border và quan sát sự thay đổi kích thước tổng.
+                        </div>
+                    </div>
+                    <div class="lab-preview-area" style="align-items: center; justify-content: center;">
+                        <div style="width: 100%; border-bottom: 2px dashed #e74c3c; position: relative;">
+                            <div style="position: absolute; top: -25px; left: 0; color: #e74c3c; font-weight: bold;">Đường gióng mốc 300px ban đầu</div>
+                        </div>
+                        <div id="lab1-box" style="width: 300px; height: 100px; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; border-style: solid; border-color: #2980b9; transition: all 0.2s; margin-top: 20px;">
+                            Nội dung bên trong
+                        </div>
+                        <div id="lab1-measure" style="font-family: monospace; color: #d35400; font-weight: bold; font-size: 1.2em; margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- END LAB 1 -->
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PHẦN 3 -->
+        <!-- ========================================== -->
+        <h2 id="phan3" class="section-heading">Phần 3: Flexible Box Layout - Flexbox (Slide 26 - 37)</h2>
+        <div class="card">
+            <h3>1. Khái niệm và Trục Flexbox</h3>
+            <p>Giúp xây dựng bố cục linh hoạt, đáp ứng đa phân giải. Khai báo <code>display: flex;</code> trên thẻ cha (Container). Các con trực tiếp sẽ thành Flex items.</p>
+            <ul>
+                <li><strong>Main axis (Trục chính):</strong> Trục dọc theo hướng các item được xếp. Quyết định bởi <code>flex-direction</code>.</li>
+                <li><strong>Cross axis (Trục phụ):</strong> Trục vuông góc với trục chính.</li>
+            </ul>
+
+            <h3>2. Các thuộc tính Container</h3>
+            <ul class="slide-list">
+                <li><code>flex-direction</code>: <code>row</code> (mặc định), <code>row-reverse</code>, <code>column</code>, <code>column-reverse</code>.</li>
+                <li><code>flex-wrap</code>: <code>nowrap</code> (cố ép trên 1 dòng), <code>wrap</code> (rớt dòng khi thiếu chỗ), <code>wrap-reverse</code>.</li>
+                <li><code>flex-flow</code>: Viết tắt của direction và wrap (VD: <code>row wrap</code>).</li>
+                <li><code>justify-content</code>: Căn item trên <strong>Main axis</strong>. (<code>flex-start, center, space-between, space-around, space-evenly</code>).</li>
+                <li><code>align-items</code>: Căn item trên <strong>Cross axis</strong>. (<code>stretch</code> - mặc định, kéo dài lấp trống, <code>flex-start, center, baseline</code>).</li>
+                <li><code>align-content</code>: Giống align-items nhưng áp dụng khi có <strong>nhiều dòng (do wrap tạo ra)</strong>.</li>
+                <li><code>gap</code>: Khoảng cách rỗng giữa các item mà không cần dùng margin đầu/cuối.</li>
+            </ul>
+
+            <h3>3. Các thuộc tính Item</h3>
+            <ul class="slide-list">
+                <li><code>flex-grow</code>: Cho phép item phình to để nhận phần không gian còn dư. (Biểu diễn bằng tỷ lệ).</li>
+                <li><code>flex-shrink</code>: Khả năng co lại khi thiếu không gian. (Giá trị 0 ngăn không cho co).</li>
+                <li><code>flex-basis</code>: Kích thước cơ sở ban đầu trước khi tính toán grow/shrink.</li>
+                <li><code>order</code>: Đổi thứ tự hiển thị bằng CSS (mặc định là 0), không đổi vị trí trong HTML DOM.</li>
+                <li><code>align-self</code>: Cho phép 1 item ghi đè luật <code>align-items</code> của Container cha.</li>
+            </ul>
+
+            <!-- LAB 2: FLEXBOX -->
+            <div id="lab-flexbox" class="lab-container">
+                <div class="lab-header">Lab 2: Playground Thực Hành Flexbox</div>
+                <div class="lab-body">
+                    <div class="lab-controls">
+                        <div class="control-group">
+                            <label>flex-direction (Đổi trục):</label>
+                            <select id="lab2-fd" onchange="updateLab2()">
+                                <option value="row">row</option>
+                                <option value="row-reverse">row-reverse</option>
+                                <option value="column">column</option>
+                                <option value="column-reverse">column-reverse</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>justify-content (Căn trục chính):</label>
+                            <select id="lab2-jc" onchange="updateLab2()">
+                                <option value="flex-start">flex-start</option>
+                                <option value="center">center</option>
+                                <option value="flex-end">flex-end</option>
+                                <option value="space-between">space-between</option>
+                                <option value="space-around">space-around</option>
+                                <option value="space-evenly">space-evenly</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>align-items (Căn trục phụ):</label>
+                            <select id="lab2-ai" onchange="updateLab2()">
+                                <option value="stretch">stretch (Kéo giãn dọc)</option>
+                                <option value="flex-start">flex-start</option>
+                                <option value="center">center</option>
+                                <option value="flex-end">flex-end</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>flex-wrap (Rớt dòng khi khung hẹp):</label>
+                            <select id="lab2-fw" onchange="updateLab2()">
+                                <option value="nowrap">nowrap</option>
+                                <option value="wrap">wrap</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>gap (Khoảng cách):</label>
+                            <input type="text" id="lab2-gap" value="10px" oninput="updateLab2()">
+                        </div>
+                        <p style="font-size: 0.85em; color: #7f8c8d;">Gợi ý: Chọn <code>flex-wrap: wrap</code> và Resize khung bên phải hẹp lại để xem các hộp rớt xuống dòng!</p>
+                    </div>
+                    <div class="lab-preview-area" style="position: relative;">
+                        <div style="position: absolute; right: 10px; top: 10px; color: #7f8c8d; font-size: 0.8em;">↘ Resize Me</div>
+                        <div id="lab2-container" class="preview-box" style="display: flex; height: 100%; min-height: 300px; resize: both; overflow: auto; background: #fff;">
+                            <div class="box-item">A</div>
+                            <div class="box-item" style="font-size: 2em; padding: 25px;">B<br>(Lớn hơn)</div>
+                            <div class="box-item">C</div>
+                            <div class="box-item">D</div>
+                            <div class="box-item">E</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END LAB 2 -->
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PHẦN 4 -->
+        <!-- ========================================== -->
+        <h2 id="phan4" class="section-heading">Phần 4: CSS Grid Layout (Slide 38 - 50)</h2>
+        <div class="card">
+            <h3>1. Sức mạnh của CSS Grid</h3>
+            <p>Hệ thống bố cục theo lưới hai chiều (hàng và cột) ngay từ gốc. Giúp thiết kế Grid, Gallery, Dashboard đẹp mắt mà không cần nhiều markup phức tạp.</p>
+            <ul class="slide-list">
+                <li><strong>Grid Container:</strong> Thẻ cha chứa <code>display: grid;</code>.</li>
+                <li><strong>Grid Tracks:</strong> Các hàng và cột.</li>
+                <li><strong>Grid Lines:</strong> Các đường kẻ phân tách track.</li>
+                <li><strong>Grid Cells & Areas:</strong> Ô lưới đơn và vùng gộp nhiều ô lưới.</li>
+            </ul>
+
+            <h3>2. Lưới Tường minh (Explicit Grid) & Cú pháp</h3>
+            <p>Sử dụng <code>grid-template-columns</code> và <code>grid-template-rows</code> để chủ động chia cột/hàng.</p>
+            <ul>
+                <li><strong>Đơn vị FR (Fraction):</strong> Chia theo tỷ lệ phần không gian trống. Ví dụ: <code>1fr 2fr 1fr</code> (cột giữa to gấp đôi).</li>
+                <li><strong>Hàm minmax():</strong> <code>minmax(200px, 1fr)</code> (kích thước tối thiểu 200px, lớn nhất là kéo giãn tỷ lệ 1fr). Hữu ích cho responsive.</li>
+                <li><strong>Hàm repeat():</strong> <code>repeat(4, 1fr)</code> tương đương <code>1fr 1fr 1fr 1fr</code>. Có thể dùng <code>auto-fit</code> (tự động điền bao nhiêu cột cũng được tùy diện tích) hoặc <code>auto-fill</code>.</li>
+            </ul>
+
+            <h3>3. Lưới Không tường minh (Implicit Grid) & Layout Component</h3>
+            <ul class="slide-list">
+                <li>Khi số lượng item vượt quá cấu trúc lưới khai báo, Grid tự sinh thêm track phụ (Implicit Grid). Điều chỉnh bằng <code>grid-auto-rows</code>, <code>grid-auto-flow</code>.</li>
+                <li><strong>Grid Start - End:</strong> Chỉ định item trải dài qua bao nhiêu cột/hàng. Ví dụ: <code>grid-column: 1 / span 3;</code>.</li>
+                <li><strong>Template Areas:</strong> Đặt tên các vùng lưới (<code>"top top" "middle bottom"</code>) và cho item nhảy vào vùng đó qua <code>grid-area</code>.</li>
+                <li><strong>Overlap (Chồng lấn):</strong> Có thể xếp các item chồng lên nhau trên cùng một Grid cell và dùng <code>z-index</code> phân tầng.</li>
+            </ul>
+            <div class="note"><strong>Flexbox hay Grid?</strong> Flexbox chủ yếu một chiều, định hướng bởi nội dung (Content-driven). Grid là layout hai chiều, định hướng bởi cấu trúc giao diện (Layout-driven). Thường kết hợp Grid cho layout tổng (Header, Main, Sidebar) và Flexbox cho bên trong component (Navbar, Card).</div>
+
+            <!-- LAB 3: GRID -->
+            <div id="lab-grid" class="lab-container">
+                <div class="lab-header">Lab 3: Playground CSS Grid</div>
+                <div class="lab-body">
+                    <div class="lab-controls">
+                        <div class="control-group">
+                            <label>grid-template-columns:</label>
+                            <input type="text" id="lab3-gtc" value="1fr 1fr 1fr" oninput="updateLab3()">
+                            <p style="font-size: 0.8em; color: #666;">Thử gõ: <code>2fr 1fr</code> hoặc <code>repeat(auto-fit, minmax(100px, 1fr))</code></p>
+                        </div>
+                        <div class="control-group">
+                            <label>grid-template-rows:</label>
+                            <input type="text" id="lab3-gtr" value="auto auto" oninput="updateLab3()">
+                        </div>
+                        <div class="control-group">
+                            <label>gap (Khoảng cách lưới):</label>
+                            <input type="text" id="lab3-gap" value="15px" oninput="updateLab3()">
+                        </div>
+                        <div class="control-group">
+                            <label>place-items (Shorthand của align/justify-items):</label>
+                            <select id="lab3-pi" onchange="updateLab3()">
+                                <option value="stretch stretch">stretch (Phủ kín ô)</option>
+                                <option value="center center">center center (Nằm giữa ô)</option>
+                                <option value="start start">start start</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="lab-preview-area" style="position: relative;">
+                        <div style="position: absolute; right: 10px; top: 10px; color: #7f8c8d; font-size: 0.8em;">↘ Resize Container</div>
+                        <div id="lab3-container" class="preview-box" style="display: grid; min-height: 250px; resize: both; overflow: auto; background: #fff;">
+                            <div class="box-item">Cell 1</div>
+                            <div class="box-item">Cell 2</div>
+                            <div class="box-item">Cell 3</div>
+                            <div class="box-item">Cell 4</div>
+                            <div class="box-item">Cell 5</div>
+                            <div class="box-item" style="grid-column: span 2; background: #8e44ad; border-color: #9b59b6;">Cell 6 (span 2)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END LAB 3 -->
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PHẦN 5 -->
+        <!-- ========================================== -->
+        <h2 id="phan5" class="section-heading">Phần 5: Responsive Web Design (Slide 51 - 63)</h2>
+        <div class="card">
+            <h3>1. Responsive Web Design (RWD) là gì?</h3>
+            <p>Trang web tự động điều chỉnh giao diện để hiển thị tốt trên mọi thiết bị (PC, tablet, phone). Thực hiện hoàn toàn bằng HTML/CSS, không bắt buộc dùng JS.</p>
+            <p>Bắt buộc có <strong>Thẻ Meta Viewport</strong> để trình duyệt điện thoại hiểu không cần thu nhỏ toàn bộ trang: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></p>
+
+            <h3>2. Ba Trụ cột kỹ thuật của RWD</h3>
+            <ul class="slide-list">
+                <li><strong>Fluid Grids (Lưới linh hoạt):</strong> Dùng đơn vị tương đối (%, vw, vh, rem) thay vì px cố định cứng nhắc. <code>width: min(100% - 2rem, 1200px);</code></li>
+                <li><strong>Flexible Images:</strong> Khai báo CSS <code>img { max-width: 100%; height: auto; }</code> để hình ảnh co giãn không làm vỡ container. Dùng thẻ <code>&lt;picture&gt;</code> hoặc thuộc tính <code>srcset</code> để trình duyệt tải ảnh dung lượng phù hợp.</li>
+                <li><strong>Media Queries:</strong> "Bộ não" của RWD. Giúp áp dụng các khối CSS khác nhau tùy vào điều kiện kích thước màn hình.</li>
+            </ul>
+
+            <h3>3. Mobile-First vs Desktop-First & Container Queries</h3>
+            <p><strong>Mobile-First (Khuyên dùng):</strong> Viết CSS mặc định cho màn hình nhỏ, sau đó dùng <code>@media (min-width: ...)</code> để thay đổi layout khi màn hình to ra. Code ngắn gọn, tải nhanh trên di động.</p>
+            <p><strong>Container Queries:</strong> Một cải tiến mới. CSS kiểm tra chiều rộng của <em>khối container chứa component</em> thay vì viewport. Cú pháp tương tự Media query nhưng mạnh hơn để tái sử dụng component ở bất kỳ cột nào.</p>
+
+            <h3>4. Responsive Navigation, Table, Form & UX</h3>
+            <ul class="slide-list">
+                <li><strong>Nav:</strong> Mobile thường dùng Hamburger menu, tránh việc chỉ "ẩn menu đi". Touch target phải lớn (tối thiểu 44x44px).</li>
+                <li><strong>Table & Form:</strong> Table cho phép cuộn ngang (horizontal scroll). Form chuyển về 1 cột dọc trên Mobile cho dễ bấm.</li>
+                <li><strong>UX:</strong> Không có sự kiện <code>hover</code> trên điện thoại chạm. Tránh các nút quá sát nhau.</li>
+                <li><strong>Cần tránh:</strong> Fixed width toàn trang, quá nhiều breakpoints rải rác, dùng <code>!important</code> liên tục để vá lỗi, ẩn nội dung quan trọng trên mobile.</li>
+            </ul>
+
+            <!-- LAB 4: MEDIA QUERIES -->
+            <div id="lab-responsive" class="lab-container">
+                <div class="lab-header">Lab 4: Trải nghiệm Media Query (Mobile-First)</div>
+                <div class="lab-body" style="flex-direction: column;">
+                    <div style="padding: 15px; background: #fff3cd; border-bottom: 1px solid var(--border);">
+                        <strong>Mô phỏng Mobile-First:</strong> Dưới đây là một giao diện. Kéo <strong>góc dưới bên phải</strong> của màn hình giả lập để mở rộng kích thước. 
+                        Khi chiều ngang vượt <code>600px</code>, Media Query <code>min-width: 600px</code> sẽ kích hoạt để thay đổi màu sắc và sắp xếp lại bố cục từ cột dọc thành hàng ngang.
+                    </div>
+                    <div class="lab-preview-area" style="background: white; padding-top: 30px;">
+                        
+                        <style>
+                            /* Mặc định Mobile (Dưới 600px) */
+                            #mq-app { display: flex; flex-direction: column; gap: 10px; background: #bdc3c7; transition: 0.4s;}
+                            #mq-nav { background: var(--dark); color: white; padding: 10px;}
+                            #mq-content { background: #fff; padding: 20px;}
+                            #mq-sidebar { background: #ecf0f1; padding: 10px;}
+                            
+                            /* Breakpoint >= 600px (JS mô phỏng CSS @media) */
+                            .is-desktop #mq-app { flex-direction: row; background: #34495e;}
+                            .is-desktop #mq-nav { flex: 1; min-height: 200px; background: var(--primary); font-size: 1.2em;}
+                            .is-desktop #mq-content { flex: 3; background: #fff;}
+                            .is-desktop #mq-sidebar { flex: 1; background: var(--secondary); color: white;}
+                        </style>
+                        
+                        <div id="lab4-device" class="preview-box" style="width: 350px; max-width: 100%; height: 250px; margin: 0 auto; overflow: hidden; resize: horizontal; border: 4px solid #333; border-radius: 15px; background: white;">
+                            <div id="lab4-width-txt" style="position: absolute; top: 0; left: 0; right: 0; text-align: center; background: rgba(0,0,0,0.8); color: lime; font-family: monospace; z-index: 100;">350px (Mobile View)</div>
+                            
+                            <div id="mq-app" style="height: 100%; padding-top: 25px;">
+                                <div id="mq-nav">☰ Navigation</div>
+                                <div id="mq-content"><strong>Main Content</strong><br>Kéo viền phải của thiết bị để mở rộng màn hình!</div>
+                                <div id="mq-sidebar">Sidebar / Ads</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <!-- END LAB 4 -->
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PHẦN 6 -->
+        <!-- ========================================== -->
+        <h2 id="phan6" class="section-heading">Phần 6: CSS Frameworks (Slide 64 - 72)</h2>
+        <div class="card">
+            <h3>1. Khái niệm và Tính năng</h3>
+            <p>CSS Framework là hệ thống cung cấp sẵn các quy tắc, tiện ích và component giao diện để tăng tốc độ phát triển, tăng tính nhất quán và giảm code CSS lặp lại. Nó cung cấp:</p>
+            <ul>
+                <li><strong>Grid System:</strong> Hệ thống lưới dựng sẵn (Thường là 12 cột. VD: <code>6 + 6 = 2 cột</code>, <code>4 + 8 = sidebar + content</code>).</li>
+                <li><strong>Responsive Utilities:</strong> Các class tự động thay đổi theo breakpoint (VD: <code>w-full md:w-1/2</code>).</li>
+                <li><strong>Typography & Spacing:</strong> Khoảng cách và font chữ quy chuẩn.</li>
+                <li><strong>Components:</strong> Nút bấm, thẻ Card, Alert, Modal dựng sẵn.</li>
+            </ul>
+
+            <h3>2. Lựa chọn CSS Framework: Bootstrap vs Tailwind</h3>
+            <ul class="slide-list">
+                <li><strong>Bootstrap:</strong> Cung cấp cấu trúc bố cục linh hoạt và các Component hoàn thiện sẵn (Component-driven). Dễ học, xây dựng siêu nhanh cho các ứng dụng nội bộ, nhưng giao diện dễ bị "đụng hàng", khó override CSS (do tính custom CSS cứng nhắc).</li>
+                <li><strong>Tailwind CSS:</strong> Khác với Bootstrap, Tailwind theo triết lý <strong>Utility-first</strong>. Nó KHÔNG cho sẵn 1 class tên là <code>btn-primary</code>, mà bắt bạn dùng các mảnh ghép nhỏ như <code>&lt;button class="px-4 py-2 font-medium bg-blue-500 rounded"&gt;</code>.
+                    <br><em>Ưu điểm:</em> Cực kỳ linh hoạt, không cần rời khỏi file HTML để viết CSS, áp dụng tốt Responsive <code>md:flex</code> trực tiếp trên thẻ. Khuyết điểm: Code HTML nhìn sẽ hơi rối lúc đầu.</li>
+            </ul>
+
+            <h3>3. Thực chiến: Nhu cầu và Công cụ</h4>
+            <table>
+                <tr><th>Nhu cầu layout</th><th>Công cụ khuyên dùng</th></tr>
+                <tr><td>Căn item theo 1 trục (Navbar, toolbar)</td><td><strong>Flexbox</strong></td></tr>
+                <tr><td>Hàng + cột có quan hệ phức tạp (Dashboard, Page Layout)</td><td><strong>Grid</strong></td></tr>
+                <tr><td>Thay đổi cấu trúc theo kích thước Viewport</td><td><strong>Media Query</strong></td></tr>
+                <tr><td>Thay đổi cấu trúc phụ thuộc vùng chứa component</td><td><strong>Container Query</strong></td></tr>
+                <tr><td>Dựng giao diện siêu tốc, có quy ước chung cho team</td><td><strong>CSS Framework</strong></td></tr>
+            </table>
+
+            <div class="note">
+                <strong>Quy trình thiết kế tổng hợp:</strong> Thấu hiểu nội dung -> Phác thảo cấu trúc -> Chọn HTML Semantic -> Chọn công cụ Layout (Grid/Flexbox) -> Tạo Flexible (%, fr, auto) -> Thêm Breakpoints (Media query).
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT CHO CÁC LABS -->
+    <script>
+        // --- Lab 1: Box Sizing ---
+        function updateLab1() {
+            const bs = document.getElementById('lab1-boxsizing').value;
+            const pad = document.getElementById('lab1-padding').value;
+            const brd = document.getElementById('lab1-border').value;
+            
+            document.getElementById('lab1-pad-val').innerText = pad;
+            document.getElementById('lab1-brd-val').innerText = brd;
+
+            const box = document.getElementById('lab1-box');
+            box.style.boxSizing = bs;
+            box.style.padding = pad + 'px';
+            box.style.borderWidth = brd + 'px';
+
+            setTimeout(() => {
+                document.getElementById('lab1-measure').innerText = `Tổng chiều ngang chiếm dụng: ${box.offsetWidth}px`;
+            }, 50);
+        }
+        updateLab1();
+
+        // --- Lab 2: Flexbox ---
+        function updateLab2() {
+            const container = document.getElementById('lab2-container');
+            container.style.flexDirection = document.getElementById('lab2-fd').value;
+            container.style.justifyContent = document.getElementById('lab2-jc').value;
+            container.style.alignItems = document.getElementById('lab2-ai').value;
+            container.style.flexWrap = document.getElementById('lab2-fw').value;
+            container.style.gap = document.getElementById('lab2-gap').value;
+        }
+
+        // --- Lab 3: Grid ---
+        function updateLab3() {
+            const container = document.getElementById('lab3-container');
+            container.style.gridTemplateColumns = document.getElementById('lab3-gtc').value;
+            container.style.gridTemplateRows = document.getElementById('lab3-gtr').value;
+            container.style.gap = document.getElementById('lab3-gap').value;
+            container.style.placeItems = document.getElementById('lab3-pi').value;
+        }
+
+        // --- Lab 4: Media Query Simulation ---
+        const device = document.getElementById('lab4-device');
+        const txt = document.getElementById('lab4-width-txt');
+        
+        const resObs = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                const w = Math.round(entry.contentRect.width);
+                if(w >= 600) {
+                    txt.innerText = `${w}px (Desktop View - Layout Ngang)`;
+                    device.classList.add('is-desktop');
+                } else {
+                    txt.innerText = `${w}px (Mobile View - Dọc)`;
+                    device.classList.remove('is-desktop');
+                }
+            }
+        });
+        resObs.observe(device);
+
+        // Sidebar scroll sync
+        document.querySelectorAll('#sidebar a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if(href.startsWith('#')) {
+                    e.preventDefault();
+                    document.querySelectorAll('#sidebar a').forEach(a => a.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelector(href).scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

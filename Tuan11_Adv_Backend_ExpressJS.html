@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="Tuần 11 · Express nâng cao: tìm kiếm full-text, upload file, web thời gian thực (polling, SSE, WebSocket) và triển khai bằng Docker. Mô phỏng tương tác, quiz, flashcard; chạy offline trong một file HTML."><title>Tuần 11 · Express nâng cao Lab</title>
+<!-- Learning contract: one offline HTML; Vietnamese; all 50 PDF pages mapped; simulations run locally with sample data; no external libraries, network calls or real credentials. CSS shared with Tuan10_Backend_ExpressJS.html. -->
+<style>
+<style>
+:root{--bg:#f5f5ef;--paper:#fffefa;--text:#172b29;--muted:#536762;--line:#d5ddd5;--wash:#e9eee6;--green:#116448;--pale:#e0eee3;--blue:#2056a1;--red:#aa362c;--amber:#8a500c;--code:#152a27;--codeink:#e3efe7;--radius:12px;--shadow:0 8px 28px #1c352408;color-scheme:light}
+:root[data-theme=dark]{--bg:#101b19;--paper:#172522;--text:#e2eee5;--muted:#a3b8ae;--line:#34483e;--wash:#21352c;--green:#8fdbad;--pale:#233f31;--blue:#9ac4fa;--red:#ffaaa0;--amber:#f2c382;--code:#091410;--codeink:#d9ebdd;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}button,a,input,select,textarea,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{opacity:.48;cursor:default}a{color:var(--blue);text-underline-offset:3px}button,input,select,textarea{border:1px solid var(--line);background:var(--paper);color:var(--text);border-radius:7px;padding:9px 13px}button:hover:not(:disabled){border-color:var(--green);background:var(--pale)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}input[type=checkbox],input[type=radio]{accent-color:var(--green);width:17px;height:17px;vertical-align:middle}label{cursor:pointer}pre,code,kbd,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p{margin:.65em 0 1em}h1,h2,h3,h4{line-height:1.25;letter-spacing:-.025em}h1{font-size:clamp(2.3rem,5vw,4.2rem);max-width:900px;margin:.35em 0;font-weight:780}h2{font-size:clamp(1.6rem,3vw,2.25rem);margin:.3em 0}h3{font-size:1.2rem;margin:1.7em 0 .6em}h4{font-size:1rem;margin:1em 0 .4em}ul,ol{padding-left:1.4em}li{margin:.45em 0}strong{font-weight:700}:not(pre)>code{font-size:.88em;background:var(--wash);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}hr{border:0;border-top:1px solid var(--line);margin:24px 0}.skip{position:fixed;left:12px;top:-100px;z-index:100;background:var(--paper);padding:10px}.skip:focus{top:8px}.layout{display:grid;grid-template-columns:260px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100dvh;overflow-y:auto;padding:26px 18px;background:var(--paper);border-right:1px solid var(--line);z-index:30}.brand{display:flex;gap:12px;align-items:center;font-size:15px;font-weight:750}.brand-icon{display:grid;place-items:center;width:38px;height:38px;background:var(--text);color:var(--paper);font:700 20px ui-monospace,monospace;border-radius:9px}.small{font-size:.85rem;color:var(--muted)}.eyebrow{font:650 .72rem/1.5 ui-monospace,monospace;letter-spacing:.09em;color:var(--green);text-transform:uppercase}.sidebar .eyebrow{margin:27px 10px 9px;display:block}.navlist{list-style:none;padding:0;margin:0}.navlist a{display:flex;gap:10px;text-decoration:none;color:var(--muted);font-size:.86rem;line-height:1.45;border-radius:7px;padding:10px 9px;align-items:center}.navlist .navnum{font:500 11px ui-monospace,monospace;color:var(--muted);min-width:23px}.navlist a:hover,.navlist a.active{background:var(--pale);color:var(--green)}.navlist a.active{font-weight:700}.navlist a.done .navnum{color:var(--green)}.navlist a.done .navnum::before{content:'✓ '}.sidebar-footer{margin:24px 8px 0;padding-top:18px;border-top:1px solid var(--line)}progress{width:100%;height:8px;accent-color:var(--green)}.topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:12px;min-height:68px}.topbar input{width:min(400px,100%);font-size:.9rem;background:var(--paper)}.topbar .spacer{flex:1}.topbar button{white-space:nowrap;font-size:.84rem}.menubtn{display:none}.content{max-width:1136px;padding:40px 48px 80px;margin:auto;min-width:0}.intro{margin:8px 0 42px}.intro .lede{max-width:750px;font-size:1.1rem}.lede{color:var(--muted);line-height:1.7}.pill{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:.76rem;color:var(--muted)}.pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.intro-meta{display:flex;justify-content:space-between;gap:20px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:24px}.intro-meta p{margin:0}.hero-signal{font:700 3rem ui-monospace,monospace;color:var(--green);text-align:right;line-height:1}.hero-signal small{font:500 .7rem system-ui,sans-serif;display:block;color:var(--muted);margin-top:10px}.chapter{padding:32px 0 44px;border-top:1px solid var(--line);scroll-margin-top:85px}.section-head{display:flex;justify-content:space-between;gap:18px;align-items:start;margin-bottom:22px}.section-head .lede{margin:10px 0 0}.source-tag{color:var(--muted);letter-spacing:0;text-transform:none;margin-left:12px}.mark{display:inline-flex;gap:7px;align-items:center;font-size:.78rem;color:var(--muted);white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:5px 10px;margin-top:8px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{border:1px solid var(--line);background:var(--paper);border-radius:var(--radius);padding:20px;min-width:0}.panel h3{margin-top:0}.note{padding:15px 18px;margin:20px 0;border-left:3px solid var(--green);background:var(--pale);border-radius:0 7px 7px 0;font-size:.94rem}.note.warn{border-color:var(--amber);background:var(--wash)}.note.danger{border-color:var(--red);background:var(--wash)}.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:18px 0;background:var(--paper)}table{border-collapse:collapse;width:100%;font-size:.87rem;line-height:1.65}th,td{text-align:left;vertical-align:top;padding:12px 15px;border-bottom:1px solid var(--line)}th{background:var(--wash);font-size:.75rem;letter-spacing:.025em}tr:last-child td{border-bottom:0}.codebox{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0;background:var(--code);color:var(--codeink)}.codebar{background:#ffffff08;display:flex;justify-content:space-between;align-items:center;padding:7px 16px;border-bottom:1px solid #ffffff12;font:500 .72rem ui-monospace,monospace;color:#aecaba}.codebar button{font:inherit;padding:3px 8px;color:#d5e9dd;border-color:#ffffff28;background:transparent}.codebar button:hover{color:#152a27!important}pre{margin:0;padding:18px;overflow-x:auto;font-size:.81rem;line-height:1.8;tab-size:2;white-space:pre}details{border:1px solid var(--line);border-radius:9px;margin:12px 0;background:var(--paper)}summary{font-weight:650;cursor:pointer;padding:13px 16px;line-height:1.5}details[open]>summary{border-bottom:1px solid var(--line)}.detailbody{padding:8px 18px 18px}.detailbody>:last-child{margin-bottom:0}.lab{border:1px solid var(--line);border-top:3px solid var(--green);border-radius:10px;background:var(--paper);margin:25px 0;overflow:hidden;box-shadow:var(--shadow)}.lab-head{padding:15px 20px;background:var(--wash);display:flex;gap:10px;align-items:center;justify-content:space-between}.lab-head h3{font-size:1.05rem;margin:0}.lab-head .pill{padding:2px 8px;font:600 .65rem ui-monospace,monospace;color:var(--green)}.lab-body{padding:20px}.lab p.small{margin-top:0}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:14px 0}.controls label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--muted);flex:1;min-width:120px}.controls input,.controls select{width:100%;font-size:.9rem}.controls label.check{flex-direction:row;align-items:center;min-width:150px;align-self:center}.controls label.check input{width:17px}.primary{background:var(--green);color:var(--paper);border-color:var(--green);font-weight:650}.primary:hover:not(:disabled){background:var(--text);color:var(--paper)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.actions button{font-size:.85rem}.output{border:1px dashed var(--line);background:var(--bg);border-radius:8px;padding:16px;min-height:70px;font-size:.91rem;overflow-wrap:anywhere}.output pre{padding:0;font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}.status{display:inline-block;font:700 .8rem ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:3px 7px;margin-right:8px}.ok{color:var(--green)}.bad{color:var(--red)}.flow{display:flex;gap:8px;align-items:stretch;margin:16px 0;flex-wrap:wrap}.flow>div{flex:1;min-width:110px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:12px;font-size:.84rem;position:relative}.flow>div+div::before{content:'→';position:absolute;left:-12px;top:13px;color:var(--green);background:var(--paper);z-index:1}.flow strong{display:block}.flow .current{background:var(--pale);border-color:var(--green);box-shadow:inset 0 -3px var(--green)}.flow .passed{border-color:var(--green)}.flow small{display:block;color:var(--muted);font-size:.75rem}.stategrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.statebox{border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}.statebox .eyebrow{display:block;margin-bottom:8px}.statebox pre{padding:0;font-size:.78rem;white-space:pre-wrap;overflow-wrap:anywhere}.step-line{font-size:.85rem;color:var(--muted);min-height:40px}.step-list{list-style:none;counter-reset:step;padding:0}.step-list>li{counter-increment:step;position:relative;padding:0 0 20px 42px;border-left:1px solid var(--line);margin:0 0 0 14px}.step-list>li:before{content:counter(step,decimal-leading-zero);position:absolute;left:-15px;top:0;width:29px;height:29px;display:grid;place-items:center;background:var(--pale);color:var(--green);border:1px solid var(--line);border-radius:50%;font:650 11px ui-monospace,monospace}.step-list>li:last-child{border-left-color:transparent}.exercise{padding:20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:16px 0}.exercise h3{margin:0 0 10px}.exercise textarea{display:block;width:100%;min-height:115px;font:13px/1.7 ui-monospace,monospace;resize:vertical}.badge-advanced{font:650 .68rem ui-monospace,monospace;color:var(--amber);border:1px solid var(--line);padding:3px 6px;border-radius:4px}.quiz-card{border:1px solid var(--line);border-radius:10px;padding:22px;margin:16px 0;background:var(--paper)}.quiz-options{display:grid;gap:9px;margin:18px 0}.quiz-options button{text-align:left;font-size:.92rem;padding:12px 15px}.quiz-options button.selected{outline:2px solid var(--blue)}.quiz-options button.correct{border-color:var(--green);background:var(--pale)}.quiz-options button.wrong{border-color:var(--red);color:var(--red)}.feedback:empty{display:none}.feedback{margin:14px 0;font-size:.9rem}.flashcard{display:block;width:100%;min-height:190px;text-align:left;padding:30px;background:var(--paper);border:1px solid var(--line);border-radius:12px;line-height:1.8}.flashcard .eyebrow{display:block;margin-bottom:14px}.flashcard strong{font-size:1.2rem}.flashcard p{margin:0}.roadmap{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.roadmap a{padding:10px 15px;background:var(--paper);border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:.87rem}.searchbox{position:relative;flex:1;max-width:450px}.searchbox input{width:100%}.searchresults{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:65vh;overflow:auto;background:var(--paper);box-shadow:0 15px 40px #0003;border:1px solid var(--line);border-radius:8px}.searchresults a{display:block;padding:12px 16px;text-decoration:none;border-bottom:1px solid var(--line);font-size:.9rem}.searchresults small{display:block;color:var(--muted);line-height:1.5}.searchresults p{padding:10px 16px;font-size:.9rem}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--paper);padding:10px 18px;border-radius:8px;z-index:80;font-size:.9rem;box-shadow:var(--shadow)}[hidden]{display:none!important}.backtop{position:fixed;bottom:18px;right:18px;z-index:15;border-radius:50%;height:44px;width:44px;padding:0;text-align:center;text-decoration:none;background:var(--paper);border:1px solid var(--line);line-height:42px}.key-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.key-grid .panel{padding:16px}.key-grid strong{display:block;font-size:.92rem}.key-grid p{font-size:.85rem;margin:8px 0 0;color:var(--muted)}.meter-row{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:.85rem}.meter-row b{min-width:110px}.meter{flex:1;height:16px;background:var(--wash);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--green);transition:width .3s}.sr-only{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}.reading-note{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}.checklist label{display:flex;align-items:start;gap:10px;padding:8px 0;font-size:.92rem}.checklist input{flex-shrink:0;margin-top:5px}.pdf-map td:first-child{white-space:nowrap}.printonly{display:none}
+@media(min-width:1500px){.content{padding-left:60px;padding-right:60px}.layout{grid-template-columns:280px minmax(0,1fr)}}
+@media(max-width:1100px){.layout{grid-template-columns:230px minmax(0,1fr)}.content{padding:28px}.sidebar{padding:22px 12px}.topbar{padding:12px 22px}.topbar .optional{display:none}.cols{gap:14px}.key-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.layout{display:block}.sidebar{position:fixed;left:0;top:64px;width:275px;height:calc(100dvh - 64px);transform:translateX(-102%);transition:transform .18s;box-shadow:20px 0 70px #0002}.sidebar.open{transform:translateX(0)}.menubtn{display:block}.topbar{padding:10px 14px;gap:8px}.topbar .spacer{display:none}.topbar button{padding:8px 10px}.content{padding:28px 22px}.cols{grid-template-columns:1fr}.section-head{gap:10px}.source-tag{display:block;margin-left:0}.hero-signal{display:none}.lab-head{padding:14px 16px}.lab-body{padding:16px}.backtop{bottom:12px;right:12px}}
+@media(max-width:480px){body{font-size:15px}.content{padding:24px 16px}.topbar{flex-wrap:wrap}.topbar .searchbox{min-width:130px}.topbar #printBtn{display:none}.topbar #themeBtn{font-size:0;padding:8px}.topbar #themeBtn:after{content:'◐';font-size:18px}.section-head{display:block}.mark{margin-top:14px}.stategrid,.key-grid{grid-template-columns:1fr}.flow>div{min-width:110px}.lab-head{align-items:start;gap:8px}.lab-head .pill{white-space:nowrap}.controls label{min-width:100px}.intro-meta{align-items:start}.quiz-card{padding:16px}pre{font-size:.75rem;padding:14px}.note{padding:12px 14px}.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media print{body{background:white;color:#111;font-size:10pt}.layout{display:block}.sidebar,.topbar,.copy,.mark,.actions,.backtop,.controls,.toast,.searchresults,#progressTools{display:none!important}.content{max-width:none;padding:0}.chapter{padding:18px 0;break-before:auto}.lab,.codebox,.panel,details,table{box-shadow:none;break-inside:avoid}.codebox{background:#f4f4f4;color:#111}.codebar{color:#444;background:#eee}pre{white-space:pre-wrap;font-size:9pt}details>.detailbody{display:block!important}details:not([open])>*:not(summary){display:block!important}.printonly{display:block}.flashcard{color:#111}.source-tag{display:inline}.advanced-section[hidden]{display:block!important}a{color:#111}.intro{margin-bottom:12px}h1{font-size:28pt}.section-head{margin-bottom:10px}.note{background:#f3f3f3}.output{background:white}.lab{border-color:#aaa}}
+
+/* ---- Tuần 11 additions ---- */
+.prod-list{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.prod-list li{margin:0;border:1px solid var(--line);border-radius:8px;padding:10px 13px;background:var(--paper);display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.prod-list li .pid{font:600 .75rem ui-monospace,monospace;color:var(--muted);margin-right:6px}
+.prod-list li .desc{display:block;font-size:.8rem;color:var(--muted)}
+.prod-list li .score{font:600 .78rem ui-monospace,monospace;color:var(--green);white-space:nowrap}
+.prod-list li.miss{opacity:.42}
+.prod-list mark{background:#f6d36b;color:#1b1b1b;border-radius:3px;padding:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--paper)}
+.chip.on{background:var(--pale);border-color:var(--green);color:var(--green)}
+.chip.bad{border-color:var(--red);color:var(--red)}
+.loglist{list-style:none;padding:0;margin:0;font:.8rem/1.6 ui-monospace,monospace;max-height:260px;overflow:auto}
+.loglist li{margin:0;padding:3px 0;border-bottom:1px dashed var(--line)}
+.loglist .t{color:var(--muted);display:inline-block;min-width:62px}
+.timeline{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:10px 12px 6px;margin:14px 0;overflow-x:auto}
+.tl-row{display:grid;grid-template-columns:118px minmax(480px,1fr) 150px;gap:10px;align-items:center;min-height:38px;border-bottom:1px dashed var(--line)}
+.tl-row:last-child{border-bottom:0}
+.tl-row b{font-size:.82rem}
+.tl-row .stat{font:.72rem/1.4 ui-monospace,monospace;color:var(--muted)}
+.tl-track{position:relative;height:30px;background:linear-gradient(90deg,var(--wash) 1px,transparent 1px) 0 0/10% 100%}
+.tl-track .req{position:absolute;top:9px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--blue) 30%,transparent);border:1px solid var(--blue);min-width:2px}
+.tl-track .conn{position:absolute;top:12px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--green) 35%,transparent)}
+.tl-track .ev{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.tl-track .got{position:absolute;top:4px;width:10px;height:10px;border-radius:50%;background:var(--green);transform:translateX(-5px);border:2px solid var(--paper)}
+.tl-axis{display:grid;grid-template-columns:118px minmax(480px,1fr) 150px;gap:10px;font:.68rem ui-monospace,monospace;color:var(--muted)}
+.tl-axis div:nth-child(2){display:flex;justify-content:space-between}
+.histo{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line);margin:10px 0 4px}
+.histo i{flex:1;background:var(--green);border-radius:2px 2px 0 0;min-height:1px}
+.histo.nojit i{background:var(--red)}
+.layers{list-style:none;padding:0;margin:10px 0;font:.82rem/1.5 ui-monospace,monospace}
+.layers li{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:6px;padding:7px 11px;margin:5px 0;background:var(--paper)}
+.layers li.cached{border-left:4px solid var(--green)}
+.layers li.rebuilt{border-left:4px solid var(--amber)}
+.layers li.leak{border-left:4px solid var(--red)}
+.layers li span:last-child{white-space:nowrap;color:var(--muted)}
+.fileicon{display:inline-block;font:600 .75rem ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:2px 7px;margin-right:6px}
+.fileicon.kept{border-color:var(--green);color:var(--green)}
+.fileicon.gone{border-color:var(--muted);color:var(--muted);text-decoration:line-through}
+.fileicon.orphan{border-color:var(--red);color:var(--red)}
+.flow .stopped{border-color:var(--red);box-shadow:inset 0 -3px var(--red)}
+.flow .skipped{opacity:.4}
+.mini{font-size:.82rem}
+.two-num{display:flex;gap:18px;flex-wrap:wrap}
+.two-num div{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--paper);min-width:140px}
+.two-num b{display:block;font:700 1.35rem ui-monospace,monospace;color:var(--green)}
+.two-num small{color:var(--muted);font-size:.75rem}
+@media(max-width:480px){.tl-row,.tl-axis{grid-template-columns:90px minmax(420px,1fr) 120px}}
+</style></head>
+<body><a class="skip" href="#main">Đi đến nội dung</a><div class="layout"><aside class="sidebar" id="sidebar" aria-label="Điều hướng bài học"><div class="brand"><span class="brand-icon">ex</span><div>BACKEND LAB+<div class="small">WAD / Tuần 11</div></div></div><span class="eyebrow">Lộ trình học</span><nav aria-label="Các chủ đề"><ul class="navlist" id="nav"></ul></nav><div class="sidebar-footer"><div class="small" id="progressText">0 chủ đề đã hiểu</div><progress id="progress" value="0" max="16" aria-label="Tiến độ học"></progress><p class="small">Đánh dấu sau khi bạn tự giải thích lại được bằng lời của mình.</p><a href="#practice" class="small">→ Kiểm tra kiến thức</a><br><a href="index.html" class="small">← Về lộ trình tổng</a></div></aside>
+<div class="mainwrap"><header class="topbar"><button type="button" class="menubtn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Mở mục lục">☰</button><div class="searchbox"><label class="sr-only" for="search">Tìm kiến thức trong bài</label><input type="search" id="search" placeholder="Tìm tsvector, multer, SSE, Dockerfile…" autocomplete="off" aria-controls="searchResults" aria-expanded="false"><div id="searchResults" class="searchresults" hidden></div></div><span class="spacer"></span><span class="small optional">Một file · Dùng offline</span><button type="button" id="themeBtn" aria-label="Đổi giao diện sáng tối">◐ Giao diện</button><button type="button" id="printBtn">In / PDF</button></header>
+<main id="main" class="content">
+
+<div class="intro" id="top"><span class="eyebrow">EXPRESS.JS NÂNG CAO / HỌC QUA THỬ NGHIỆM</span><h1>Tìm đúng. Tải an toàn.<br>Đẩy tức thì. Triển khai lặp lại được<span style="color:var(--green)">.</span></h1><p class="lede">Tuần 11 đưa API của tuần 10 ra thế giới thật: ô tìm kiếm hiểu tiếng Việt không dấu, upload ảnh không để lọt tệp độc, thông báo đơn hàng đến ngay lập tức và một quy trình Docker build một lần, chạy ở mọi nơi.</p><div class="pills"><span class="pill">50 trang bài giảng</span><span class="pill">10 phòng thí nghiệm</span><span class="pill">PostgreSQL FTS · multer · SSE · WebSocket · Docker</span><span class="pill">Quiz + flashcard</span></div><div class="intro-meta"><p class="small">Mô phỏng chạy hoàn toàn trong trình duyệt bằng dữ liệu mẫu: không gọi mạng, không cần server. Kết quả mô phỏng được rút gọn để học nguyên lý, phần code mẫu mới là cách viết thật.</p><div class="hero-signal">4<small>khối kiến thức</small></div></div></div>
+
+<section id="overview" class="chapter" data-title="Bức tranh Tuần 11"><header class="section-head"><div><span class="eyebrow">01 / TUẦN 11 <span class="source-tag">PDF tr. 1–2, 11, 21, 37, 50</span></span><h2>Bức tranh Tuần 11</h2><p class="lede">Bốn khối, cùng chạy trên ứng dụng cửa hàng của tuần 10 (Express 5 + Knex + PostgreSQL + React).</p></div><label class="mark"><input type="checkbox" data-complete="overview"> Đã hiểu</label></header>
+<div class="key-grid"><div class="panel"><strong>1 · Tìm kiếm</strong><p>ILIKE → full-text search (tsvector, GIN, ts_rank) → bỏ dấu, gợi ý tiền tố, tìm gần đúng với pg_trgm.</p></div><div class="panel"><strong>2 · Upload file</strong><p>multipart/form-data, multer, ánh xạ lỗi 400/413/415/422, kiểm tra magic bytes, phục vụ tệp công khai và riêng tư.</p></div><div class="panel"><strong>3 · Thời gian thực</strong><p>Short polling, long polling, Server-Sent Events, WebSocket, Socket.IO và cách mở rộng nhiều instance.</p></div><div class="panel"><strong>4 · Docker</strong><p>Image, container, Dockerfile tối ưu cache, compose, biến môi trường, migration, reverse proxy, health, SIGTERM, CI/CD.</p></div><div class="panel"><strong>Bài tập</strong><p>Thêm chức năng Tìm kiếm và Cập nhật avatar vào ứng dụng của bài tập tuần 10.</p></div><div class="panel"><strong>Tư duy chung</strong><p>Bắt đầu bằng cách đơn giản nhất đáp ứng yêu cầu đo được; chỉ thêm dịch vụ mới khi cách cũ không đủ.</p></div></div>
+<h3>Một request đi qua những lớp nào trong tuần này?</h3>
+<div class="flow"><div><strong>nginx (TLS)</strong><small>HTTPS, React dist/, /api /uploads /ws</small></div><div><strong>Express</strong><small>helmet, session, CSRF, requireAuth</small></div><div><strong>Route mới</strong><small>?q= · multer · SSE · upgrade</small></div><div><strong>PostgreSQL</strong><small>search_vector + GIN · image_url · NOTIFY</small></div><div><strong>Volume / log</strong><small>uploads, pgdata · pino → stdout</small></div></div>
+<div class="note"><strong>Chốt ý:</strong> mọi thứ trong tuần này vẫn tuân theo luật của tuần 10. Dữ liệu người dùng (từ khóa, tệp, tin nhắn WebSocket) luôn là dữ liệu không tin cậy: validate bằng zod, truyền vào SQL bằng tham số <code>?</code>, kiểm tra quyền ở server.</div></section>
+
+<section id="search-api" class="chapter" data-title="API tìm kiếm & giới hạn của ILIKE"><header class="section-head"><div><span class="eyebrow">02 / TÌM KIẾM <span class="source-tag">PDF tr. 2–4</span></span><h2>API tìm kiếm & giới hạn của ILIKE</h2><p class="lede">Không cần endpoint mới: tìm kiếm chỉ là thêm một bộ lọc <code>q</code> cho danh sách sản phẩm.</p></div><label class="mark"><input type="checkbox" data-complete="search-api"> Đã hiểu</label></header>
+<div class="codebox"><div class="codebar"><span>HTTP</span><button class="copy" type="button">Sao chép</button></div><pre><code>GET /api/v1/products?q=chạy bộ&amp;category=shoes&amp;page=1&amp;limit=20</code></pre></div>
+<div class="cols"><div class="panel"><h3>Vì sao dùng lại /api/v1/products?</h3><ul><li>Kết quả vẫn là danh sách sản phẩm dạng <code>{ data, meta }</code>.</li><li><code>q</code> kết hợp với các bộ lọc khác bằng <strong>AND</strong>.</li><li>Dùng <strong>GET</strong> vì chỉ đọc: URL chia sẻ được, cache ngắn được, React giữ bộ lọc trên URL.</li></ul></div><div class="panel"><h3>Quy tắc trong <code>listQuerySchema</code> (zod)</h3><div class="tablewrap" style="margin:0"><table><thead><tr><th>Tham số</th><th>Quy tắc</th><th>Sai</th></tr></thead><tbody><tr><td><code>q</code></td><td>chuỗi, <code>trim()</code>, 1–100 ký tự</td><td>400</td></tr><tr><td><code>sort</code></td><td>danh sách cho phép + <code>relevance</code>; mặc định <code>relevance</code> khi có <code>q</code></td><td>400</td></tr><tr><td><code>relevance</code> thiếu <code>q</code></td><td>không có từ khóa để xếp hạng</td><td>400</td></tr></tbody></table></div></div></div>
+<h3>Gọi API từ React</h3>
+<div class="codebox"><div class="codebar"><span>client/src/api/products.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>export async function searchProducts(filters, signal) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    const text = String(value ?? "").trim();
+    if (text !== "") params.set(key, text);     // bỏ tham số rỗng
+  }
+  const res = await fetch(`/api/v1/products?${params}`, { signal });
+  if (!res.ok) {
+    const problem = await res.json();           // Problem Details
+    throw new Error(problem.title, { cause: problem });
+  }
+  return res.json();                            // { data, meta }
+}</code></pre></div>
+<p><code>URLSearchParams</code> tự mã hóa khoảng trắng và chữ có dấu, nên không ghép chuỗi URL thủ công; <code>signal</code> cho phép hủy request cũ khi người dùng gõ tiếp.</p>
+<h3>ILIKE '%…%' chỉ là so khớp chuỗi con</h3>
+<div class="tablewrap"><table><thead><tr><th>Từ khóa (9 sản phẩm mẫu)</th><th>Kết quả ILIKE trên cột name</th><th>Vì sao</th></tr></thead><tbody><tr><td><code>giày</code></td><td>3 sản phẩm, theo thứ tự sort</td><td>Không xếp hạng mức độ phù hợp</td></tr><tr><td><code>giay chay</code></td><td>0 (mong đợi “Giày chạy bộ”)</td><td>Phân biệt dấu</td></tr><tr><td><code>chạy giày</code></td><td>0</td><td>Mẫu là một chuỗi con liền mạch, phụ thuộc thứ tự từ</td></tr><tr><td><code>nhẹ</code></td><td>0</td><td>Từ chỉ có trong mô tả; truy vấn chỉ xét cột name</td></tr><tr><td><code>%</code> hoặc <code>_</code></td><td>9 (tất cả)</td><td>Ký tự đại diện khớp mọi dòng</td></tr></tbody></table></div>
+<div class="codebox"><div class="codebar"><span>SQL · bảng 50 009 dòng</span><button class="copy" type="button">Sao chép</button></div><pre><code>EXPLAIN ANALYZE SELECT id, name FROM products_big
+  WHERE name ILIKE '%giày chạy%';
+Seq Scan on products_big (actual rows=1.00 loops=1)
+  Filter: ((name)::text ~~* '%giày chạy%'::text)
+  Rows Removed by Filter: 50008
+Execution Time: 62.849 ms</code></pre></div>
+<p>PostgreSQL đọc và so khớp <em>từng dòng</em> (Seq Scan) để giữ lại 1 dòng: thời gian tăng tuyến tính theo kích thước bảng.</p>
+<div class="cols"><div class="panel"><h3>ILIKE vẫn đủ khi…</h3><p><strong>Bảng nhỏ:</strong> vài nghìn dòng, trang quản trị tìm theo email hay mã đơn hàng.</p><p><strong>Tìm theo tiền tố:</strong> <code>LIKE 'SKU-12%'</code> (phân biệt hoa thường) dùng được chỉ mục B-tree phù hợp.</p></div><div class="panel"><h3>Full-text search là gì?</h3><p>Tìm tài liệu theo <strong>từ đã chuẩn hóa</strong> thay vì so khớp chuỗi ký tự, dùng <strong>chỉ mục ngược</strong> để không phải đọc mọi tài liệu, và <strong>xếp hạng</strong> kết quả theo mức độ phù hợp.</p><p class="small">Cùng khái niệm có trong PostgreSQL, MySQL, SQLite (FTS5), Elasticsearch/OpenSearch, Meilisearch.</p></div></div>
+<details><summary>Tự giải thích: vì sao không escape % và _ là một lỗi chứ không chỉ là “tìm hơi rộng”?</summary><div class="detailbody"><p>Người dùng gõ <code>%</code> làm API trả toàn bộ bảng, và với <code>'%' || q || '%'</code> trên bảng lớn mỗi request lại là một lần quét toàn bảng. Nếu vẫn dùng ILIKE, hãy escape <code>\</code>, <code>%</code>, <code>_</code> trước khi ghép mẫu (vẫn truyền qua tham số <code>?</code>), và giới hạn độ dài <code>q</code>.</p></div></details></section>
+
+<section id="fts" class="chapter" data-title="Full-text search trong PostgreSQL"><header class="section-head"><div><span class="eyebrow">03 / TÌM KIẾM <span class="source-tag">PDF tr. 5–9</span></span><h2>Full-text search trong PostgreSQL</h2><p class="lede">Tách từ → chuẩn hóa → chỉ mục ngược → truy vấn → xếp hạng. Thử từng bước trong phòng thí nghiệm bên dưới.</p></div><label class="mark"><input type="checkbox" data-complete="fts"> Đã hiểu</label></header>
+<ol class="step-list"><li><strong>Tách từ:</strong> “Giày chạy bộ nam, đế êm, nhẹ” → Giày, chạy, bộ, nam, …</li><li><strong>Chuẩn hóa:</strong> chữ thường, (bỏ dấu) → giay, chay, bo, nam, de, …</li><li><strong>Chỉ mục ngược:</strong> giay → 3, 6, 7; chay → 2, 7</li><li><strong>Truy vấn:</strong> giao hai danh sách → sản phẩm 7</li><li><strong>Xếp hạng:</strong> khớp trong tên được đưa lên đầu</li></ol>
+<div class="tablewrap"><table><thead><tr><th>Khái niệm</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>tsvector</code></td><td>Văn bản đã tách thành các từ chuẩn hóa (lexeme) kèm vị trí, như “mục lục” của một dòng.</td></tr><tr><td><code>tsquery</code></td><td>Điều kiện trên lexeme: <code>&amp;</code> (và), <code>|</code> (hoặc), <code>!</code> (không), <code>&lt;-&gt;</code> (liền nhau).</td></tr><tr><td><code>@@</code></td><td>So khớp tsvector với tsquery, trả true/false.</td></tr><tr><td>cấu hình <code>'simple'</code></td><td>Chỉ tách từ và chuyển chữ thường, vì PostgreSQL không có cấu hình tiếng Việt.</td></tr></tbody></table></div>
+
+<div class="lab" id="searchLab"><div class="lab-head"><h3>Phòng thí nghiệm: cùng từ khóa, bốn cách tìm</h3><span class="pill">9 SẢN PHẨM MẪU</span></div><div class="lab-body"><p class="small">Gõ từ khóa và đổi chế độ. Thử: <code>giày</code>, <code>giay chay</code>, <code>chạy giày</code>, <code>nhẹ</code>, <code>%</code>, <code>"giày chạy"</code>, <code>giày -leo</code>, <code>giay chya</code>.</p>
+<div class="controls"><label>Từ khóa q<input id="sQ" value="giay chay" maxlength="100"></label><label>Cách tìm<select id="sMode"><option value="ilike">name ILIKE '%q%'</option><option value="fts">FTS 'simple' (name + description)</option><option value="ftsu" selected>FTS + unaccent + trọng số A/B</option><option value="trgm">pg_trgm word_similarity (tên)</option></select></label></div>
+<div class="chips" id="sPresets"></div>
+<div class="stategrid"><div class="statebox"><span class="eyebrow">SQL TƯƠNG ỨNG</span><pre id="sSql"></pre></div><div class="statebox"><span class="eyebrow">TRUY VẤN SAU CHUẨN HÓA / KẾ HOẠCH</span><pre id="sQuery"></pre></div></div>
+<p class="small" id="sSummary" aria-live="polite"></p><ul class="prod-list" id="sResults"></ul>
+<details><summary>Xem tsvector của từng sản phẩm (cột search_vector)</summary><div class="detailbody"><pre id="sVectors" class="mini" style="white-space:pre-wrap"></pre></div></details>
+<p class="small">Điểm xếp hạng trong mô phỏng là bản rút gọn của <code>ts_rank</code> (cộng trọng số A = 1.0, B = 0.4 cho mỗi lần khớp) để thấy được vì sao khớp trong tên đứng trước; giá trị thật của PostgreSQL khác nhưng thứ tự tương tự.</p></div></div>
+
+<h3>Truy vấn toàn văn</h3>
+<div class="codebox"><div class="codebar"><span>SQL</span><button class="copy" type="button">Sao chép</button></div><pre><code>SELECT to_tsvector('simple', 'Giày chạy bộ: GIÀY nhẹ!');
+-- 'bộ':3 'chạy':2 'giày':1,4 'nhẹ':5
+SELECT id, name FROM products
+WHERE to_tsvector('simple', concat_ws(' ', name, description))
+      @@ websearch_to_tsquery('simple', 'chạy bộ')
+ORDER BY id;
+-- 2 Áo khoác gió | 7 Giày chạy bộ</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th>Ô tìm kiếm nhận</th><th><code>websearch_to_tsquery</code> sinh ra</th></tr></thead><tbody><tr><td><code>giày chạy</code></td><td><code>'giày' &amp; 'chạy'</code> — có cả hai từ, thứ tự bất kỳ</td></tr><tr><td><code>"giày chạy"</code></td><td><code>'giày' &lt;-&gt; 'chạy'</code> — đúng cụm từ</td></tr><tr><td><code>giày &amp; | ! ( :</code></td><td><code>'giày'</code> — ký tự đặc biệt bị bỏ qua</td></tr></tbody></table></div>
+<div class="note">websearch_to_tsquery hiểu cú pháp của ô tìm kiếm và <strong>không báo lỗi với chuỗi bất kỳ</strong>, nên nhận được từ khóa trực tiếp từ người dùng.</div>
+<h3>Migration: cột tìm kiếm không dấu</h3>
+<div class="codebox"><div class="codebar"><span>db/migrations/20261203_add_product_search.mjs</span><button class="copy" type="button">Sao chép</button></div><pre><code>export async function up(knex) {
+  await knex.raw("create extension if not exists unaccent");
+  await knex.raw(`create or replace function immutable_unaccent(text)
+    returns text language sql immutable parallel safe strict
+    as $$ select public.unaccent('public.unaccent'::regdictionary, $1) $$`);
+  await knex.raw(`alter table products add column search_vector tsvector
+    generated always as (
+      setweight(to_tsvector('simple', immutable_unaccent(name)), 'A') ||
+      setweight(to_tsvector('simple',
+        immutable_unaccent(coalesce(description, ''))), 'B')
+    ) stored`);
+  await knex.raw(`create index products_search_idx
+    on products using gin (search_vector)`);
+}
+-- EXPLAIN ... WHERE search_vector @@ websearch_to_tsquery(...)
+-- -> Bitmap Index Scan on products_search_idx
+--      Index Cond: (search_vector @@ '''giay'' &amp; ''chay'''::tsquery)</code></pre></div>
+<div class="key-grid"><div class="panel"><strong>① Hàm bọc IMMUTABLE</strong><p><code>unaccent</code> gốc là STABLE nên không dùng được trong cột sinh và chỉ mục; hàm bọc khai báo IMMUTABLE để bỏ dấu cả văn bản lẫn từ khóa.</p></div><div class="panel"><strong>② Trọng số A/B</strong><p>Tên mang nhãn A, mô tả mang nhãn B, để xếp hạng ưu tiên khớp trong tên.</p></div><div class="panel"><strong>③ Cột sinh STORED + GIN</strong><p>PostgreSQL tự tính lại khi dữ liệu đổi; chỉ mục GIN ánh xạ mỗi lexeme đến danh sách dòng, EXPLAIN hiện <em>Bitmap Index Scan</em>.</p></div></div>
+<h3>Xếp hạng và đánh dấu từ khớp</h3>
+<ul><li><code>ts_rank</code> nhân điểm theo trọng số D, C, B, A = 0.1, 0.2, 0.4, 1.0, nên từ khớp trong tên (A) được điểm gấp 2,5 lần trong mô tả (B).</li><li><code>ts_headline</code> trả văn bản gốc (giữ dấu) kèm dấu đánh dấu và <strong>không lọc HTML</strong>, nên API trả dấu dạng văn bản <code>[[...]]</code> thay vì thẻ <code>&lt;mark&gt;</code>.</li></ul>
+<div class="codebox"><div class="codebar"><span>migration + src/models/product.model.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>// migration: cấu hình bỏ dấu dùng riêng cho ts_headline
+await knex.raw(`create text search configuration vn_unaccent (copy = simple)`);
+await knex.raw(`alter text search configuration vn_unaccent
+  alter mapping for word, hword, hword_part with unaccent, simple`);
+
+// model: "[[Giày]] [[chạy]] bộ"
+const TSQ = "websearch_to_tsquery('simple', immutable_unaccent(?))";
+const HL = `ts_headline('vn_unaccent', name, ${TSQ},
+  'StartSel=[[, StopSel=]]') as highlight`;
+const RANK = `ts_rank(search_vector, ${TSQ})`;
+
+function applyFilters(qb, { category, minPrice, maxPrice, q }) {
+  // category, minPrice, maxPrice: giữ nguyên như trước
+  if (q) qb.whereRaw(`search_vector @@ ${TSQ}`, [q]);
+}
+export async function findPage({ page, limit, sort, ...filters }) {
+  const base = db("products").modify(applyFilters, filters);
+  const [{ total }] = await base.clone().count({ total: "*" });
+  const rows = base.clone().select(PUBLIC_COLUMNS)
+    .limit(limit).offset((page - 1) * limit);
+  if (filters.q) rows.select(db.raw(HL, [filters.q]));
+  if (sort === "relevance")
+    rows.orderByRaw(`${RANK} desc, id desc`, [filters.q]);
+  else rows.orderBy(toOrderBy(sort));
+  return { rows: await rows, total: Number(total) };
+}</code></pre></div>
+<div class="note warn"><strong>An toàn:</strong> từ khóa luôn đi qua tham số <code>?</code>; các hằng <code>TSQ</code>, <code>HL</code>, <code>RANK</code> là SQL cố định, không chứa dữ liệu người dùng.</div>
+<div class="cols"><div class="panel"><h3>Hiển thị an toàn trong React</h3><div class="codebox" style="margin:0"><div class="codebar"><span>src/components/Highlight.jsx</span><button class="copy" type="button">Sao chép</button></div><pre><code>export function Highlight({ text }) {
+  const parts = text.split(/\[\[(.+?)\]\]/);
+  return &lt;&gt;{parts.map((p, i) =&gt;   // vị trí lẻ = từ khớp
+    i % 2 ? &lt;mark key={i}&gt;{p}&lt;/mark&gt; : p)}&lt;/&gt;;
+}</code></pre></div><p class="small">React tự thoát mọi chuỗi: dữ liệu từ CSDL luôn hiển thị dạng văn bản, chỉ thẻ <code>&lt;mark&gt;</code> do code React tạo mới là HTML. Không cần <code>dangerouslySetInnerHTML</code>.</p></div><div class="panel"><h3>Response của API</h3><div class="codebox" style="margin:0"><div class="codebar"><span>GET /api/v1/products?q=chay bo&amp;limit=2 → 200</span><button class="copy" type="button">Sao chép</button></div><pre><code>{"data":[
+  {"id":7,"name":"Giày chạy bộ","price":1290000,
+   "highlight":"Giày [[chạy]] [[bộ]]"},
+  {"id":2,"name":"Áo khoác gió",
+   "highlight":"Áo khoác gió"}],
+ "meta":{"page":1,"limit":2,"total":2,"totalPages":1}}</code></pre></div><p class="small">zod: <code>sort=relevance</code> cần <code>q</code>; truy vấn đếm và truy vấn dữ liệu dùng chung điều kiện nên <code>meta.total</code> luôn đúng; sắp theo ts_rank rồi theo id để thứ tự giữa các trang xác định.</p></div></div></section>
+
+<section id="suggest" class="chapter" data-title="Gợi ý, debounce & tìm gần đúng"><header class="section-head"><div><span class="eyebrow">04 / TÌM KIẾM <span class="source-tag">PDF tr. 9–11</span></span><h2>Gợi ý, debounce & tìm gần đúng</h2><p class="lede">Ô gợi ý gọi API theo từng phím gõ, nên phải tiết kiệm request và không để kết quả cũ ghi đè kết quả mới.</p></div><label class="mark"><input type="checkbox" data-complete="suggest"> Đã hiểu</label></header>
+<div class="cols"><div><div class="codebox" style="margin-top:0"><div class="codebar"><span>products.api.js · endpoint gợi ý</span><button class="copy" type="button">Sao chép</button></div><pre><code>export async function suggest(req, res) {
+  const { q } = parseQuery(suggestSchema, req.query); // 2-50 ký tự
+  const words = q.normalize("NFKD").replace(/[\p{M}\p{Lm}]/gu, "")
+    .match(/[\p{L}\p{N}]+/gu)?.slice(0, 5) ?? [];
+  const prefix = words.map((w) =&gt; `${w}:*A`).join(" &amp; "); // gia:*A
+  const data = words.length ? await Product.suggest(prefix) : [];
+  res.set("Cache-Control", "public, max-age=60").json({ data });
+}</code></pre></div></div><div class="panel"><ul><li><code>to_tsquery('simple', 'gia:*A')</code> khớp mọi lexeme <strong>bắt đầu bằng</strong> <code>gia</code> có nhãn A, nên chỉ tìm trong tên: Giày chạy bộ, Giày leo núi…</li><li>Chuỗi người dùng <strong>không</strong> đưa thẳng vào <code>to_tsquery</code> (dễ lỗi cú pháp); server chỉ giữ các từ gồm chữ và số, tối đa 5 từ.</li><li><code>Cache-Control: public, max-age=60</code>: gợi ý giống nhau cho mọi người, cache ngắn được.</li></ul></div></div>
+<div class="codebox"><div class="codebar"><span>src/hooks/useSuggestions.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>export function useSuggestions(q) {
+  const [items, setItems] = useState([]);
+  useEffect(() =&gt; {
+    if (q.trim().length &lt; 2) return;              // tối thiểu 2 ký tự
+    const ctrl = new AbortController();
+    const timer = setTimeout(() =&gt; {              // debounce 300 ms
+      fetch(`/api/v1/products/suggest?${new URLSearchParams({ q })}`,
+        { signal: ctrl.signal })
+        .then((r) =&gt; r.json()).then((b) =&gt; setItems(b.data ?? []))
+        .catch(() =&gt; {});        // AbortError: request cũ đã bị hủy
+    }, 300);
+    return () =&gt; { clearTimeout(timer); ctrl.abort(); };
+  }, [q]);
+  return q.trim().length &lt; 2 ? [] : items;
+}</code></pre></div>
+<div class="lab" id="debounceLab"><div class="lab-head"><h3>Phòng thí nghiệm: debounce + AbortController</h3><span class="pill">GÕ THẬT · MẠNG GIẢ LẬP</span></div><div class="lab-body"><p class="small">Gõ vào ô dưới như người dùng thật. Mỗi phím gõ chạy lại effect: cleanup hủy hẹn giờ và request trước. “Server” giả lập trả lời sau một độ trễ ngẫu nhiên.</p><div class="controls"><label>Ô tìm kiếm<input id="dbInput" placeholder="gõ thử: giày chạy" autocomplete="off"></label><label>Debounce<select id="dbDelay"><option value="0">0 ms (không debounce)</option><option value="300" selected>300 ms</option><option value="600">600 ms</option></select></label><label>Độ trễ server<select id="dbLatency"><option value="fast">100–300 ms</option><option value="slow" selected>200–900 ms</option></select></label><label class="check"><input type="checkbox" id="dbAbort" checked> Dùng AbortController</label></div><div class="two-num"><div><b id="dbKeys">0</b><small>lần đổi q</small></div><div><b id="dbSent">0</b><small>request đã gửi</small></div><div><b id="dbAborted">0</b><small>request bị hủy</small></div><div><b id="dbShown">—</b><small>gợi ý đang hiển thị cho q =</small></div></div><div class="actions"><button type="button" id="dbClear">Xóa nhật ký</button></div><ul class="loglist" id="dbLog" aria-live="polite"></ul><p class="small" id="dbVerdict"></p></div></div>
+<h3>Tìm gần đúng với pg_trgm</h3>
+<div class="cols"><div class="panel"><ul><li>Chuỗi được tách thành nhóm 3 ký tự (trigram); hai chuỗi chung càng nhiều trigram thì càng giống, nên <code>giay chya</code> vẫn gần “Giày chạy bộ”.</li><li><code>word_similarity</code> so từ khóa với đoạn giống nhất của văn bản; toán tử <code>&lt;%</code> lọc theo ngưỡng mặc định <strong>0.6</strong>.</li></ul></div><div class="codebox" style="margin:0"><div class="codebar"><span>SQL</span><button class="copy" type="button">Sao chép</button></div><pre><code>create extension if not exists pg_trgm;
+create index products_name_trgm_idx on products
+  using gin (immutable_unaccent(name) gin_trgm_ops);
+
+select name, word_similarity('giay chya',
+         immutable_unaccent(name)) s
+from products
+where 'giay chya' &lt;% immutable_unaccent(name) -- s &gt;= 0.6
+order by s desc, id;
+-- Giày chạy bộ | 0.70</code></pre></div></div>
+<div class="lab" id="trgmLab"><div class="lab-head"><h3>Máy tính trigram</h3><span class="pill">word_similarity XẤP XỈ</span></div><div class="lab-body"><div class="controls"><label>Từ khóa (gõ sai thử)<input id="tgA" value="giay chya"></label><label>Văn bản<input id="tgB" value="Giày chạy bộ"></label></div><div id="tgOut" class="output"></div></div></div>
+<h3>Khi nào cần công cụ chuyên dụng?</h3>
+<div class="tablewrap"><table><thead><tr><th></th><th>ILIKE</th><th>PostgreSQL FTS</th><th>Máy chủ tìm kiếm (Elasticsearch, Meilisearch)</th></tr></thead><tbody><tr><td>Đặc điểm</td><td>Khớp chuỗi con, phân biệt dấu, quét toàn bảng</td><td>Không thêm dịch vụ; dữ liệu cập nhật ngay trong transaction</td><td>Có sẵn sửa lỗi chính tả, facets, phân tán; cần đồng bộ dữ liệu</td></tr></tbody></table></div>
+<div class="note"><strong>Chốt ý:</strong> bắt đầu với PostgreSQL; chỉ thêm Elasticsearch hay Meilisearch khi yêu cầu <em>đo được</em> vượt quá khả năng của nó.</div></section>
+
+<section id="upload" class="chapter" data-title="multipart/form-data & multer"><header class="section-head"><div><span class="eyebrow">05 / UPLOAD FILE <span class="source-tag">PDF tr. 12–15</span></span><h2>multipart/form-data & multer</h2><p class="lede">JSON không có kiểu nhị phân; tệp cần một định dạng body khác và một middleware đọc được nó.</p></div><label class="mark"><input type="checkbox" data-complete="upload"> Đã hiểu</label></header>
+<div class="cols"><div class="panel"><h3>Vì sao cần multipart?</h3><ul><li>Base64 trong JSON: 3 byte thành 4 ký tự, body tăng khoảng <strong>33%</strong> và server phải giải mã trong bộ nhớ.</li><li><code>multipart/form-data</code> chia body thành nhiều phần ngăn bằng <em>boundary</em>; mỗi phần có header riêng và chứa byte gốc của tệp.</li><li><code>express.json()</code> và <code>express.urlencoded()</code> bỏ qua body multipart: <code>req.body</code> vẫn là undefined cho đến khi multer đọc.</li></ul></div><div class="panel"><h3>Ba cách đưa tệp lên</h3><table><tbody><tr><td><strong>multipart + multer</strong></td><td>Tệp đi trong request đến API; hợp với tệp vừa phải, API tự lưu.</td></tr><tr><td><strong>base64 trong JSON</strong></td><td>Chỉ hợp với tệp rất nhỏ.</td></tr><tr><td><strong>Presigned URL</strong></td><td>Trình duyệt gửi thẳng lên object storage bằng URL do API ký.</td></tr></tbody></table></div></div>
+<div class="codebox"><div class="codebar"><span>HTTP · cấu trúc request multipart</span><button class="copy" type="button">Sao chép</button></div><pre><code>POST /api/v1/products/1/image HTTP/1.1
+Content-Type: multipart/form-data; boundary=----formdata-undici-0953
+X-CSRF-Token: 9f3c…
+
+------formdata-undici-0953
+Content-Disposition: form-data; name="alt"
+
+Áo thun basic mặt trước
+------formdata-undici-0953
+Content-Disposition: form-data; name="image"; filename="ao-thun.png"
+Content-Type: image/png
+
+(70 byte nhị phân của ảnh PNG)
+------formdata-undici-0953--</code></pre></div>
+<div class="note danger"><code>filename</code> và <code>Content-Type</code> của từng phần do <strong>client khai báo</strong>, có thể bị giả mạo.</div>
+<h3>Cấu hình multer</h3>
+<div class="codebox"><div class="codebar"><span>src/middlewares/upload.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>export const IMAGE_EXT = { "image/jpeg": ".jpg",
+  "image/png": ".png", "image/webp": ".webp" };
+export const upload = multer({
+  storage: multer.diskStorage({
+    destination: `${UPLOAD_DIR}/products`,           // tạo khi khởi động
+    filename: (req, file, cb) =&gt;                      // tên do server sinh
+      cb(null, crypto.randomUUID() + IMAGE_EXT[file.mimetype]),
+  }),
+  limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 10 },
+  fileFilter(req, file, cb) {                          // lọc sơ bộ theo mimetype
+    if (IMAGE_EXT[file.mimetype]) return cb(null, true);
+    cb(new AppError(415, "Chỉ nhận ảnh JPEG, PNG hoặc WebP",
+      { code: "UNSUPPORTED_IMAGE_TYPE" }));
+  },
+});</code></pre></div>
+<div class="flow"><div><strong>① Lưu ở đâu</strong><small>Thư mục riêng, ngoài mã nguồn</small></div><div><strong>② Đặt tên gì</strong><small>UUID + đuôi theo loại tệp</small></div><div><strong>③ Nhận tệp nào</strong><small>Tối đa 2 MB; JPEG, PNG, WebP</small></div></div>
+<p><code>upload.single("image")</code> đặt tệp vào <code>req.file</code>, trường văn bản vào <code>req.body</code>; multer chỉ gắn vào <strong>route nhận tệp</strong>, không <code>app.use</code> toàn cục.</p>
+<h3>API upload ảnh sản phẩm</h3>
+<div class="codebox"><div class="codebar"><span>routes + controllers/api/uploads.api.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>apiRouter.post("/products/:id/image",
+  requireAuth, requireRole("admin"),                // 401, 403: chưa ghi tệp
+  upload.single("image"), Uploads.setProductImage);
+
+export async function setProductImage(req, res) {
+  if (!req.file)
+    throw new ValidationError({ image: ["Chưa chọn tệp ảnh"] });
+  const product = await Product.findById(req.params.id);
+  if (!product) throw new NotFoundError("Không tìm thấy sản phẩm");
+  const imageUrl = `/uploads/products/${req.file.filename}`;
+  await Product.updateImage(product.id, imageUrl);  // ghi CSDL trước
+  if (product.imageUrl) await removeUpload(product.imageUrl);
+  res.json({ data: { id: product.id, imageUrl } });
+}
+// HTTP/1.1 200 OK
+// {"data":{"id":7,"imageUrl":"/uploads/products/7f8e…a59.png"}}</code></pre></div>
+<div class="flow"><div><strong>Lưu ảnh mới</strong><small>multer ghi tệp tên ngẫu nhiên</small></div><div><strong>Cập nhật CSDL</strong><small>image_url mới vào products</small></div><div><strong>Xóa ảnh cũ</strong><small>chỉ sau khi cập nhật thành công</small></div></div>
+<ul><li>Migration <code>add_product_image</code> thêm cột <code>image_url</code> (null: chưa có ảnh); giá trị do server tạo từ <code>req.file.filename</code>, client không gửi được.</li><li>Ghi CSDL trước, xóa ảnh cũ sau: một lỗi CSDL không làm sản phẩm trỏ đến tệp đã bị xóa.</li></ul>
+<h3>Phía React: chọn tệp, xem trước, gửi FormData</h3>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>JSX · xem trước</span><button class="copy" type="button">Sao chép</button></div><pre><code>&lt;input type="file" accept="image/jpeg,image/png,image/webp"
+  onChange={(e) =&gt; setFile(e.target.files[0] ?? null)} /&gt;
+{file &amp;&amp; &lt;img src={preview} alt="Ảnh xem trước" /&gt;}
+
+useEffect(() =&gt; {
+  if (!file) return;
+  const url = URL.createObjectURL(file); // "blob:..."
+  setPreview(url);
+  return () =&gt; URL.revokeObjectURL(url); // giải phóng
+}, [file]);</code></pre></div><div class="codebox" style="margin:0"><div class="codebar"><span>JS · gửi tệp</span><button class="copy" type="button">Sao chép</button></div><pre><code>async function save() {
+  const body = new FormData();
+  body.append("image", file);       // trùng upload.single
+  const res = await fetch(`/api/v1/products/${productId}/image`, {
+    method: "POST", body,           // không đặt Content-Type
+    headers: { "X-CSRF-Token": csrfToken } });
+  const json = await res.json();
+  if (!res.ok)
+    return setError(json.errors?.image?.[0] ?? json.detail);
+  onSaved(json.data.imageUrl);
+}</code></pre></div></div>
+<ul><li><code>accept</code> chỉ lọc hộp thoại chọn tệp, <strong>không phải</strong> kiểm tra bảo mật.</li><li>Không tự đặt <code>Content-Type</code>: fetch tự thêm boundary; header đặt tay thiếu boundary nên server không tách được các phần.</li><li>Tên trường <code>"image"</code> phải trùng <code>upload.single("image")</code>; tên khác nhận 400.</li><li>Lỗi Problem Details: <code>errors.image</code> khi 422, <code>detail</code> khi 413, 415.</li></ul>
+<div class="lab" id="mpLab"><div class="lab-head"><h3>Phòng thí nghiệm: nhìn tận mắt FormData (trình duyệt của bạn)</h3><span class="pill">KHÔNG GỬI ĐI ĐÂU</span></div><div class="lab-body"><p class="small">Chọn một tệp bất kỳ. Trang này đọc vài byte đầu của tệp ngay trên máy bạn để so sánh loại client khai báo (<code>file.type</code>, đuôi tên) với loại thật đoán từ magic bytes. Tệp không rời khỏi trình duyệt.</p><div class="controls"><label>Chọn tệp<input type="file" id="mpFile"></label></div><div class="output" id="mpOut">Chưa chọn tệp.</div></div></div></section>
+
+<section id="upload-safety" class="chapter" data-title="Lỗi, an toàn & phục vụ tệp"><header class="section-head"><div><span class="eyebrow">06 / UPLOAD FILE <span class="source-tag">PDF tr. 16–20</span></span><h2>Lỗi, an toàn & phục vụ tệp</h2><p class="lede">Mỗi tầng có thể từ chối request. Câu hỏi quan trọng: tầng đó đã ghi tệp xuống đĩa chưa, và ai dọn nó?</p></div><label class="mark"><input type="checkbox" data-complete="upload-safety"> Đã hiểu</label></header>
+<div class="tablewrap"><table><thead><tr><th>Tình huống</th><th>Nơi phát hiện</th><th>Response</th></tr></thead><tbody><tr><td>Tệp lớn hơn 2 MB</td><td>multer: <code>LIMIT_FILE_SIZE</code></td><td>413</td></tr><tr><td>Hai tệp, sai tên trường</td><td>multer: <code>LIMIT_FILE_COUNT</code>, <code>LIMIT_UNEXPECTED_FILE</code></td><td>400</td></tr><tr><td>Không phải JPEG, PNG, WebP</td><td>fileFilter: <code>AppError(415)</code></td><td>415</td></tr><tr><td>Không gửi tệp</td><td>controller: <code>ValidationError</code></td><td>422</td></tr><tr><td>Sản phẩm không tồn tại, lỗi CSDL</td><td>controller, model</td><td>404, 500; xóa tệp đã ghi</td></tr></tbody></table></div>
+<div class="note warn"><code>MulterError</code> không có <code>status</code>: thiếu nhánh ánh xạ thì <code>normalize</code> trả 500 cho một lỗi do client gây ra.</div>
+<div class="codebox"><div class="codebar"><span>error-handler.js + upload.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>// error-handler.js: thêm vào normalize(err)
+if (err instanceof multer.MulterError) {
+  const status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+  return new AppError(status, MULTER_MESSAGES[err.code]
+    ?? "Dữ liệu upload không hợp lệ", { code: err.code });
+}
+// upload.js: xóa tệp đã ghi khi bước sau phát sinh lỗi
+export const withUploadCleanup = (handler) =&gt; async (req, res) =&gt; {
+  try {
+    await handler(req, res);
+  } catch (err) {
+    if (req.file) await fs.unlink(req.file.path).catch(() =&gt; {});
+    throw err;                       // errorHandler xử lý tiếp
+  }
+};
+// route: upload.single("image"), withUploadCleanup(Uploads.setProductImage)</code></pre></div>
+<h3>Bốn lớp kiểm soát an toàn</h3>
+<div class="key-grid"><div class="panel"><strong>Giới hạn dung lượng</strong><p><code>limits.fileSize</code>, <code>limits.files</code> và <code>apiLimiter</code> ngăn tệp lớn, nhiều tệp làm đầy đĩa.</p></div><div class="panel"><strong>Kiểm tra magic bytes</strong><p><code>file-type</code> đọc nội dung tệp; loại thực tế phải khớp loại client đã khai.</p></div><div class="panel"><strong>Tên tệp ngẫu nhiên</strong><p><code>randomUUID()</code> + đuôi theo loại; <code>originalname</code> chỉ để hiển thị.</p></div><div class="panel"><strong>Không nhận SVG, HTML</strong><p>Các tệp này chứa được script chạy trong origin của API; helmet đặt <code>nosniff</code>.</p></div><div class="panel"><strong>Ngoài mã nguồn</strong><p><code>uploads/</code> nằm ngoài <code>src/</code> và trong <code>.gitignore</code>.</p></div><div class="panel"><strong>Bỏ metadata</strong><p><code>sharp</code> xử lý lại ảnh, bỏ thông tin GPS trong EXIF.</p></div></div>
+<div class="codebox"><div class="codebar"><span>verifyImages · magic bytes</span><button class="copy" type="button">Sao chép</button></div><pre><code>import { fileTypeFromFile } from "file-type";
+export async function verifyImages(req, res, next) {
+  const files = req.file ? [req.file] : (req.files ?? []);
+  for (const f of files) {
+    const type = await fileTypeFromFile(f.path);    // magic bytes
+    if (type?.mime === f.mimetype) continue;
+    await Promise.allSettled(files.map((x) =&gt; fs.unlink(x.path)));
+    throw new AppError(415, "Nội dung tệp không phải ảnh hợp lệ",
+      { code: "UNSUPPORTED_IMAGE_TYPE" });
+  }
+  next();
+}
+// route: ..., upload.single("image"), verifyImages, setProductImage</code></pre></div>
+
+<div class="lab" id="upLab"><div class="lab-head"><h3>Phòng thí nghiệm: request upload đi qua từng tầng</h3><span class="pill">MÔ PHỎNG PIPELINE</span></div><div class="lab-body"><p class="small">Chỉnh request, dự đoán mã trạng thái và số phận tệp trên đĩa, rồi bấm Gửi.</p>
+<div class="controls"><label>Người gửi<select id="upUser"><option value="guest">Chưa đăng nhập</option><option value="customer">customer</option><option value="admin" selected>admin</option></select></label><label>Tên trường<select id="upField"><option value="image" selected>image</option><option value="avatar">avatar</option></select></label><label>Số tệp<select id="upCount"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label><label>Content-Type khai báo<select id="upDeclared"><option value="image/png" selected>image/png</option><option value="image/jpeg">image/jpeg</option><option value="image/svg+xml">image/svg+xml</option><option value="application/pdf">application/pdf</option></select></label></div>
+<div class="controls"><label>Nội dung thật (magic bytes)<select id="upActual"><option value="image/png" selected>PNG (89 50 4E 47)</option><option value="image/jpeg">JPEG (FF D8 FF)</option><option value="text/html">HTML có &lt;script&gt;</option></select></label><label>Kích thước<select id="upSize"><option value="0.4">0,4 MB</option><option value="1.9" selected>1,9 MB</option><option value="2.5">2,5 MB</option></select></label><label>Sản phẩm<select id="upProduct"><option value="old" selected>id 7, đã có ảnh cũ</option><option value="noimg">id 8, chưa có ảnh</option><option value="missing">id 999 (không tồn tại)</option></select></label><label>CSDL<select id="upDb"><option value="ok" selected>bình thường</option><option value="down">lỗi khi updateImage</option></select></label></div>
+<div class="controls"><label class="check"><input type="checkbox" id="upVerify" checked> verifyImages</label><label class="check"><input type="checkbox" id="upCleanup" checked> withUploadCleanup</label><label class="check"><input type="checkbox" id="upMap" checked> Ánh xạ MulterError</label></div>
+<div class="actions"><button type="button" class="primary" id="upRun">Gửi request</button></div>
+<div class="flow" id="upFlow"></div><div class="output" id="upOut" aria-live="polite"></div></div></div>
+
+<h3>Phục vụ tệp: công khai và riêng tư</h3>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>Ảnh công khai</span><button class="copy" type="button">Sao chép</button></div><pre><code>app.use(helmet());                   // nosniff
+app.use("/uploads", express.static(UPLOAD_DIR, {
+  maxAge: "365d", immutable: true,
+  fallthrough: false,                // không có tệp → 404
+  index: false,                      // không liệt kê thư mục
+}));</code></pre></div><div class="codebox" style="margin:0"><div class="codebar"><span>Tệp riêng tư · GET /api/v1/orders/:id/invoice</span><button class="copy" type="button">Sao chép</button></div><pre><code>export async function invoice(req, res) {   // requireAuth
+  const id = Number(req.params.id);
+  const order = await Order.findByIdForUser(id, req.user.id);
+  if (!order?.invoiceFile)
+    throw new NotFoundError("Không tìm thấy hóa đơn");
+  res.set("Cache-Control", "private, no-store");
+  res.download(order.invoiceFile, `hoa-don-${order.id}.pdf`,
+    { root: PRIVATE_DIR });  // Content-Disposition: attachment
+}</code></pre></div></div>
+<ul><li>Tên tệp là UUID, thay ảnh nghĩa là tạo tên mới, nên trình duyệt được phép cache <strong>một năm</strong> (<code>immutable</code>).</li><li>CSDL lưu URL tương đối <code>/uploads/products/&lt;uuid&gt;.png</code>: đổi tên miền hay chuyển sang CDN không phải sửa dữ liệu.</li><li><code>PRIVATE_DIR</code> không được phục vụ tĩnh; mỗi lần tải đều qua <code>requireAuth</code> và điều kiện chủ sở hữu (chống IDOR).</li><li><code>attachment</code> buộc trình duyệt tải về thay vì mở trong origin ứng dụng; tùy chọn <code>root</code> từ chối đường dẫn có <code>../</code>.</li></ul>
+<h3>Nhiều tệp & transaction</h3>
+<div class="cols"><div class="panel"><p><strong>upload.array("images", 5)</strong>: nhiều tệp cùng một trường → mảng <code>req.files</code>.</p><p><strong>upload.fields([...])</strong>: nhiều trường với <code>maxCount</code> riêng → <code>req.files.image[0]</code>, <code>req.files.gallery</code>.</p><p class="small">Vượt <code>limits.files</code> báo LIMIT_FILE_COUNT, vượt <code>maxCount</code> của trường báo LIMIT_UNEXPECTED_FILE; cả hai thành 400. Bảng mới <code>product_images(id, product_id, url, position)</code>: khóa ngoại ON DELETE CASCADE, UNIQUE (product_id, position).</p></div><div class="codebox" style="margin:0"><div class="codebar"><span>addImages</span><button class="copy" type="button">Sao chép</button></div><pre><code>export async function addImages(req, res) {
+  const files = req.files ?? [];
+  try {
+    const rows = await db.transaction(async (trx) =&gt; {
+      const p = await trx("products").where({ id: req.params.id })
+        .forUpdate().first("id");
+      if (!p) throw new NotFoundError("Không tìm thấy sản phẩm");
+      // ... max(position), insert(...).returning(...)
+    });
+    res.status(201).json({ data: rows });
+  } catch (err) {
+    await Promise.allSettled(files.map((f) =&gt; fs.unlink(f.path)));
+    throw err;                 // 404, lỗi CSDL → errorHandler
+  }
+}</code></pre></div></div>
+<div class="note"><strong>ROLLBACK chỉ hủy các dòng trong PostgreSQL.</strong> Tệp trên đĩa nằm ngoài transaction, nên code phải tự xóa tệp trong <code>catch</code>.</div>
+<h3>Đĩa cục bộ hay object storage?</h3>
+<div class="tablewrap"><table><thead><tr><th></th><th>Đĩa cục bộ, volume</th><th>Object storage + CDN</th></tr></thead><tbody><tr><td>Nhiều instance</td><td>Ảnh chỉ có ở instance đã nhận; nơi khác 404</td><td>Dùng chung bucket</td></tr><tr><td>Tạo lại container</td><td>Mất tệp nếu không có volume</td><td>Không ảnh hưởng</td></tr><tr><td>Phục vụ ảnh</td><td>API trả mọi ảnh</td><td>CDN trả ảnh gần người dùng</td></tr><tr><td>Chi phí</td><td>Không cần dịch vụ ngoài; tự sao lưu</td><td>Phí lưu trữ, băng thông; quản lý khóa</td></tr></tbody></table></div>
+<p><strong>Presigned URL:</strong> API vẫn quyết định ai được tải lên, sinh key và thời hạn của URL, rồi kiểm tra lại đối tượng trước khi lưu key. API không giữ tệp trên đĩa thì dễ chạy nhiều bản sao: phiên trong PostgreSQL, tệp trong object storage. Chạy Docker trên một máy thì dùng volume <code>uploads</code>.</p></section>
+
+<section id="realtime" class="chapter" data-title="Pull vs push: bốn kỹ thuật realtime"><header class="section-head"><div><span class="eyebrow">07 / THỜI GIAN THỰC <span class="source-tag">PDF tr. 21–23</span></span><h2>Pull vs push: bốn kỹ thuật realtime</h2><p class="lede">Trong HTTP, client luôn gửi trước. Khi trạng thái đơn đổi, server không có request nào để trả lời.</p></div><label class="mark"><input type="checkbox" data-complete="realtime"> Đã hiểu</label></header>
+<div class="tablewrap"><table><thead><tr><th>Tình huống</th><th>Ví dụ</th><th>Độ trễ chấp nhận</th></tr></thead><tbody><tr><td>Trạng thái đơn</td><td>paid → shipping</td><td>vài giây đến vài chục giây</td></tr><tr><td>Thông báo, tồn kho</td><td>Sản phẩm còn hàng trở lại</td><td>vài giây</td></tr><tr><td>Bảng điều khiển</td><td>Số đơn mới, doanh thu theo phút</td><td>vài giây</td></tr><tr><td>Chat</td><td>Khách hàng ↔ nhân viên</td><td>dưới 1 giây</td></tr><tr><td>Soạn thảo cộng tác</td><td>Nhiều người sửa một tài liệu</td><td>vài chục đến vài trăm ms</td></tr></tbody></table></div>
+<div class="cols"><div class="panel"><h3>Pull (lấy về)</h3><p>Client chủ động gửi request kiểm tra định kỳ: <strong>short polling</strong>, <strong>long polling</strong>.</p></div><div class="panel"><h3>Push (gửi chủ động)</h3><p>Server gửi ngay khi có sự kiện, cần một kết nối giữ mở sẵn: <strong>SSE</strong> (một chiều), <strong>WebSocket</strong> (hai chiều).</p></div></div>
+<p class="small">Long polling nằm giữa hai nhóm: server giữ request đến khi có sự kiện nên phản hồi gần như tức thì, nhưng request vẫn do client gửi.</p>
+<div class="tablewrap"><table><thead><tr><th>Kỹ thuật</th><th>Chiều dữ liệu</th><th>Giao thức, kết nối</th><th>Độ trễ khi có sự kiện</th></tr></thead><tbody><tr><td>Short polling</td><td>Client hỏi, server trả lời</td><td>HTTP thường, mỗi lần một request ngắn</td><td>Tối đa bằng chu kỳ polling</td></tr><tr><td>Long polling</td><td>Như trên, server giữ request đến khi có sự kiện</td><td>HTTP thường, request kéo dài đến timeout</td><td>Gần tức thì</td></tr><tr><td>SSE</td><td>Server → client</td><td>Một response <code>text/event-stream</code> giữ mở lâu</td><td>Gần tức thì</td></tr><tr><td>WebSocket</td><td>Hai chiều (full-duplex)</td><td>Bắt tay HTTP Upgrade, sau đó giao thức WebSocket</td><td>Gần tức thì</td></tr></tbody></table></div>
+<p class="small">Càng xuống cuối bảng, độ trễ càng thấp nhưng server càng phải giữ nhiều kết nối mở. WebRTC (ngang hàng: âm thanh, video) và WebTransport (HTTP/3) là kỹ thuật nâng cao hơn.</p>
+<div class="lab" id="rtLab"><div class="lab-head"><h3>Phòng thí nghiệm: 60 giây của một khách hàng</h3><span class="pill">DÒNG THỜI GIAN</span></div><div class="lab-body"><p class="small">Vạch đỏ là lúc trạng thái đơn đổi ở server; chấm xanh là lúc client biết. Ô xanh dương là request HTTP, dải xanh lá là kết nối giữ mở.</p><div class="controls"><label>Chu kỳ short polling<select id="rtInt"><option value="1">1 giây</option><option value="5" selected>5 giây</option><option value="15">15 giây</option></select></label><label>Thời điểm sự kiện (giây, cách nhau dấu phẩy)<input id="rtEvents" value="7, 8.5, 33, 51"></label><button type="button" id="rtRandom">Sự kiện ngẫu nhiên</button></div><div class="timeline" id="rtTimeline"></div>
+<h4>Tải server với N client đang mở trang (short polling)</h4><div class="controls"><label>Số client<input type="number" id="rtN" value="10000" min="1" max="10000000"></label><label>Chu kỳ (giây)<input type="number" id="rtP" value="5" min="1" max="600"></label></div><div class="two-num"><div><b id="rtRps">2000</b><small>request/giây đến server</small></div><div><b id="rtAvg">2,5 s</b><small>độ trễ trung bình</small></div><div><b id="rtMax">5 s</b><small>độ trễ tối đa</small></div></div></div></div></section>
+
+<section id="polling" class="chapter" data-title="Short polling & long polling"><header class="section-head"><div><span class="eyebrow">08 / THỜI GIAN THỰC <span class="source-tag">PDF tr. 23–27</span></span><h2>Short polling & long polling</h2><p class="lede">Cách đơn giản nhất thường đủ dùng, miễn là giảm được chi phí mỗi lần hỏi.</p></div><label class="mark"><input type="checkbox" data-complete="polling"> Đã hiểu</label></header>
+<div class="key-grid"><div class="panel"><strong>ETag và 304</strong><p>Dữ liệu không đổi thì server trả 304, response không có body.</p></div><div class="panel"><strong>Tham số ?since=</strong><p>Client gửi thời điểm hoặc id cuối đã nhận, server chỉ trả phần thay đổi.</p></div><div class="panel"><strong>Tab bị ẩn</strong><p>Không gửi khi tab ẩn; hẹn lần sau <em>sau khi</em> lần trước xong (setTimeout, không setInterval).</p></div></div>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>vòng polling an toàn</span><button class="copy" type="button">Sao chép</button></div><pre><code>async function tick() {
+  if (document.visibilityState === "visible") {
+    await refresh().catch(() =&gt; {}); // lỗi mạng: thử lần sau
+  }
+  setTimeout(tick, 5000);           // không dùng setInterval
+}
+tick();</code></pre></div><div class="codebox" style="margin:0"><div class="codebar"><span>model · GET /api/v1/orders/:id/status</span><button class="copy" type="button">Sao chép</button></div><pre><code>export const findStatusForUser = (id, userId) =&gt; db("orders")
+  .where({ id, user_id: userId })        // chỉ đơn của chủ
+  .first("status", { updatedAt: "updated_at" });
+// không thấy → 404; có → { data: { status, updatedAt } }</code></pre></div></div>
+<div class="codebox"><div class="codebar"><span>useOrderStatus.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>export function useOrderStatus(id, ms = 5000) {
+  const [order, setOrder] = useState(null);
+  useEffect(() =&gt; {
+    const ctrl = new AbortController(); let timer;
+    const poll = async () =&gt; {
+      try {
+        const res = await fetch(`/api/v1/orders/${id}/status`,
+          { signal: ctrl.signal });
+        const { data } = res.ok ? await res.json() : {};
+        if (data) setOrder(data);
+        if (["delivered", "cancelled"].includes(data?.status)) return; // trạng thái cuối: dừng
+      } catch { if (ctrl.signal.aborted) return; }  // đã cleanup
+      timer = setTimeout(poll, ms);                 // hẹn lần sau khi lần trước xong
+    };
+    poll();
+    return () =&gt; { ctrl.abort(); clearTimeout(timer); };  // unmount
+  }, [id, ms]);
+  return order;
+}   // TanStack Query có sẵn refetchInterval</code></pre></div>
+<h3>Long polling: con trỏ <code>after</code></h3>
+<div class="codebox"><div class="codebar"><span>HTTP</span><button class="copy" type="button">Sao chép</button></div><pre><code>GET /api/v1/notifications/wait?after=41   → server giữ request
+200 {"data":[{"id":42,"orderId":101,"status":"shipping"}]}
+GET /api/v1/notifications/wait?after=42   → 25 s không có sự kiện
+204 No Content
+GET /api/v1/notifications/wait?after=42   → gửi lại ngay</code></pre></div>
+<p>Sự kiện xảy ra <em>giữa hai request</em> vẫn được lưu với id tăng dần; request sau có <code>after</code> nhỏ hơn id đó nên nhận ngay, <strong>không mất sự kiện</strong>.</p>
+<div class="codebox"><div class="codebar"><span>waitNotifications · Express</span><button class="copy" type="button">Sao chép</button></div><pre><code>export async function waitNotifications(req, res, next) {
+  const userId = req.user.id;                   // sau requireAuth
+  const { after } = parseQuery(waitQuerySchema, req.query);
+  const check = async () =&gt; {
+    const items = await Notification.listAfter(userId, after);
+    if (!items.length || res.headersSent) return;
+    stop(); res.json({ data: items });
+  };
+  const onEvent = (n) =&gt; n.userId === userId &amp;&amp; check().catch(next);
+  const timer = setTimeout(() =&gt; {
+    stop(); res.status(204).end();              // 25 s, không có gì mới
+  }, 25_000);
+  const stop = () =&gt; {
+    clearTimeout(timer); events.off("order-status", onEvent);
+  };
+  events.on("order-status", onEvent);           // events: EventEmitter dùng chung
+  req.on("close", stop);                        // client ngắt kết nối
+  await check();                                // có sẵn: trả về ngay
+}</code></pre></div>
+<div class="cols"><div class="panel"><h3>Bốn cách kết thúc request chờ</h3><ol><li>Đã có thông báo id &gt; after: trả 200 ngay.</li><li>Sự kiện của đúng người dùng đến: đọc lại CSDL theo after, trả 200.</li><li>Hết 25 giây: trả 204; client gửi lại ngay với cùng after.</li><li>Client đóng kết nối: hủy timer và listener, tránh rò rỉ bộ nhớ.</li></ol></div><div class="panel"><h3>Chi phí & giới hạn</h3><p>Mỗi client đang chờ chiếm một kết nối TCP và một listener trong bộ nhớ; <strong>không giữ kết nối CSDL trong lúc chờ</strong>.</p><p>Thời gian chờ phải ngắn hơn timeout của reverse proxy (nginx <code>proxy_read_timeout</code> mặc định 60 giây).</p><p class="small">Sự kiện chỉ là tín hiệu “có thay đổi”; dữ liệu luôn đọc từ CSDL theo after.</p></div></div></section>
+
+<section id="sse" class="chapter" data-title="Server-Sent Events"><header class="section-head"><div><span class="eyebrow">09 / THỜI GIAN THỰC <span class="source-tag">PDF tr. 27–30</span></span><h2>Server-Sent Events</h2><p class="lede">Một GET bình thường, một response không bao giờ kết thúc, mỗi sự kiện là vài dòng văn bản.</p></div><label class="mark"><input type="checkbox" data-complete="sse"> Đã hiểu</label></header>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>HTTP response</span><button class="copy" type="button">Sao chép</button></div><pre><code>HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-cache
+
+retry: 5000
+
+: ping
+
+id: 42
+event: order-status
+data: {"orderId":101,"status":"shipping"}
+</code></pre></div><div class="tablewrap" style="margin:0"><table><thead><tr><th>Dòng</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>data:</code></td><td>Nội dung sự kiện (nhiều dòng data được nối bằng xuống dòng)</td></tr><tr><td><code>event:</code></td><td>Tên sự kiện; thiếu thì là <code>message</code></td></tr><tr><td><code>id:</code></td><td>Id sự kiện, trình duyệt nhớ làm “id cuối cùng”</td></tr><tr><td><code>retry:</code></td><td>Thời gian chờ (ms) trước khi kết nối lại</td></tr><tr><td><code>:</code> đầu dòng</td><td>Chú thích, bị bỏ qua; dùng làm heartbeat</td></tr><tr><td>dòng trống</td><td>Kết thúc một sự kiện</td></tr></tbody></table></div></div>
+<div class="key-grid" style="margin-top:18px"><div class="panel"><strong>Một chiều</strong><p>Server → client; client gửi dữ liệu bằng fetch thông thường.</p></div><div class="panel"><strong>Tự kết nối lại</strong><p>EventSource gửi <code>Last-Event-ID</code> để server gửi bù sự kiện chưa nhận.</p></div><div class="panel"><strong>Request HTTP</strong><p>Văn bản UTF-8 (thường JSON); dùng cookie, session, CORS như mọi request.</p></div></div>
+<p class="small">Với HTTP/1.1 trình duyệt chỉ mở khoảng 6 kết nối mỗi domain, dùng chung giữa các tab; HTTP/2 cho nhiều stream trên một kết nối (thường từ 100).</p>
+<div class="lab" id="sseLab"><div class="lab-head"><h3>Phòng thí nghiệm: trình phân tích luồng text/event-stream</h3><span class="pill">THEO ĐẶC TẢ HTML</span></div><div class="lab-body"><p class="small">Sửa luồng bên trái như server sẽ <code>res.write()</code>. Bên phải là những gì EventSource thực sự phát ra. Thử bỏ dòng trống, thêm hai dòng <code>data:</code>, xóa <code>event:</code>.</p><div class="cols"><textarea id="sseIn" rows="14" spellcheck="false" style="font:13px/1.6 ui-monospace,monospace;width:100%">retry: 5000
+
+: ping
+
+id: 41
+event: order-status
+data: {"orderId":101,"status":"paid"}
+
+id: 42
+event: order-status
+data: {"orderId":101,"status":"shipping"}
+
+data: dòng 1
+data: dòng 2
+
+id: 43
+data: {"chưa kết thúc": true}</textarea><div class="output" id="sseOut"></div></div></div></div>
+<div class="codebox"><div class="codebar"><span>Express · endpoint stream</span><button class="copy" type="button">Sao chép</button></div><pre><code>const clients = new Map();                       // userId → Set&lt;res&gt;
+const send = (res, n) =&gt; res.write(
+  `id: ${n.id}\nevent: order-status\ndata: ${JSON.stringify(n)}\n\n`);
+events.on("order-status", (n) =&gt;
+  clients.get(n.userId)?.forEach((res) =&gt; send(res, n)));
+
+export async function stream(req, res) {          // route có requireAuth
+  const userId = req.user.id;
+  res.set({ "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
+  res.flushHeaders();                             // gửi header ngay
+  res.write("retry: 5000\n\n");
+  const set = clients.get(userId) ?? new Set();
+  clients.set(userId, set.add(res));
+  const ping = setInterval(() =&gt; res.write(": ping\n\n"), 20_000);
+  req.on("close", () =&gt; {
+    clearInterval(ping); set.delete(res);
+    if (!set.size) clients.delete(userId);
+  });
+  const last = Number(req.get("Last-Event-ID"));  // kết nối lại
+  if (last &gt; 0) (await Notification.listAfter(userId, last))
+    .forEach((n) =&gt; send(res, n));
+}   // không bao giờ gọi res.end(); mỗi sự kiện chỉ là res.write()</code></pre></div>
+<div class="key-grid"><div class="panel"><strong>Theo người dùng</strong><p>Map userId → Set response, vì một người mở nhiều tab.</p></div><div class="panel"><strong>Không buffer</strong><p><code>flushHeaders()</code> gửi header ngay; <code>X-Accel-Buffering: no</code> cho nginx.</p></div><div class="panel"><strong>Heartbeat 20 s + xử lý close</strong><p><code>: ping</code> giữ kết nối qua proxy; close thì hủy interval, xóa response khỏi Map. Thiếu bước này bộ nhớ tăng dần.</p></div></div>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>useOrderNotifications.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>export function useOrderNotifications(onStatus) {
+  const handler = useRef(onStatus);
+  useEffect(() =&gt; { handler.current = onStatus; });
+  useEffect(() =&gt; {
+    const es = new EventSource("/api/v1/notifications/stream");
+    es.addEventListener("order-status", (e) =&gt;
+      handler.current(JSON.parse(e.data)));
+    es.onerror = () =&gt; {      // mất kết nối: tự kết nối lại
+      if (es.readyState === EventSource.CLOSED) // 401
+        console.warn("SSE dừng, không tự kết nối lại");
+    };
+    return () =&gt; es.close();  // rời layout: đóng
+  }, []);
+}</code></pre></div><div class="codebox" style="margin:0"><div class="codebar"><span>AccountLayout.jsx</span><button class="copy" type="button">Sao chép</button></div><pre><code>export default function AccountLayout() {
+  const dispatch = useDispatch();
+  useOrderNotifications((n) =&gt;
+    dispatch(orderStatusChanged(n)));
+  return &lt;Outlet /&gt;;
+}</code></pre></div></div>
+<ul><li><code>useRef</code> giữ hàm xử lý mới nhất, nên effect chỉ chạy một lần, không mở lại kết nối.</li><li><code>onerror</code>: trạng thái CONNECTING thì trình duyệt tự thử lại; CLOSED (ví dụ 401) thì ứng dụng tự xử lý.</li><li><strong>Một kết nối mỗi tab:</strong> gọi hook một lần ở layout, các trang đọc trạng thái từ Redux; gọi ở từng component sẽ mở nhiều kết nối.</li><li>Cookie <code>sid</code> được gửi tự động vì cùng origin (Vite proxy <code>/api</code> ở dev).</li></ul></section>
+
+<section id="websocket" class="chapter" data-title="WebSocket & Socket.IO"><header class="section-head"><div><span class="eyebrow">10 / THỜI GIAN THỰC <span class="source-tag">PDF tr. 30–37</span></span><h2>WebSocket & Socket.IO</h2><p class="lede">Kênh hai chiều lâu dài trên một kết nối TCP, bắt đầu bằng một request HTTP xin “nâng cấp”.</p></div><label class="mark"><input type="checkbox" data-complete="websocket"> Đã hiểu</label></header>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>Bắt tay (RFC 6455)</span><button class="copy" type="button">Sao chép</button></div><pre><code>GET /ws HTTP/1.1
+Host: shop.example.com
+Upgrade: websocket
+Connection: Upgrade
+Origin: https://shop.example.com
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+
+HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</code></pre></div><div class="panel"><ul><li>Server đồng ý bằng <strong>101 Switching Protocols</strong>.</li><li><code>Sec-WebSocket-Key/Accept</code> chỉ xác nhận server hiểu giao thức, <strong>không</strong> dùng để xác thực người dùng.</li><li>Full-duplex: hai bên gửi bất kỳ lúc nào, không cần request mới.</li><li>Frame thay request/response; header frame chỉ 2–14 byte.</li><li><code>wss://</code> chạy trên TLS, bắt buộc khi trang dùng HTTPS.</li><li>API WebSocket của trình duyệt <strong>không tự kết nối lại</strong> và <strong>không đặt được header tùy ý</strong>: xác thực bằng cookie cùng origin.</li></ul></div></div>
+<div class="codebox"><div class="codebar"><span>server WebSocket (gói ws) + heartbeat</span><button class="copy" type="button">Sao chép</button></div><pre><code>const Chat = z.object({ type: z.literal("chat"),
+  text: z.string().trim().min(1).max(500) });
+export const broadcast = (wss, data) =&gt;
+  wss.clients.forEach((c) =&gt; c.readyState === WebSocket.OPEN
+    &amp;&amp; c.send(JSON.stringify(data)));
+export function attachWs(server) {          // server = app.listen(...), không phải app
+  const wss = new WebSocketServer({ server, path: "/ws" });
+  wss.on("connection", (ws) =&gt; {
+    ws.isAlive = true;
+    ws.on("pong", () =&gt; (ws.isAlive = true));
+    ws.on("error", console.warn)              // bắt buộc: thiếu thì cả tiến trình dừng
+      .on("message", (raw) =&gt; {
+        const r = Chat.safeParse(parseJson(raw)); // dữ liệu không tin cậy
+        if (!r.success) return ws.send('{"type":"error"}');
+        broadcast(wss, { ...r.data, at: Date.now() });
+      });
+  });
+  const hb = setInterval(() =&gt; wss.clients.forEach((ws) =&gt; {
+    if (!ws.isAlive) return ws.terminate();  // không trả pong: giải phóng
+    ws.isAlive = false; ws.ping();
+  }), 30_000);
+  wss.on("close", () =&gt; clearInterval(hb));
+}</code></pre></div>
+<div class="codebox"><div class="codebar"><span>client React · kết nối lại có backoff + jitter</span><button class="copy" type="button">Sao chép</button></div><pre><code>const wsRef = useRef(null);
+useEffect(() =&gt; {
+  const url = location.origin.replace(/^http/, "ws") + "/ws";
+  let attempt = 0, timer, stopped = false;
+  const connect = () =&gt; {
+    const ws = (wsRef.current = new WebSocket(url));
+    ws.onopen = () =&gt; { attempt = 0; };
+    ws.onmessage = (e) =&gt; dispatch(JSON.parse(e.data));
+    ws.onclose = () =&gt; {
+      if (stopped) return;                     // cleanup đã đóng: dừng
+      const max = Math.min(30_000, 1000 * 2 ** attempt++);
+      timer = setTimeout(connect, max / 2 + Math.random() * max / 2);
+    };
+  };
+  connect();
+  return () =&gt; { stopped = true; clearTimeout(timer); wsRef.current.close(); };
+}, []);
+function send(msg) {                           // chỉ gửi khi đã OPEN
+  const ws = wsRef.current;
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+}</code></pre></div>
+<div class="lab" id="boLab"><div class="lab-head"><h3>Phòng thí nghiệm: server khởi động lại, 1000 client kết nối lại</h3><span class="pill">BACKOFF + JITTER</span></div><div class="lab-body"><p class="small">Mỗi client chờ ngẫu nhiên trong [max/2, max] với max = min(30 s, 1 s × 2<sup>lần</sup>). Không có jitter thì mọi client đập vào server cùng một thời điểm.</p><div class="controls"><label>Lần thử thứ<select id="boAttempt"><option value="0">1 (0,5–1 s)</option><option value="1">2 (1–2 s)</option><option value="2" selected>3 (2–4 s)</option><option value="5">6 (16–30 s)</option></select></label><button type="button" id="boRun" class="primary">Mô phỏng lại</button></div><div class="cols"><div><b class="mini">Có jitter</b><div class="histo" id="boJit"></div><p class="small" id="boJitTxt"></p></div><div><b class="mini">Không jitter</b><div class="histo nojit" id="boNo"></div><p class="small" id="boNoTxt"></p></div></div><p class="small" id="boTable"></p></div></div>
+<h3>Xác thực khi nâng cấp kết nối</h3>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>server.on("upgrade")</span><button class="copy" type="button">Sao chép</button></div><pre><code>const wss = new WebSocketServer({
+  noServer: true, maxPayload: 16_384 });
+server.on("upgrade", (req, socket, head) =&gt; {
+  socket.on("error", console.warn);          // ECONNRESET
+  if (req.url.split("?")[0] !== "/ws")
+    return deny(socket, 404);
+  if (!config.allowedOrigins.includes(req.headers.origin))
+    return deny(socket, 403);                // chặn CSWSH
+  sessionMiddleware(req, {}, () =&gt; {         // đọc cookie sid
+    const userId = req.session?.userId;
+    if (!userId) return deny(socket, 401);
+    wss.handleUpgrade(req, socket, head, (ws) =&gt; {
+      ws.userId = userId;                    // kênh theo người dùng
+      wss.emit("connection", ws, req);
+    });
+  });
+});</code></pre></div><div class="lab" style="margin:0" id="ugLab"><div class="lab-head"><h3>Cổng upgrade</h3><span class="pill">404 / 403 / 401 / 101</span></div><div class="lab-body"><div class="controls"><label>Đường dẫn<select id="ugPath"><option>/ws</option><option>/ws?room=1</option><option>/socket</option></select></label><label>Origin<select id="ugOrigin"><option>https://shop.example.com</option><option>https://evil.example</option><option value="">(không có)</option></select></label><label>Cookie sid<select id="ugSid"><option value="1">hợp lệ (userId 5)</option><option value="0">không có / hết hạn</option></select></label></div><div class="flow" id="ugFlow"></div><div class="output" id="ugOut"></div><p class="small">SSE dùng middleware như mọi route; WebSocket phải tự kiểm tra trong sự kiện <code>upgrade</code>.</p></div></div></div>
+<div class="tablewrap"><table><thead><tr><th>Rủi ro</th><th>Biện pháp</th></tr></thead><tbody><tr><td>Cross-Site WebSocket Hijacking</td><td>CORS không áp dụng cho WebSocket: server tự so <code>Origin</code> với danh sách cho phép.</td></tr><tr><td>Khách A đọc tin của khách B</td><td>Gửi theo <code>ws.userId</code> (sendToUser), không broadcast mọi thứ.</td></tr><tr><td>Quá tải</td><td><code>maxPayload</code> (đóng 1009) và giới hạn số tin mỗi giây (đóng 1008).</td></tr><tr><td>Tin giả, nghe lén</td><td>Mọi tin qua zod; production chỉ dùng <code>wss://</code>.</td></tr></tbody></table></div>
+<h3>Socket.IO</h3>
+<div class="cols"><div class="panel"><ul><li><strong>Room</strong> nhóm socket theo tên (<code>user:1</code>), gửi cả nhóm bằng một lệnh; <strong>namespace</strong> tách kênh theo chức năng.</li><li><strong>Acknowledgement:</strong> bên gửi nhận callback xác nhận bên kia đã xử lý.</li><li>Tự kết nối lại và đệm sự kiện phát ra khi mất kết nối.</li><li><strong>Fallback:</strong> bắt đầu bằng HTTP long polling rồi nâng cấp lên WebSocket.</li></ul><div class="note warn">Socket.IO có giao thức riêng: client WebSocket thuần <strong>không</strong> nói chuyện được với server Socket.IO.</div></div><div class="codebox" style="margin:0"><div class="codebar"><span>Socket.IO server + client</span><button class="copy" type="button">Sao chép</button></div><pre><code>const io = new Server(server);           // path /socket.io
+io.engine.use(sessionMiddleware);        // session Express
+io.use((socket, next) =&gt; {
+  const userId = socket.request.session?.userId;
+  if (!userId) return next(new Error("Unauthorized"));
+  socket.data.userId = userId; next();
+});
+io.on("connection", (socket) =&gt; {
+  socket.join(`user:${socket.data.userId}`);   // room
+  socket.on("order:watch", (orderId, ack) =&gt; ack({ ok: true }));
+});
+io.to(`user:${n.userId}`).emit("order-status", n);
+
+// client: socket.io-client
+const socket = io();                     // cùng origin
+socket.on("order-status", (n) =&gt; dispatch(orderStatusChanged(n)));
+socket.emit("order:watch", 101, (res) =&gt; console.log(res.ok));</code></pre></div></div>
+<h3>Nhiều instance: pub/sub</h3>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>src/realtime/pubsub.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>const listener = new pg.Client(config.databaseUrl);
+await listener.connect();          // riêng, ngoài pool Knex
+await listener.query("LISTEN order_events");
+listener.on("notification", ({ payload }) =&gt; {
+  events.emit("order-status", JSON.parse(payload));
+});
+// controller admin, trong transaction cập nhật đơn:
+await trx.raw("select pg_notify('order_events', ?)",
+  [JSON.stringify(notification)]);</code></pre></div><div class="panel"><p>Mỗi instance chỉ biết kết nối của chính nó. Instance xử lý thay đổi phát sự kiện qua pub/sub; mọi instance nhận và gửi cho các socket mình đang giữ.</p><ul class="mini"><li><strong>Pub/sub:</strong> NOTIFY chỉ gửi khi commit, payload &lt; 8000 byte; tải lớn dùng Redis.</li><li><strong>Sticky session:</strong> long polling của Socket.IO cần mọi request đến cùng instance.</li><li><strong>Reverse proxy:</strong> WebSocket cần Upgrade, timeout dài hơn heartbeat; SSE cần tắt buffering.</li><li><strong>Tài nguyên:</strong> mỗi kết nối giữ socket và bộ nhớ; theo dõi số kết nối mở.</li></ul></div></div>
+<div class="tablewrap"><table><thead><tr><th>Kỹ thuật</th><th>Chiều và giao thức</th><th>Kết nối lại, độ phức tạp</th><th>Dùng điển hình</th></tr></thead><tbody><tr><td>Short polling</td><td>Client hỏi định kỳ, HTTP thường</td><td>Không cần; đơn giản nhất, tốn request</td><td>Dữ liệu ít đổi, chấp nhận trễ vài chục giây</td></tr><tr><td>Long polling</td><td>Server giữ request đến khi có sự kiện</td><td>Client tự gửi lại với after; chú ý timeout proxy</td><td>Khi không dùng được kết nối dài</td></tr><tr><td>SSE</td><td>Server → client, text/event-stream</td><td>EventSource tự kết nối lại, có Last-Event-ID</td><td>Thông báo, tiến độ, dashboard</td></tr><tr><td>WebSocket (ws)</td><td>Hai chiều, chuẩn RFC 6455 sau 101</td><td>Tự viết kết nối lại, heartbeat, xác thực khi upgrade</td><td>Chat, trò chơi, cộng tác</td></tr><tr><td>Socket.IO</td><td>Hai chiều, giao thức riêng trên WebSocket/polling</td><td>Có sẵn kết nối lại, room, ack; cần client Socket.IO</td><td>Chat nhiều phòng, cần fallback</td></tr></tbody></table></div>
+<div class="note"><strong>Ứng dụng mẫu:</strong> thông báo trạng thái đơn dùng <strong>SSE</strong> (một chiều, cookie session, Last-Event-ID); chat hỗ trợ dùng <strong>WebSocket</strong>; short polling (<code>useOrderStatus</code>) là phương án dự phòng. Chọn kỹ thuật đơn giản nhất đáp ứng yêu cầu.</div></section>
+
+<section id="docker" class="chapter" data-title="Image, container & Dockerfile"><header class="section-head"><div><span class="eyebrow">11 / DOCKER <span class="source-tag">PDF tr. 38–41</span></span><h2>Image, container & Dockerfile</h2><p class="lede">Triển khai phải lặp lại được: cùng mã, cùng cách cài đặt, mỗi môi trường chỉ khác cấu hình.</p></div><label class="mark"><input type="checkbox" data-complete="docker"> Đã hiểu</label></header>
+<div class="flow"><div><strong>Trình duyệt</strong><small>thấy React và API cùng một origin</small></div><div><strong>Reverse proxy (TLS)</strong><small>HTTPS, phục vụ dist/, chuyển /api /uploads /ws</small></div><div><strong>API Express</strong><small>REST, SSE, WebSocket; log JSON ra stdout</small></div><div><strong>PostgreSQL + volume</strong><small>schema khớp phiên bản mã; volume giữ ảnh</small></div></div>
+<div class="tablewrap"><table><thead><tr><th>Thành phần</th><th>Yêu cầu</th><th>Trong ứng dụng mẫu</th></tr></thead><tbody><tr><td>Runtime, gói npm</td><td>Đúng bản đã kiểm thử</td><td>Node 26 LTS, <code>npm ci --omit=dev</code></td></tr><tr><td>Cấu hình, bí mật</td><td>Đọc từ biến môi trường</td><td><code>DATABASE_URL</code>, <code>SESSION_SECRET</code></td></tr><tr><td>CSDL, migration</td><td>Schema khớp phiên bản mã</td><td>PostgreSQL, <code>knex migrate:latest</code></td></tr><tr><td>Tệp tải lên</td><td>Giữ qua các lần cập nhật</td><td>Volume <code>uploads</code></td></tr><tr><td>Tiến trình, log</td><td>Tự khởi động lại, log tập trung</td><td>Restart policy, pino ra stdout</td></tr></tbody></table></div>
+<p class="small">Mã đi qua development → staging → production. Lỗi “chỉ xuất hiện trên server” thường do môi trường khác: phiên bản Node, gói npm, biến môi trường, hệ điều hành.</p>
+<div class="key-grid"><div class="panel"><strong>Image</strong><p>Gói chỉ đọc: OS tối thiểu, Node.js, gói npm, mã API; build từ Dockerfile; layer không đổi được dùng lại từ cache.</p></div><div class="panel"><strong>Container</strong><p>Instance đang chạy của image, có lớp ghi riêng; xóa container thì lớp này mất theo, nên dữ liệu cần giữ phải nằm trong <strong>volume</strong>.</p></div><div class="panel"><strong>Registry</strong><p>Kho image theo tên và tag, ví dụ <code>node:26-alpine</code> trên Docker Hub, GHCR.</p></div></div>
+<div class="tablewrap"><table><thead><tr><th>Tiêu chí</th><th>Máy ảo (VM)</th><th>Container</th></tr></thead><tbody><tr><td>Ảo hóa, kích thước</td><td>OS và kernel riêng, thường vài GB</td><td>Chung kernel máy chủ, vài chục đến vài trăm MB</td></tr><tr><td>Khởi động</td><td>Hàng chục giây đến vài phút</td><td>Khoảng một giây</td></tr><tr><td>Mức cô lập</td><td>Cao hơn</td><td>Thấp hơn (chung kernel)</td></tr></tbody></table></div>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>server/Dockerfile</span><button class="copy" type="button">Sao chép</button></div><pre><code>FROM node:26-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+# 1. Chỉ sao chép manifest: layer npm ci được cache
+COPY package*.json ./
+RUN npm ci --omit=dev
+# 2. Sau đó mới sao chép knexfile, migration, mã nguồn
+COPY knexfile.js ./
+COPY db ./db
+COPY src ./src
+USER node
+RUN mkdir -p uploads &amp;&amp; chown node:node uploads
+EXPOSE 3000
+CMD ["node", "src/server.js"]</code></pre></div><div class="codebox" style="margin:0"><div class="codebar"><span>server/.dockerignore + build</span><button class="copy" type="button">Sao chép</button></div><pre><code>node_modules
+.env
+.env.*
+!.env.example
+uploads
+coverage
+*.log
+
+# Build image
+docker build -t shop-api:1.3.0 server/</code></pre></div></div>
+<div class="tablewrap"><table><thead><tr><th>Lệnh</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td>Thứ tự lệnh</td><td>Quyết định cache: sửa một controller chỉ build lại từ <code>COPY src</code>; <code>npm ci</code> chạy lại khi <code>package*.json</code> đổi.</td></tr><tr><td>COPY có chọn lọc</td><td>Image chỉ gồm <code>src/</code>, <code>db/</code>, <code>knexfile.js</code>: đủ để chạy <code>npm run migrate</code> trong container.</td></tr><tr><td><code>USER node</code></td><td>Tiến trình không chạy bằng root; chỉ <code>uploads/</code> được cấp quyền ghi.</td></tr><tr><td><code>EXPOSE 3000</code></td><td>Chỉ mang tính mô tả; cổng được công bố khi chạy (<code>-p</code> hoặc <code>ports</code>).</td></tr><tr><td>CMD dạng exec</td><td>Mảng JSON, để Node là PID 1 và nhận SIGTERM khi container dừng.</td></tr><tr><td>.dockerignore</td><td>Loại <code>.env</code> khỏi build context: image không chứa bí mật.</td></tr></tbody></table></div>
+<div class="lab" id="dkLab"><div class="lab-head"><h3>Phòng thí nghiệm: cache layer của Dockerfile</h3><span class="pill">BUILD LẠI CÁI GÌ?</span></div><div class="lab-body"><p class="small">Chọn cách viết Dockerfile và những gì vừa thay đổi kể từ lần build trước. Một layer bị build lại thì mọi layer sau nó cũng build lại.</p><div class="controls"><label>Dockerfile<select id="dkOrder"><option value="good">Tối ưu: COPY package*.json → npm ci → COPY src</option><option value="bad">Chưa tối ưu: COPY . . → npm ci</option></select></label><label class="check"><input type="checkbox" id="dkIgnore" checked> Có .dockerignore</label></div><div class="chips" id="dkChanges"></div><ul class="layers" id="dkLayers"></ul><div class="output" id="dkOut"></div></div></div>
+<div class="cols"><div class="panel"><h3>Hướng tối ưu image</h3><ul class="mini"><li><strong>Thời gian build:</strong> lệnh ít thay đổi đặt trước, mã nguồn đặt sau; .dockerignore thu nhỏ build context.</li><li><strong>Kích thước:</strong> image nén <code>node:26-alpine</code> ≈ 63 MB, <code>node:26-slim</code> 87 MB, <code>node:26</code> đầy đủ 450 MB.</li><li><strong>Multi-stage build:</strong> mỗi <code>FROM</code> mở một stage; stage cuối chỉ nhận kết quả qua <code>COPY --from</code>.</li><li><strong>Tái lập và an toàn:</strong> ghi phiên bản đầy đủ (<code>26.14.0-alpine3.24</code>) hoặc digest; quét lỗ hổng image trong CI.</li></ul></div><div class="codebox" style="margin:0"><div class="codebar"><span>multi-stage: API và React</span><button class="copy" type="button">Sao chép</button></div><pre><code># API
+FROM node:26.14.0-alpine3.24 AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+FROM node:26.14.0-alpine3.24
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json knexfile.js ./
+COPY db ./db
+COPY src ./src
+USER node
+RUN mkdir uploads &amp;&amp; chown node:node uploads
+CMD ["node", "src/server.js"]
+
+# React: stage build chạy Vite, nginx chỉ nhận dist/
+FROM node:26.14.0-alpine3.24 AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+FROM nginx:1.30-alpine
+COPY --from=build /app/dist /usr/share/nginx/html</code></pre></div></div></section>
+
+<section id="compose" class="chapter" data-title="Compose, cấu hình & migration"><header class="section-head"><div><span class="eyebrow">12 / DOCKER <span class="source-tag">PDF tr. 42–44</span></span><h2>Compose, cấu hình & migration</h2><p class="lede">Một tệp mô tả mọi service; cùng một image chạy ở staging và production, chỉ biến môi trường khác nhau.</p></div><label class="mark"><input type="checkbox" data-complete="compose"> Đã hiểu</label></header>
+<div class="codebox"><div class="codebar"><span>compose.yaml</span><button class="copy" type="button">Sao chép</button></div><pre><code>services:
+  api:
+    image: ghcr.io/example/shop-api:${API_TAG:-dev}
+    build: .
+    env_file: .env                # NODE_ENV, SESSION_SECRET, DB_PASSWORD...
+    environment:
+      DATABASE_URL: postgres://appuser:${DB_PASSWORD}@db:5432/appdb
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["uploads:/app/uploads"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_DB: appdb
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U appuser -d appdb"]
+      interval: 5s
+volumes: { pgdata: {}, uploads: {} }</code></pre></div>
+<ul><li>Tên service là tên máy trong mạng nội bộ: API kết nối <code>db:5432</code>, <strong>không phải localhost</strong> (trong container, localhost là chính container đó).</li><li><code>${DB_PASSWORD}</code> lấy từ <code>.env</code> cạnh compose.yaml; <code>:?</code> báo lỗi nếu thiếu. Cổng api chỉ mở trên 127.0.0.1 cho reverse proxy.</li><li><code>api</code> chỉ khởi động khi healthcheck <code>pg_isready</code> báo PostgreSQL nhận kết nối; volume có tên giữ dữ liệu khi container được tạo lại.</li><li class="bad"><code>docker compose down -v</code> xóa cả volume dữ liệu.</li></ul>
+<h3>Nơi đặt cấu hình và bí mật (12-factor)</h3>
+<div class="tablewrap"><table><thead><tr><th>Loại cấu hình</th><th>Nơi đặt</th><th>Ví dụ</th></tr></thead><tbody><tr><td>Không bí mật, chung cho image</td><td>ENV trong Dockerfile</td><td><code>NODE_ENV=production</code></td></tr><tr><td>Theo môi trường</td><td>.env trên server, environment</td><td><code>PORT</code>, <code>DATABASE_URL</code></td></tr><tr><td>Bí mật</td><td>.env quyền 600 hoặc Compose secrets</td><td><code>SESSION_SECRET</code>, <code>DB_PASSWORD</code></td></tr><tr><td>Bí mật của CI/CD</td><td>Kho secret của CI</td><td>Token đăng nhập registry</td></tr><tr><td>Mẫu cho đồng đội</td><td>.env.example (commit)</td><td>Tên biến, giá trị giả</td></tr></tbody></table></div>
+<div class="note danger">Không ghi bí mật vào Dockerfile, Git hay log; mỗi môi trường một bộ bí mật riêng.</div>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>src/config.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>import "dotenv/config";
+import { z } from "zod";
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]),
+  PORT: z.coerce.number().int().default(3000),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  SESSION_SECRET: z.string().min(32),
+  UPLOAD_DIR: z.string().default("uploads"),
+});
+const result = envSchema.safeParse(process.env);
+if (!result.success) {
+  const detail = z.prettifyError(result.error);
+  console.error(`Cấu hình không hợp lệ:\n${detail}`);
+  process.exit(1); // dừng sớm, không chạy với cấu hình sai
+}
+export const config = Object.freeze(result.data);</code></pre></div><div class="lab" style="margin:0" id="envLab"><div class="lab-head"><h3>Kiểm tra .env khi khởi động</h3><span class="pill">FAIL FAST</span></div><div class="lab-body"><p class="small">Sửa tệp .env giả lập (đừng dán bí mật thật).</p><textarea id="envIn" rows="7" spellcheck="false" style="width:100%;font:13px/1.6 ui-monospace,monospace">NODE_ENV=production
+PORT=3000
+DATABASE_URL=postgres://appuser:secret@db:5432/appdb
+SESSION_SECRET=too-short</textarea><div class="output" id="envOut"></div></div></div></div>
+<h3>Migration khi triển khai</h3>
+<div class="codebox"><div class="codebar"><span>shell · trên server</span><button class="copy" type="button">Sao chép</button></div><pre><code># image 1.3.0 đã được lấy về (docker compose pull api)
+docker compose run --rm api npm run migrate     # knex migrate:latest
+docker compose run --rm api npx knex migrate:status
+docker compose up -d api                        # rồi mới chạy mã mới</code></pre></div>
+<ul><li><code>run --rm</code> tạo container tạm từ image mới (có sẵn <code>db/migrations/</code>), chạy migration một lần rồi xóa, <strong>trước</strong> khi mã mới khởi động.</li><li>Không đặt migration trong lệnh khởi động của mỗi instance: Knex giữ khóa <code>knex_migrations_lock</code>, instance đến sau thoát với lỗi MigrationLocked, và migration lỗi làm mọi instance cùng dừng.</li></ul>
+<div class="tablewrap"><table><thead><tr><th>Thay đổi schema</th><th>Mã 1.2.0 còn chạy?</th><th>Cách làm (tương thích ngược)</th></tr></thead><tbody><tr><td>Thêm cột NOT NULL không có default</td><td class="bad">Không, insert cũ bị lỗi</td><td>Cho phép NULL hoặc có default trước, thêm ràng buộc ở bản sau</td></tr><tr><td>Đổi tên hoặc xóa cột</td><td class="bad">Không</td><td>Thêm cột mới và sao chép dữ liệu; xóa cột cũ ở bản sau (expand → contract)</td></tr></tbody></table></div>
+<div class="note warn">Rollback image chỉ quay lại <em>mã</em>, không quay lại <em>schema</em>: sao lưu bằng <code>pg_dump</code> trước migration và ưu tiên sửa bằng migration mới.</div></section>
+
+<section id="deploy" class="chapter" data-title="Proxy, health, SIGTERM, CI/CD & log"><header class="section-head"><div><span class="eyebrow">13 / DOCKER <span class="source-tag">PDF tr. 45–49</span></span><h2>Proxy, health, SIGTERM, CI/CD & log</h2><p class="lede">Những gì cần để chạy production: HTTPS, kiểm tra sức khỏe, tắt máy êm, quy trình tự động và tín hiệu giám sát.</p></div><label class="mark"><input type="checkbox" data-complete="deploy"> Đã hiểu</label></header>
+<div class="cols"><div class="panel"><h3>Reverse proxy và HTTPS</h3><ul class="mini"><li><strong>TLS termination:</strong> proxy giữ chứng chỉ, nhận HTTPS; API chỉ nhận HTTP từ proxy và không công bố cổng.</li><li><strong>Một origin:</strong> React dist/ và API cùng tên miền, nên cookie <code>sid</code> và CSRF hoạt động như khi phát triển, không cần CORS.</li><li><code>app.set("trust proxy", 1)</code> cho Express đọc <code>X-Forwarded-*</code>: <code>req.secure</code> đúng nên cookie <code>secure</code> được gửi, <code>req.ip</code> là IP người dùng.</li></ul></div><div class="codebox" style="margin:0"><div class="codebar"><span>nginx</span><button class="copy" type="button">Sao chép</button></div><pre><code>server {
+  listen 443 ssl;
+  # ... ssl_certificate, ssl_certificate_key
+  root /usr/share/nginx/html;                  # client/dist
+  location / { try_files $uri /index.html; }   # SPA fallback
+  location ~ ^/(api|uploads|ws|healthz)(/|$) {
+    proxy_pass http://api:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+  }
+}</code></pre></div></div>
+<p class="small">WebSocket cần HTTP/1.1 và hai header Upgrade, Connection (nginx không tự chuyển tiếp); SSE cần <code>X-Accel-Buffering: no</code> để nginx không đệm sự kiện.</p>
+<h3>Liveness và readiness</h3>
+<div class="cols"><div class="codebox" style="margin:0"><div class="codebar"><span>src/app.js · đặt trước session, CSRF, rate limit, log</span><button class="copy" type="button">Sao chép</button></div><pre><code>app.get("/healthz", (req, res) =&gt; res.json({ status: "ok" }));
+app.get("/readyz", async (req, res) =&gt; {
+  try { await db.raw("select 1"); res.json({ status: "ready" }); }
+  catch { res.status(503).json({ status: "db-unavailable" }); }
+});</code></pre></div><div class="tablewrap" style="margin:0"><table><tbody><tr><td><code>/healthz</code> (liveness)</td><td>Tiến trình còn phản hồi; không truy cập CSDL, nhẹ, dùng cho kiểm tra từ bên ngoài qua proxy.</td></tr><tr><td><code>/readyz</code> (readiness)</td><td>CSDL kết nối được; dùng cho healthcheck của api trong Compose, proxy chờ api ở trạng thái healthy.</td></tr></tbody></table></div></div>
+<h3>Tắt máy an toàn khi nhận SIGTERM</h3>
+<div class="codebox"><div class="codebar"><span>src/server.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>function shutdown(signal) {
+  logger.info({ signal }, "shutting down");
+  closeSseClients();                         // res.end() mọi luồng SSE
+  for (const ws of wss.clients) ws.close(1001, "server restart");
+  server.close(async () =&gt; {                 // chờ request đang xử lý
+    await db.destroy();                      // rồi mới đóng pool
+    process.exit(0);
+  });
+  setInterval(() =&gt; server.closeIdleConnections(), 500).unref();
+  setTimeout(() =&gt; process.exit(1), 8000).unref(); // &lt; 10 s
+}
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);</code></pre></div>
+<div class="lab" id="sdLab"><div class="lab-head"><h3>Phòng thí nghiệm: <code>docker compose up -d</code> thay container cũ</h3><span class="pill">SIGTERM → 10 s → SIGKILL</span></div><div class="lab-body"><div class="controls"><label>CMD<select id="sdCmd"><option value="exec">["node", "src/server.js"] (exec)</option><option value="shell">node src/server.js (shell form)</option></select></label><label>Handler shutdown<select id="sdHandler"><option value="yes">Có</option><option value="no">Không</option></select></label><label>Request đang chạy dài<select id="sdReq"><option value="2">2 giây</option><option value="12">12 giây</option></select></label><label>Kết nối SSE / WebSocket mở<select id="sdLong"><option value="yes">Có</option><option value="no">Không</option></select></label></div><ul class="loglist" id="sdLog"></ul><div class="output" id="sdOut"></div></div></div>
+<h3>Quy trình triển khai và rollback</h3>
+<div class="flow"><div><strong>1 · Build image</strong><small>từ tag Git v1.3.0 → image 1.3.0</small></div><div><strong>2 · Push</strong><small>gửi image lên GHCR</small></div><div><strong>3 · Pull</strong><small>docker compose pull trên server</small></div><div><strong>4 · Migration</strong><small>container tạm từ image mới, trước mã mới</small></div><div><strong>5 · Khởi động</strong><small>up -d --wait, gọi /healthz</small></div></div>
+<div class="codebox"><div class="codebar"><span>shell</span><button class="copy" type="button">Sao chép</button></div><pre><code># CI từ tag v1.3.0: build và gửi image lên registry
+docker build -t ghcr.io/example/shop-api:1.3.0 server
+docker push ghcr.io/example/shop-api:1.3.0
+
+# Server: thư mục chỉ có compose.yaml, .env, deploy/
+export API_TAG=1.3.0
+docker compose pull
+docker compose run --rm api npm run migrate
+docker compose up -d --wait            # chờ healthy
+curl -fsS https://shop.example.com/healthz
+
+# Gặp lỗi: chạy lại image của phiên bản trước
+API_TAG=1.2.0 docker compose up -d --wait</code></pre></div>
+<ul><li><strong>Build một lần:</strong> image 1.3.0 đã kiểm thử ở staging được dùng nguyên vẹn cho production; server không build.</li><li><strong>Tag image khớp tag Git</strong>, không dùng <code>latest</code>, nên biết mã nào đang chạy và rollback theo phiên bản.</li><li><strong>Migration trước, tương thích ngược</strong>, nên image cũ chạy được trên schema mới.</li></ul>
+<h3>CI và CD</h3>
+<div class="flow"><div><strong>CI</strong><small>mỗi pull request: cài gói, lint, test với PostgreSQL; lỗi thì không merge</small></div><div><strong>Merge, tag</strong><small>hợp nhất vào main, gắn tag v1.3.0</small></div><div><strong>CD</strong><small>tag v*: build image, push GHCR, triển khai</small></div></div>
+<div class="codebox"><div class="codebar"><span>.github/workflows/release.yml</span><button class="copy" type="button">Sao chép</button></div><pre><code>name: release
+on: { push: { tags: ["v*"] } }
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: "${{ github.actor }}",
+                password: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: echo "TAG=${GITHUB_REF_NAME#v}" &gt;&gt; "$GITHUB_ENV"
+      - uses: docker/build-push-action@v7
+        with: { context: server, push: true,
+                tags: "ghcr.io/example/shop-api:${{ env.TAG }}" }</code></pre></div>
+<p class="small">GITHUB_TOKEN được cấp tự động, <code>permissions</code> chỉ mở quyền cần thiết; khóa SSH, mật khẩu khác nằm trong <code>secrets.*</code>, không ghi vào YAML.</p>
+<h3>Log và giám sát</h3>
+<div class="codebox"><div class="codebar"><span>shell</span><button class="copy" type="button">Sao chép</button></div><pre><code>docker compose logs -f --since 10m api                  # theo dõi trực tiếp
+docker compose logs --no-log-prefix api \
+  | jq -c 'select(.level &gt;= 50) | {time, reqId, msg}'     # chỉ lỗi
+docker compose logs --no-log-prefix api | grep '"reqId":"d98280c4'</code></pre></div>
+<ul><li>pino ghi mỗi dòng một đối tượng JSON ra stdout; <code>reqId</code> trùng <code>requestId</code> trong Problem Details, nên tìm được mọi dòng log của request người dùng báo lại.</li><li>Docker lưu log theo container: cần giới hạn <code>max-size</code>, <code>max-file</code>.</li><li class="bad">Không ghi vào log: mật khẩu, cookie sid, CSRF token, SESSION_SECRET, DATABASE_URL, nội dung tệp tải lên.</li></ul>
+<div class="key-grid"><div class="panel"><strong>Uptime</strong><p>API không truy cập được: dịch vụ gọi /healthz mỗi phút.</p></div><div class="panel"><strong>Độ trễ p95</strong><p>API chậm sau phiên bản mới: responseTime của pino-http.</p></div><div class="panel"><strong>Tỉ lệ lỗi 5xx</strong><p>Lỗi phía server tăng: res.statusCode trong log.</p></div><div class="panel"><strong>Kết nối SSE, WebSocket</strong><p>Rò rỉ kết nối, bộ nhớ tăng: wss.clients.size, kích thước Map SSE.</p></div><div class="panel"><strong>Cảnh báo</strong><p>Ví dụ /healthz thất bại hai lần liên tiếp, 5xx trên 1% trong 5 phút → báo người trực.</p></div><div class="panel"><strong>Công cụ</strong><p>Prometheus + Grafana.</p></div></div></section>
+
+<section id="assignment" class="chapter" data-title="Bài tập: Tìm kiếm & cập nhật avatar"><header class="section-head"><div><span class="eyebrow">14 / BÀI TẬP <span class="source-tag">PDF tr. 50</span></span><h2>Bài tập: Tìm kiếm & cập nhật avatar</h2><p class="lede">Xây thêm hai chức năng cho ứng dụng đã làm ở bài tập tuần 10. Dưới đây là lộ trình gợi ý, không phải lời giải duy nhất.</p></div><label class="mark"><input type="checkbox" data-complete="assignment"> Đã hiểu</label></header>
+<div class="cols"><div class="panel"><h3>A · Tìm kiếm</h3><div class="checklist" data-checklist="search"><label><input type="checkbox"> Migration: extension <code>unaccent</code>, hàm <code>immutable_unaccent</code>, cột sinh <code>search_vector</code> (tên A, mô tả B), chỉ mục GIN.</label><label><input type="checkbox"> zod: <code>q</code> trim 1–100 ký tự; <code>sort=relevance</code> bắt buộc có q; mặc định relevance khi có q.</label><label><input type="checkbox"> Model: <code>whereRaw('search_vector @@ websearch_to_tsquery(...)', [q])</code> dùng chung cho count và data.</label><label><input type="checkbox"> Sắp xếp: <code>ts_rank desc, id desc</code>; trả <code>highlight</code> dạng <code>[[...]]</code>.</label><label><input type="checkbox"> Kiểm tra <code>EXPLAIN</code> thấy Bitmap Index Scan.</label><label><input type="checkbox"> React: ô tìm kiếm giữ <code>q</code> trên URL (useSearchParams), component <code>Highlight</code> không dùng innerHTML.</label><label><input type="checkbox"> (Thêm) <code>/suggest</code> + hook debounce 300 ms + AbortController.</label></div></div><div class="panel"><h3>B · Cập nhật avatar</h3><div class="checklist" data-checklist="avatar"><label><input type="checkbox"> Migration: cột <code>avatar_url</code> (nullable) trong bảng users.</label><label><input type="checkbox"> Route <code>POST /api/v1/me/avatar</code>: requireAuth → CSRF → <code>upload.single("avatar")</code> → verifyImages → controller.</label><label><input type="checkbox"> multer: diskStorage, tên UUID + đuôi, 2 MB, 1 tệp, chỉ JPEG/PNG/WebP.</label><label><input type="checkbox"> Controller: ghi CSDL trước, xóa avatar cũ sau; lỗi thì xóa tệp mới (withUploadCleanup).</label><label><input type="checkbox"> errorHandler ánh xạ MulterError → 413/400; Problem Details cho 415, 422.</label><label><input type="checkbox"> <code>express.static</code> cho <code>/uploads</code> (maxAge 365d, immutable, index false); helmet nosniff.</label><label><input type="checkbox"> React: input file + preview <code>createObjectURL</code>/<code>revokeObjectURL</code>, gửi FormData không tự đặt Content-Type.</label></div></div></div>
+<details><summary>Gợi ý: controller avatar (chỉ người dùng hiện tại, không có :id trên URL)</summary><div class="detailbody"><div class="codebox"><div class="codebar"><span>controllers/api/me.api.js</span><button class="copy" type="button">Sao chép</button></div><pre><code>export const setAvatar = withUploadCleanup(async (req, res) =&gt; {
+  if (!req.file) throw new ValidationError({ avatar: ["Chưa chọn ảnh"] });
+  const user = await User.findById(req.user.id);       // không nhận id từ client: chống IDOR
+  const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+  await User.updateAvatar(user.id, avatarUrl);          // ghi CSDL trước
+  if (user.avatarUrl) await removeUpload(user.avatarUrl); // xóa ảnh cũ sau
+  res.json({ data: { avatarUrl } });
+});</code></pre></div><p class="small"><code>removeUpload</code> nên kiểm tra đường dẫn bắt đầu bằng <code>/uploads/avatars/</code> và chỉ xóa trong <code>UPLOAD_DIR</code>, bỏ qua lỗi ENOENT.</p></div></details>
+<details><summary>Tự kiểm tra trước khi nộp</summary><div class="detailbody"><ol><li>Gõ <code>giay chay</code> (không dấu) có ra “Giày chạy bộ” không? Gõ <code>%</code> có trả về toàn bộ không?</li><li>Upload tệp .html đổi đuôi .png: API trả gì? Tệp còn trên đĩa không?</li><li>Upload 3 MB: 413 hay 500?</li><li>Đổi avatar hai lần: thư mục uploads có còn ảnh cũ không?</li><li>Gọi API avatar khi chưa đăng nhập: có ghi tệp xuống đĩa không? (phải là không: requireAuth đứng trước multer)</li></ol></div></details></section>
+
+<section id="practice" class="chapter" data-title="Tự kiểm tra & ghi nhớ chủ động"><header class="section-head"><div><span class="eyebrow">15 / ÔN TẬP <span class="source-tag">Tổng hợp toàn chương</span></span><h2>Tự kiểm tra & ghi nhớ chủ động</h2><p class="lede">Chọn đáp án trước khi xem giải thích. Sai ở đâu thì quay lại đúng chủ đề đó.</p></div><label class="mark"><input type="checkbox" data-complete="practice"> Đã hiểu</label></header>
+<div class="panel"><h3>Trắc nghiệm tình huống</h3><div class="controls"><label>Nhóm kiến thức<select id="quizTopic"><option value="all">Tất cả</option><option value="search">Tìm kiếm</option><option value="upload">Upload</option><option value="realtime">Thời gian thực</option><option value="docker">Docker & triển khai</option></select></label><button type="button" id="quizRestart">Làm lại lượt này</button></div><div id="quizArea"></div><div class="actions"><button type="button" id="quizPrev">← Câu trước</button><button type="button" id="quizNext" class="primary">Câu tiếp →</button><button type="button" id="quizWrong">Ôn câu sai</button></div><p class="small" id="quizScore" aria-live="polite"></p></div>
+<h3>Flashcard · Nhớ trước, lật sau</h3><button type="button" class="flashcard" id="flashcard" aria-label="Lật flashcard" aria-pressed="false"></button><div class="actions"><button type="button" id="flashPrev">← Thẻ trước</button><button type="button" id="flashFlip">Lật thẻ</button><button type="button" id="flashNext">Thẻ tiếp →</button><button type="button" id="flashKnow">Đã nhớ ✓</button></div><p class="small" id="flashStats"></p>
+<h3>Tờ nhớ nhanh</h3><div class="key-grid"><div class="panel"><strong>Search</strong><p>ILIKE = chuỗi con, Seq Scan. FTS = tsvector @@ websearch_to_tsquery + GIN + ts_rank. unaccent bọc IMMUTABLE. pg_trgm cho gõ sai.</p></div><div class="panel"><strong>Upload</strong><p>multipart + multer chỉ ở route. Auth trước multer. 413/400/415/422. Magic bytes. UUID. Ghi DB trước, xóa cũ sau, lỗi thì xóa mới.</p></div><div class="panel"><strong>Realtime</strong><p>Polling: setTimeout + ?since/ETag. Long poll: after + 25 s + 204. SSE: text/event-stream, id, Last-Event-ID. WS: 101, Origin, heartbeat, backoff.</p></div><div class="panel"><strong>Docker</strong><p>Manifest trước, src sau. .dockerignore. USER node. CMD exec. Volume. db:5432. Migration bằng run --rm.</p></div><div class="panel"><strong>Production</strong><p>nginx TLS + một origin + trust proxy. /healthz vs /readyz. SIGTERM → server.close → db.destroy.</p></div><div class="panel"><strong>CI/CD</strong><p>Build một lần, tag = Git tag, không latest. Rollback image ≠ rollback schema. Log JSON có reqId.</p></div></div>
+<h3>Ghi chú bằng lời của bạn</h3><label class="small" for="studyNotes">Viết 3 điều đã hiểu và 1 điểm còn vướng (lưu trên trình duyệt này).</label><textarea id="studyNotes" rows="5" maxlength="20000" style="width:100%;margin-top:8px" placeholder="Ví dụ: vì sao ROLLBACK không xóa tệp đã ghi xuống đĩa?"></textarea><p class="small" id="notesStatus" aria-live="polite"></p><div class="actions" id="progressTools"><button type="button" id="exportProgress">Xuất tiến độ & ghi chú JSON</button><button type="button" id="resetProgress">Xóa tiến độ học</button></div></section>
+
+<section id="sources" class="chapter" data-title="Đối chiếu bài giảng & nguồn đọc thêm"><header class="section-head"><div><span class="eyebrow">16 / TUẦN 11 <span class="source-tag">PDF tr. 1–50</span></span><h2>Đối chiếu bài giảng & nguồn đọc thêm</h2><p class="lede">Bản đồ bao phủ tài liệu và các nguồn chính thức để kiểm tra lại khi làm bài.</p></div><label class="mark"><input type="checkbox" data-complete="sources"> Đã hiểu</label></header>
+<div class="tablewrap"><table class="pdf-map"><thead><tr><th>Trang PDF</th><th>Kiến thức</th><th>Đọc ở đâu</th></tr></thead><tbody><tr><td>1–2, 11, 21, 37</td><td>Mục lục bốn phần</td><td>01 · Bức tranh</td></tr><tr><td>2–4</td><td>Thiết kế API tìm kiếm, gọi từ React, ILIKE, Seq Scan, khái niệm FTS</td><td>02 · API tìm kiếm</td></tr><tr><td>5–9</td><td>Các bước FTS, tsvector/tsquery, websearch_to_tsquery, migration unaccent + GIN, ts_rank, ts_headline, Highlight, model, response</td><td>03 · Full-text search</td></tr><tr><td>9–11</td><td>Endpoint gợi ý, hook debounce, pg_trgm, khi nào cần máy chủ tìm kiếm</td><td>04 · Gợi ý</td></tr><tr><td>12–15</td><td>multipart, multer, API ảnh sản phẩm, preview, FormData</td><td>05 · multipart & multer</td></tr><tr><td>16–20</td><td>Nguồn lỗi, ánh xạ MulterError, an toàn tệp, magic bytes, phục vụ công khai/riêng tư, nhiều tệp, transaction, object storage, presigned URL</td><td>06 · Lỗi & an toàn</td></tr><tr><td>21–23</td><td>Nhu cầu realtime, pull/push, so sánh bốn kỹ thuật, short polling</td><td>07 · Pull vs push</td></tr><tr><td>24–27</td><td>Giảm chi phí polling, endpoint trạng thái, useOrderStatus, long polling</td><td>08 · Polling</td></tr><tr><td>27–30</td><td>SSE: định dạng, đặc điểm, Express, React, layout</td><td>09 · SSE</td></tr><tr><td>30–37</td><td>WebSocket: bắt tay, server, heartbeat, client, xác thực upgrade, rủi ro, Socket.IO, nhiều instance, so sánh, lựa chọn</td><td>10 · WebSocket</td></tr><tr><td>38–41</td><td>Kiến trúc triển khai, image/container/registry, VM, Dockerfile, tối ưu, multi-stage</td><td>11 · Docker</td></tr><tr><td>42–44</td><td>compose.yaml, cấu hình & bí mật, kiểm tra env, migration, schema tương thích ngược</td><td>12 · Compose</td></tr><tr><td>45–49</td><td>nginx, health, SIGTERM, quy trình triển khai, CI/CD, log, giám sát</td><td>13 · Triển khai</td></tr><tr><td>50</td><td>Bài tập: Tìm kiếm + Cập nhật avatar</td><td>14 · Bài tập</td></tr></tbody></table></div>
+<p><a href="Tuan11_Adv._Backend_ExpressJS.pdf" target="_blank" rel="noopener">Mở PDF gốc trong cùng thư mục</a> · <a href="Tuan10_Backend_ExpressJS.html">Trang học Tuần 10</a> · <a href="index.html">Lộ trình tổng</a></p>
+<details><summary>Nguồn chính thức</summary><div class="detailbody"><ul><li><a href="https://www.postgresql.org/docs/current/textsearch.html" target="_blank" rel="noopener noreferrer">PostgreSQL · Full Text Search</a>, <a href="https://www.postgresql.org/docs/current/pgtrgm.html" target="_blank" rel="noopener noreferrer">pg_trgm</a>, <a href="https://www.postgresql.org/docs/current/unaccent.html" target="_blank" rel="noopener noreferrer">unaccent</a></li><li><a href="https://github.com/expressjs/multer" target="_blank" rel="noopener noreferrer">multer</a>, <a href="https://github.com/sindresorhus/file-type" target="_blank" rel="noopener noreferrer">file-type</a></li><li><a href="https://html.spec.whatwg.org/multipage/server-sent-events.html" target="_blank" rel="noopener noreferrer">HTML Standard · Server-sent events</a>, <a href="https://www.rfc-editor.org/rfc/rfc6455" target="_blank" rel="noopener noreferrer">RFC 6455 WebSocket</a>, <a href="https://github.com/websockets/ws" target="_blank" rel="noopener noreferrer">ws</a>, <a href="https://socket.io/docs/v4/" target="_blank" rel="noopener noreferrer">Socket.IO</a></li><li><a href="https://docs.docker.com/build/building/best-practices/" target="_blank" rel="noopener noreferrer">Docker · Building best practices</a>, <a href="https://docs.docker.com/compose/" target="_blank" rel="noopener noreferrer">Docker Compose</a>, <a href="https://12factor.net/config" target="_blank" rel="noopener noreferrer">12-factor · Config</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP · File Upload Cheat Sheet</a></li></ul></div></details></section>
+</main><footer class="content small" style="padding-top:0;padding-bottom:30px">Backend Lab+ / Tuần 11 · Học bằng cách dự đoán và kiểm chứng.</footer></div></div><a href="#top" class="backtop" aria-label="Về đầu trang">↑</a><div id="toast" class="toast" role="status" hidden></div><noscript><div class="note">Bật JavaScript để dùng lab, quiz, tìm kiếm và lưu tiến độ. Nội dung lý thuyết và code vẫn đọc được khi JavaScript tắt.</div></noscript>
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KEY = "wad-t11-lab";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+};
+const state = Object.assign({ done: [], notes: "", known: [], checks: {} }, store.get(KEY, {}));
+const save = () => store.set(KEY, state);
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 1800); };
+const fmt = (n, d = 1) => Number(n).toLocaleString("vi-VN", { maximumFractionDigits: d });
+
+/* ---------- theme ---------- */
+const theme = store.get("wad-theme-lab", null) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+document.documentElement.dataset.theme = theme;
+$("#themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; store.set("wad-theme-lab", t); };
+$("#printBtn").onclick = () => window.print();
+
+/* ---------- nav + progress ---------- */
+const chapters = $$("section.chapter");
+$("#nav").innerHTML = chapters.map((s, i) => `<li><a href="#${s.id}" data-nav="${s.id}"><span class="navnum">${String(i + 1).padStart(2, "0")}</span>${esc(s.dataset.title)}</a></li>`).join("");
+$("#progress").max = chapters.length;
+function renderProgress() {
+  $$("[data-complete]").forEach((c) => (c.checked = state.done.includes(c.dataset.complete)));
+  $$("[data-nav]").forEach((a) => a.classList.toggle("done", state.done.includes(a.dataset.nav)));
+  $("#progress").value = state.done.length;
+  $("#progressText").textContent = `${state.done.length}/${chapters.length} chủ đề đã hiểu`;
+}
+$$("[data-complete]").forEach((c) => c.addEventListener("change", () => {
+  const id = c.dataset.complete;
+  state.done = state.done.filter((x) => x !== id);
+  if (c.checked) state.done.push(id);
+  save(); renderProgress();
+}));
+renderProgress();
+const io = new IntersectionObserver((ents) => ents.forEach((e) => {
+  if (e.isIntersecting) $$("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === e.target.id));
+}), { rootMargin: "-30% 0px -60% 0px" });
+chapters.forEach((s) => io.observe(s));
+$("#menuBtn").onclick = () => { const o = $("#sidebar").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); };
+$("#nav").addEventListener("click", () => { $("#sidebar").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); });
+
+/* checklists */
+$$("[data-checklist]").forEach((box) => {
+  const k = box.dataset.checklist; const saved = state.checks[k] || [];
+  $$("input", box).forEach((inp, i) => { inp.checked = !!saved[i]; inp.onchange = () => { state.checks[k] = $$("input", box).map((x) => x.checked); save(); }; });
+});
+
+/* copy buttons */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const code = b.closest(".codebox").querySelector("pre").innerText;
+  (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => toast("Đã sao chép"), () => toast("Trình duyệt chặn sao chép"));
+});
+
+/* search in page */
+const sIndex = chapters.map((s) => ({ id: s.id, title: s.dataset.title, text: s.innerText.replace(/\s+/g, " ") }));
+const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+$("#search").addEventListener("input", (e) => {
+  const q = fold(e.target.value.trim()); const box = $("#searchResults");
+  if (q.length < 2) { box.hidden = true; $("#search").setAttribute("aria-expanded", "false"); return; }
+  const hits = [];
+  sIndex.forEach((c) => { const f = fold(c.text); const i = f.indexOf(q); if (i >= 0 || fold(c.title).includes(q)) hits.push({ c, snip: c.text.slice(Math.max(0, i - 50), i + 90) }); });
+  box.innerHTML = hits.length ? hits.slice(0, 8).map((h) => `<a href="#${h.c.id}">${esc(h.c.title)}<small>…${esc(h.snip)}…</small></a>`).join("") : "<p>Không thấy. Thử từ khóa khác.</p>";
+  box.hidden = false; $("#search").setAttribute("aria-expanded", "true");
+});
+$("#searchResults").addEventListener("click", () => { $("#searchResults").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#searchResults").hidden = true; if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); $("#search").focus(); } });
+
+/* ================= LAB: search ================= */
+const PRODUCTS = [
+  [1, "Áo thun basic", "Cotton 100%, form rộng, mặc hằng ngày"],
+  [2, "Áo khoác gió", "Chống nước nhẹ, gấp gọn, hợp chạy bộ buổi sáng"],
+  [3, "Giày leo núi", "Đế bám đá, cổ cao, chống trơn trượt"],
+  [4, "Quần short thể thao", "Vải thoáng khí, có túi khóa kéo"],
+  [5, "Balo du lịch 30L", "Nhiều ngăn, chống nước"],
+  [6, "Giày sneaker trắng", "Phong cách tối giản, da tổng hợp"],
+  [7, "Giày chạy bộ", "Giày chạy bộ nam, đế êm, nhẹ"],
+  [8, "Mũ lưỡi trai", "Chống nắng, chỉnh được kích cỡ"],
+  [9, "Tất cổ ngắn", "Combo 3 đôi, cotton"],
+];
+const unaccent = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").normalize("NFC");
+const words = (s) => (s.match(/[\p{L}\p{N}]+/gu) || []);
+function tsvector(text, label, ua, offset = 0) {
+  return words(text).map((w, i) => ({ lex: (ua ? unaccent(w) : w).toLowerCase(), pos: i + 1 + offset, label }));
+}
+function websearch(q, ua) { // -> {terms:[{phrase:[lex], not:bool, or:bool}]}
+  const out = []; const re = /(-?)"([^"]*)"|(\S+)/g; let m; let nextOr = false;
+  while ((m = re.exec(q))) {
+    let neg = false, lexes;
+    if (m[2] !== undefined) { neg = m[1] === "-"; lexes = words(m[2]); }
+    else {
+      let tok = m[3];
+      if (tok.toLowerCase() === "or") { if (out.length) nextOr = true; continue; }
+      if (tok.startsWith("-")) { neg = true; tok = tok.slice(1); }
+      lexes = words(tok);
+    }
+    lexes = lexes.map((w) => (ua ? unaccent(w) : w).toLowerCase());
+    if (!lexes.length) continue;
+    if (m[2] === undefined && lexes.length > 1) { lexes.forEach((l, i) => out.push({ phrase: [l], not: neg, or: i === 0 && nextOr })); }
+    else out.push({ phrase: lexes, not: neg, or: nextOr });
+    nextOr = false;
+  }
+  return out;
+}
+const tsqText = (terms) => terms.map((t, i) => `${i ? (t.or ? " | " : " & ") : ""}${t.not ? "!" : ""}${t.phrase.map((l) => `'${l}'`).join(" <-> ")}`).join("") || "(rỗng: NOTICE, không khớp dòng nào)";
+function phraseHits(vec, phrase) {
+  const hits = [];
+  vec.forEach((e) => { if (e.lex !== phrase[0]) return; let ok = true; for (let k = 1; k < phrase.length; k++) if (!vec.some((x) => x.lex === phrase[k] && x.pos === e.pos + k)) { ok = false; break; } if (ok) hits.push(e); });
+  return hits;
+}
+function trigrams(s) {
+  const set = new Set();
+  words(unaccent(s).toLowerCase()).forEach((w) => { const p = "  " + w + " "; for (let i = 0; i + 3 <= p.length; i++) set.add(p.slice(i, i + 3)); });
+  return set;
+}
+function wordSim(a, b) { const A = trigrams(a), B = trigrams(b); if (!A.size) return { s: 0, A, B, common: [] }; const common = [...A].filter((t) => B.has(t)); return { s: common.length / A.size, A, B, common }; }
+function highlightName(name, terms, ua) {
+  const want = new Set(terms.filter((t) => !t.not).flatMap((t) => t.phrase));
+  return name.replace(/[\p{L}\p{N}]+/gu, (w) => (want.has((ua ? unaccent(w) : w).toLowerCase()) ? `[[${w}]]` : w));
+}
+function renderHL(ul, text) { // like Highlight.jsx: build DOM, never innerHTML for data
+  text.split(/\[\[(.+?)\]\]/).forEach((p, i) => { if (i % 2) { const m = document.createElement("mark"); m.textContent = p; ul.append(m); } else ul.append(document.createTextNode(p)); });
+}
+const PRESETS = ["giày", "giay chay", "chạy giày", "nhẹ", "%", "\"giày chạy\"", "giày -leo", "chống or nắng", "giay chya"];
+$("#sPresets").innerHTML = PRESETS.map((p) => `<button type="button" class="chip">${esc(p)}</button>`).join("");
+$("#sPresets").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { $("#sQ").value = b.textContent; runSearch(); } };
+function runSearch() {
+  const q = $("#sQ").value.trim(); const mode = $("#sMode").value; const list = $("#sResults"); list.innerHTML = "";
+  let rows = [], sql = "", plan = "";
+  if (!q) { $("#sSummary").textContent = "zod: q phải có 1–100 ký tự sau trim → 400 (hoặc bỏ tham số q để lấy toàn bộ)."; $("#sSql").textContent = ""; $("#sQuery").textContent = ""; return; }
+  if (mode === "ilike") {
+    const rx = new RegExp("^" + [...q].map((c) => (c === "%" ? ".*" : c === "_" ? "." : c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("") + "$", "is");
+    sql = `SELECT id, name FROM products\nWHERE name ILIKE ?   -- ['%${q}%']\nORDER BY id;`;
+    plan = `mẫu: '%${q}%'\nSeq Scan on products\n  Filter: name ~~* '%${q}%'\n(đọc cả 9 dòng, không xếp hạng)`;
+    rows = PRODUCTS.map((p) => ({ p, ok: new RegExp(".*" + rx.source.slice(1, -1) + ".*", "is").test(p[1]), score: null, hl: p[1] }));
+  } else if (mode === "fts" || mode === "ftsu") {
+    const ua = mode === "ftsu"; const terms = websearch(q, ua);
+    sql = ua ? "SELECT id, name,\n  ts_headline('vn_unaccent', name, TSQ, 'StartSel=[[, StopSel=]]') AS highlight\nFROM products\nWHERE search_vector @@ websearch_to_tsquery('simple', immutable_unaccent(?))\nORDER BY ts_rank(search_vector, TSQ) DESC, id DESC;"
+      : "SELECT id, name FROM products\nWHERE to_tsvector('simple', concat_ws(' ', name, description))\n      @@ websearch_to_tsquery('simple', ?)\nORDER BY id;";
+    plan = `tsquery: ${tsqText(terms)}\n` + (ua ? "Bitmap Heap Scan on products\n  -> Bitmap Index Scan on products_search_idx (GIN)" : "Seq Scan (to_tsvector tính lại mỗi dòng, chưa có chỉ mục)");
+    rows = PRODUCTS.map((p) => {
+      const nameV = tsvector(p[1], "A", ua); const vec = nameV.concat(tsvector(p[2], "B", ua, nameV.length));
+      let ok = null, score = 0;
+      terms.forEach((t) => {
+        const hits = phraseHits(vec, t.phrase); const r = hits.length > 0;
+        const val = t.not ? !r : r;
+        ok = ok === null ? val : t.or ? ok || val : ok && val;
+        if (!t.not) score += hits.reduce((s, h) => s + (h.label === "A" ? 1 : 0.4), 0);
+      });
+      return { p, ok: !!ok && terms.length > 0, score: ua ? score : null, hl: ua ? highlightName(p[1], terms, true) : p[1] };
+    });
+    if (ua) rows.sort((a, b) => (b.ok - a.ok) || (b.score - a.score) || (b.p[0] - a.p[0]));
+  } else {
+    sql = "SELECT name, word_similarity(?, immutable_unaccent(name)) AS s\nFROM products\nWHERE ? <% immutable_unaccent(name)   -- s >= 0.6\nORDER BY s DESC, id;";
+    plan = "Bitmap Index Scan on products_name_trgm_idx (gin_trgm_ops)";
+    rows = PRODUCTS.map((p) => { const s = wordSim(unaccent(q), p[1]).s; return { p, ok: s >= 0.6, score: s, hl: p[1] }; });
+    rows.sort((a, b) => (b.ok - a.ok) || (b.score - a.score) || (a.p[0] - b.p[0]));
+  }
+  $("#sSql").textContent = sql; $("#sQuery").textContent = plan;
+  const n = rows.filter((r) => r.ok).length;
+  $("#sSummary").textContent = `${n} / 9 sản phẩm khớp.` + (mode === "ilike" && /[%_]/.test(q) ? " Ký tự đại diện chưa escape nên khớp cả những dòng không liên quan!" : "") + (n === 0 && mode !== "trgm" ? " Thử chế độ khác xem kết quả thay đổi thế nào." : "");
+  rows.forEach((r) => {
+    const li = document.createElement("li"); li.className = r.ok ? "" : "miss";
+    const left = document.createElement("div"); const id = document.createElement("span"); id.className = "pid"; id.textContent = "#" + r.p[0]; left.append(id);
+    const name = document.createElement("strong"); renderHL(name, r.ok ? r.hl : r.p[1]); left.append(name);
+    const d = document.createElement("span"); d.className = "desc"; d.textContent = r.p[2]; left.append(d);
+    const sc = document.createElement("span"); sc.className = "score"; sc.textContent = r.ok ? (r.score == null ? "khớp" : (mode === "trgm" ? "s = " : "rank ≈ ") + r.score.toFixed(2)) : (mode === "trgm" ? "s = " + r.score.toFixed(2) : "không khớp");
+    li.append(left, sc); list.append(li);
+  });
+  const ua = mode !== "fts";
+  $("#sVectors").textContent = PRODUCTS.map((p) => {
+    const nameV = tsvector(p[1], "A", ua); const vec = nameV.concat(tsvector(p[2], "B", ua, nameV.length));
+    const m = new Map(); vec.forEach((e) => m.set(e.lex, (m.get(e.lex) || []).concat(e.pos + (ua ? e.label : ""))));
+    return `#${p[0]}  ` + [...m.keys()].sort().map((k) => `'${k}':${m.get(k).join(",")}`).join(" ");
+  }).join("\n") + (ua ? "\n\n(A = trong tên, B = trong mô tả; cột search_vector đã bỏ dấu)" : "\n\n(cấu hình 'simple' không bỏ dấu, không trọng số)");
+}
+$("#sQ").addEventListener("input", runSearch); $("#sMode").addEventListener("change", runSearch); runSearch();
+
+/* ================= LAB: debounce ================= */
+const db = { keys: 0, sent: 0, aborted: 0, timer: null, inflight: null, t0: performance.now(), seq: 0 };
+const dbLog = (msg, cls = "") => { const li = document.createElement("li"); li.innerHTML = `<span class="t">${((performance.now() - db.t0) / 1000).toFixed(2)}s</span> <span class="${cls}"></span>`; li.lastChild.textContent = msg; $("#dbLog").prepend(li); };
+const dbStats = () => { $("#dbKeys").textContent = db.keys; $("#dbSent").textContent = db.sent; $("#dbAborted").textContent = db.aborted; };
+$("#dbInput").addEventListener("input", (e) => {
+  const q = e.target.value; db.keys++;
+  // cleanup of previous effect
+  if (db.timer) { clearTimeout(db.timer); db.timer = null; }
+  if (db.inflight && $("#dbAbort").checked) { db.inflight.abort(); }
+  if (q.trim().length < 2) { dbLog(`q="${q}" → dưới 2 ký tự, không gọi API`, "small"); dbStats(); return; }
+  const delay = +$("#dbDelay").value;
+  db.timer = setTimeout(() => {
+    db.timer = null; db.sent++; const id = ++db.seq;
+    const lat = $("#dbLatency").value === "fast" ? 100 + Math.random() * 200 : 200 + Math.random() * 700;
+    dbLog(`#${id} GET /suggest?q=${q}  (server trả lời sau ${Math.round(lat)} ms)`);
+    const req = { aborted: false, abort() { if (!this.aborted) { this.aborted = true; clearTimeout(this.t); db.aborted++; dbLog(`#${id} bị hủy (AbortError, bỏ qua)`, "small"); dbStats(); } } };
+    req.t = setTimeout(() => {
+      if (req.aborted) return;
+      const stale = $("#dbInput").value !== q;
+      $("#dbShown").textContent = `"${q}"`;
+      dbLog(`#${id} trả về → setItems cho q="${q}"` + (stale ? "  ⚠ KẾT QUẢ CŨ ghi đè: ô đang là \"" + $("#dbInput").value + "\"" : ""), stale ? "bad" : "ok");
+      if (stale) $("#dbVerdict").textContent = "Đã xảy ra race condition: response của từ khóa cũ về sau và ghi đè. Bật AbortController (cleanup gọi ctrl.abort()) để tránh.";
+      if (db.inflight === req) db.inflight = null;
+    }, lat);
+    db.inflight = req; dbStats();
+  }, delay);
+  dbStats();
+});
+$("#dbClear").onclick = () => { Object.assign(db, { keys: 0, sent: 0, aborted: 0, t0: performance.now() }); $("#dbLog").innerHTML = ""; $("#dbShown").textContent = "—"; $("#dbVerdict").textContent = ""; dbStats(); };
+
+/* ================= LAB: trigram ================= */
+function runTrgm() {
+  const r = wordSim($("#tgA").value, $("#tgB").value);
+  const chip = (t, on) => `<span class="chip${on ? " on" : ""}">${esc(t.replace(/ /g, "␣"))}</span>`;
+  $("#tgOut").innerHTML = `<p class="mini"><b>Trigram của từ khóa (${r.A.size}):</b></p><div class="chips">${[...r.A].map((t) => chip(t, r.B.has(t))).join("")}</div><p class="mini"><b>Trigram của văn bản (đã bỏ dấu, ${r.B.size}):</b></p><div class="chips">${[...r.B].map((t) => chip(t, r.A.has(t))).join("")}</div><p>Chung: <b>${r.common.length}</b> / ${r.A.size} ⇒ word_similarity ≈ <b class="${r.s >= 0.6 ? "ok" : "bad"}">${r.s.toFixed(2)}</b> ${r.s >= 0.6 ? "≥ 0.6: toán tử &lt;% giữ dòng này" : "&lt; 0.6: bị loại"}</p><p class="small">Mỗi từ được đệm hai khoảng trắng phía trước và một phía sau (␣␣g, ␣gi, gia, iay, ay␣). Công thức trong lab: số trigram chung / số trigram của từ khóa, xấp xỉ word_similarity của pg_trgm.</p>`;
+}
+$("#tgA").addEventListener("input", runTrgm); $("#tgB").addEventListener("input", runTrgm); runTrgm();
+
+/* ================= LAB: real FormData / magic bytes ================= */
+const MAGIC = [["image/png", [0x89, 0x50, 0x4e, 0x47]], ["image/jpeg", [0xff, 0xd8, 0xff]], ["image/gif", [0x47, 0x49, 0x46, 0x38]], ["application/pdf", [0x25, 0x50, 0x44, 0x46]], ["application/zip", [0x50, 0x4b, 0x03, 0x04]]];
+$("#mpFile").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; const out = $("#mpOut"); if (!f) { out.textContent = "Chưa chọn tệp."; return; }
+  const buf = new Uint8Array(await f.slice(0, 16).arrayBuffer());
+  let real = MAGIC.find(([, sig]) => sig.every((b, i) => buf[i] === b))?.[0] || null;
+  if (!real && buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 && String.fromCharCode(...buf.slice(8, 12)) === "WEBP") real = "image/webp";
+  const head = String.fromCharCode(...buf).trimStart().toLowerCase();
+  if (!real && (head.startsWith("<!doc") || head.startsWith("<html") || head.startsWith("<svg") || head.startsWith("<?xml"))) real = "text/html hoặc SVG (văn bản)";
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  const hex = [...buf].map((b) => b.toString(16).padStart(2, "0")).join(" ");
+  const ff = allowed.includes(f.type); const match = real === f.type;
+  out.innerHTML = `<pre>Content-Disposition: form-data; name="image"; filename="${esc(f.name)}"
+Content-Type: ${esc(f.type || "application/octet-stream")}
+Kích thước: ${fmt(f.size / 1024, 1)} KB  (giới hạn 2 MB → ${f.size > 2 * 1024 * 1024 ? "413 LIMIT_FILE_SIZE" : "qua"})
+16 byte đầu: ${hex}
+Loại thật theo magic bytes: ${esc(real || "không nhận ra")}</pre>
+<p><span class="status ${ff ? "ok" : "bad"}">fileFilter ${ff ? "cho qua" : "→ 415"}</span><span class="status ${ff && match ? "ok" : "bad"}">verifyImages ${!ff ? "(không tới)" : match ? "khớp, cho qua" : "→ 415, xóa tệp"}</span></p>
+<p class="small">Tên lưu trên server sẽ là <code>${esc(crypto.randomUUID ? crypto.randomUUID() : "uuid")}${ff ? { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[f.type] : ""}</code>; "${esc(f.name)}" chỉ để hiển thị.</p>`;
+});
+
+/* ================= LAB: upload pipeline ================= */
+function runUpload() {
+  const v = (id) => $(id).value; const c = (id) => $(id).checked;
+  const user = v("#upUser"), field = v("#upField"), count = +v("#upCount"), declared = v("#upDeclared"), actual = v("#upActual"), size = +v("#upSize"), prod = v("#upProduct"), dbs = v("#upDb");
+  const steps = ["requireAuth", "requireRole(admin)", "multer", "verifyImages", "controller", "response"];
+  let stop = -1, status = 200, body = "", written = false, deleted = false, oldDeleted = false, note = "";
+  const ALLOWED = ["image/png", "image/jpeg", "image/webp"];
+  const done = (i, s, b) => { stop = i; status = s; body = b; };
+  if (user === "guest") done(0, 401, "Chưa đăng nhập");
+  else if (user !== "admin") done(1, 403, "Không có quyền");
+  else if (count > 0 && field !== "image") done(2, c("#upMap") ? 400 : 500, c("#upMap") ? "LIMIT_UNEXPECTED_FILE: trường tệp không hợp lệ" : "MulterError không được ánh xạ → 500 Internal Server Error");
+  else if (count > 1) done(2, c("#upMap") ? 400 : 500, c("#upMap") ? "LIMIT_FILE_COUNT: tối đa 1 tệp" : "MulterError không được ánh xạ → 500");
+  else if (count === 1 && !ALLOWED.includes(declared)) done(2, 415, "UNSUPPORTED_IMAGE_TYPE: Chỉ nhận ảnh JPEG, PNG hoặc WebP");
+  else if (count === 1 && size > 2) { done(2, c("#upMap") ? 413 : 500, c("#upMap") ? "LIMIT_FILE_SIZE: tệp lớn hơn 2 MB" : "MulterError không được ánh xạ → 500"); note = "multer đã ghi dở tệp nhưng tự xóa phần đã ghi khi vượt giới hạn."; }
+  if (stop < 0) {
+    if (count === 1) written = true;
+    if (count === 1 && c("#upVerify") && actual !== declared) { done(3, 415, "Nội dung tệp không phải ảnh hợp lệ"); deleted = true; }
+    else if (count === 0) done(4, 422, 'errors: { image: ["Chưa chọn tệp ảnh"] }');
+    else if (prod === "missing") { done(4, 404, "Không tìm thấy sản phẩm"); deleted = c("#upCleanup"); }
+    else if (dbs === "down") { done(4, 500, "Lỗi CSDL (chi tiết chỉ ở log, kèm requestId)"); deleted = c("#upCleanup"); }
+    else { done(5, 200, `{"data":{"id":${prod === "old" ? 7 : 8},"imageUrl":"/uploads/products/7f8e…a59${{ "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp" }[declared]}"}}`); oldDeleted = prod === "old"; }
+  }
+  $("#upFlow").innerHTML = steps.map((s, i) => `<div class="${i < stop ? "passed" : i === stop ? (status < 300 ? "current" : "stopped") : "skipped"}"><strong>${s}</strong><small>${i < stop ? "qua" : i === stop ? (status < 300 ? "200 OK" : "dừng → " + status) : "không chạy"}</small></div>`).join("");
+  let disk;
+  if (!written) disk = `<span class="fileicon gone">không có tệp mới</span> Chưa ghi gì xuống đĩa.`;
+  else if (status === 200) disk = `<span class="fileicon kept">uuid${{ "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp" }[declared]}</span> được giữ và trỏ tới từ image_url.`;
+  else if (deleted) disk = `<span class="fileicon gone">uuid.tmp</span> đã ghi rồi bị xóa (dọn sạch).`;
+  else disk = `<span class="fileicon orphan">uuid.png</span> <b class="bad">Tệp mồ côi!</b> Đã ghi nhưng không ai xóa: bật withUploadCleanup.`;
+  let risk = "";
+  if (status === 200 && actual !== declared) risk = `<div class="note danger" style="margin:10px 0 0">Tệp HTML/JPEG được lưu với đuôi theo loại <em>khai báo</em>. Không có verifyImages nên nội dung giả mạo lọt qua; helmet <code>nosniff</code> giảm thiệt hại nhưng hãy kiểm tra magic bytes.</div>`;
+  $("#upOut").innerHTML = `<p><span class="status ${status < 300 ? "ok" : "bad"}">${status}</span>${esc(body)}</p><p>${disk}</p>${oldDeleted ? '<p><span class="fileicon gone">ảnh cũ</span> đã xóa <em>sau khi</em> cập nhật CSDL thành công.</p>' : status === 200 ? "" : prod === "old" && stop >= 4 ? '<p class="small">Ảnh cũ vẫn còn và image_url vẫn trỏ tới nó: lỗi không làm hỏng dữ liệu hiện có.</p>' : ""}${note ? `<p class="small">${note}</p>` : ""}${risk}`;
+}
+$("#upRun").onclick = runUpload; $$("#upLab select, #upLab input").forEach((x) => x.addEventListener("change", runUpload)); runUpload();
+
+/* ================= LAB: realtime timeline ================= */
+function parseEvents() { return $("#rtEvents").value.split(/[,;\s]+/).map(Number).filter((x) => x >= 0 && x <= 60).sort((a, b) => a - b); }
+function runRt() {
+  const T = 60, iv = +$("#rtInt").value, evs = parseEvents(); const pct = (t) => (t / T) * 100;
+  const rows = [];
+  // short polling: requests at 0, iv, 2iv... each 0.2s
+  { const reqs = []; for (let t = 0; t <= T; t += iv) reqs.push(t); const got = evs.map((e) => reqs.find((r) => r >= e) ?? null);
+    rows.push({ name: "Short polling", sub: `mỗi ${iv} s`, req: reqs.map((t) => [t, 0.25]), got, nreq: reqs.length }); }
+  // long polling: request open until event or 25s; next immediately
+  { const reqs = []; const got = evs.map(() => null); let t = 0; let i = 0;
+    while (t < T) { const nextEv = evs.find((e, k) => e >= t && got[k] === null); const end = nextEv !== undefined && nextEv < t + 25 ? nextEv : t + 25;
+      evs.forEach((e, k) => { if (got[k] === null && e <= end && e >= (i === 0 ? 0 : t - 0.0001)) got[k] = end + 0.05; });
+      reqs.push([t, Math.min(end, T) - t]); t = end + 0.1; i++; }
+    // events that happened between requests (in 0.1 gap) are caught by next request via after
+    evs.forEach((e, k) => { if (got[k] === null) got[k] = e + 0.1; });
+    rows.push({ name: "Long polling", sub: "timeout 25 s, after=id", req: reqs, got, nreq: reqs.length }); }
+  rows.push({ name: "SSE", sub: "1 response mở", conn: true, got: evs.map((e) => e + 0.05), nreq: 1 });
+  rows.push({ name: "WebSocket", sub: "101 + kênh 2 chiều", conn: true, got: evs.map((e) => e + 0.05), nreq: 1 });
+  const html = rows.map((r) => {
+    const delays = r.got.map((g, k) => (g == null ? null : g - evs[k]));
+    const valid = delays.filter((d) => d != null); const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
+    const track = (r.conn ? `<div class="conn" style="left:0;width:100%"></div>` : r.req.map(([s, d]) => `<div class="req" style="left:${pct(s)}%;width:calc(${Math.max(pct(d), 0.4)}% - 3px)" title="${s.toFixed(1)}–${(s + d).toFixed(1)} s"></div>`).join(""))
+      + evs.map((e) => `<div class="ev" style="left:${pct(e)}%" title="sự kiện ${e}s"></div>`).join("")
+      + r.got.filter((g) => g != null && g <= T).map((g) => `<div class="got" style="left:${pct(g)}%"></div>`).join("");
+    return `<div class="tl-row"><div><b>${r.name}</b><div class="stat">${r.sub}</div></div><div class="tl-track">${track}</div><div class="stat">${r.conn ? "1 kết nối giữ mở" : r.nreq + " request"}<br>trễ TB ${avg.toFixed(1)} s${valid.length ? ", max " + Math.max(...valid).toFixed(1) + " s" : ""}</div></div>`;
+  }).join("");
+  $("#rtTimeline").innerHTML = html + `<div class="tl-axis"><div></div><div><span>0 s</span><span>15</span><span>30</span><span>45</span><span>60 s</span></div><div></div></div>`;
+}
+$("#rtInt").onchange = runRt; $("#rtEvents").oninput = runRt;
+$("#rtRandom").onclick = () => { const n = 2 + Math.floor(Math.random() * 4); $("#rtEvents").value = Array.from({ length: n }, () => +(Math.random() * 58 + 1).toFixed(1)).sort((a, b) => a - b).join(", "); runRt(); };
+runRt();
+function runLoad() { const n = Math.max(1, +$("#rtN").value || 1), p = Math.max(1, +$("#rtP").value || 1); $("#rtRps").textContent = fmt(n / p, 0); $("#rtAvg").textContent = fmt(p / 2) + " s"; $("#rtMax").textContent = fmt(p) + " s"; }
+$("#rtN").oninput = runLoad; $("#rtP").oninput = runLoad; runLoad();
+
+/* ================= LAB: SSE parser (WHATWG algorithm) ================= */
+function runSse() {
+  const lines = $("#sseIn").value.replace(/\r\n?/g, "\n").split("\n");
+  let data = "", type = "", lastId = "", sentId = "", retry = null; const events = []; const comments = [];
+  const endsWithBlank = /\n\s*$/.test($("#sseIn").value) && $("#sseIn").value.endsWith("\n\n");
+  lines.forEach((line, idx) => {
+    const isLast = idx === lines.length - 1;
+    if (line === "") { if (isLast && !endsWithBlank) return; sentId = lastId; if (data !== "") events.push({ type: type || "message", data: data.endsWith("\n") ? data.slice(0, -1) : data, id: lastId }); data = ""; type = ""; return; }
+    if (line.startsWith(":")) { comments.push(line.slice(1).trim()); return; }
+    let field = line, value = ""; const c = line.indexOf(":");
+    if (c >= 0) { field = line.slice(0, c); value = line.slice(c + 1); if (value.startsWith(" ")) value = value.slice(1); }
+    if (field === "data") data += value + "\n";
+    else if (field === "event") type = value;
+    else if (field === "id") { if (!value.includes("\0")) lastId = value; }
+    else if (field === "retry") { if (/^\d+$/.test(value)) retry = +value; }
+  });
+  const pending = data !== "";
+  $("#sseOut").innerHTML = `<p class="mini"><b>${events.length}</b> sự kiện được dispatch · retry = <b>${retry ?? "mặc định trình duyệt"}</b> ms · lastEventId = <b>${esc(sentId || "(trống)")}</b></p>`
+    + events.map((e, i) => `<div class="statebox" style="margin:8px 0"><span class="eyebrow">#${i + 1} · addEventListener("${esc(e.type)}")</span><pre>e.data = ${esc(JSON.stringify(e.data))}\ne.lastEventId = ${esc(JSON.stringify(e.id))}</pre></div>`).join("")
+    + (comments.length ? `<p class="small">Bỏ qua ${comments.length} dòng chú thích (heartbeat): ${comments.map(esc).join(", ")}</p>` : "")
+    + (pending ? `<p class="small bad">Còn dữ liệu chưa kết thúc bằng dòng trống: chưa phát sự kiện (thiếu “\\n\\n” sau data).</p>` : "")
+    + `<p class="small">Khi kết nối lại, EventSource gửi header <code>Last-Event-ID: ${esc(sentId || "—")}</code> để server gửi bù.</p>` + (lastId !== sentId ? `<p class="small">id: ${esc(lastId)} đã đọc nhưng sự kiện chưa dispatch nên chưa trở thành “id cuối cùng”.</p>` : "");
+}
+$("#sseIn").addEventListener("input", runSse); runSse();
+
+/* ================= LAB: backoff ================= */
+function histo(el, samples, maxT) {
+  const B = 30, bins = new Array(B).fill(0); samples.forEach((s) => bins[Math.min(B - 1, Math.floor((s / maxT) * B))]++);
+  const peak = Math.max(...bins); el.innerHTML = bins.map((b) => `<i style="height:${(b / peak) * 100}%" title="${b} client"></i>`).join(""); return peak;
+}
+function runBo() {
+  const a = +$("#boAttempt").value; const max = Math.min(30000, 1000 * 2 ** a); const N = 1000;
+  const jit = Array.from({ length: N }, () => max / 2 + Math.random() * (max / 2)); const no = Array.from({ length: N }, () => max);
+  const pj = histo($("#boJit"), jit, max * 1.04), pn = histo($("#boNo"), no, max * 1.04);
+  $("#boJitTxt").textContent = `Trải đều trong ${fmt(max / 2000)}–${fmt(max / 1000)} s; đỉnh ≈ ${pj} kết nối trong một khe ${fmt(max * 1.04 / 30)} ms.`;
+  $("#boNoTxt").textContent = `Cả ${pn} client kết nối lại đúng lúc ${fmt(max / 1000)} s: “thundering herd”.`;
+  $("#boTable").innerHTML = "Lịch chờ: " + [0, 1, 2, 3, 4, 5].map((k) => { const m = Math.min(30000, 1000 * 2 ** k); return `lần ${k + 1}: ${fmt(m / 2000)}–${fmt(m / 1000)} s`; }).join(" · ") + " · tối đa 15–30 s. Kết nối thành công (onopen) thì attempt = 0.";
+}
+$("#boRun").onclick = runBo; $("#boAttempt").onchange = runBo; runBo();
+
+/* ================= LAB: upgrade gate ================= */
+function runUg() {
+  const path = $("#ugPath").value, origin = $("#ugOrigin").value, sid = $("#ugSid").value === "1";
+  const steps = [["Đường dẫn", path.split("?")[0] === "/ws", 404], ["Origin", origin === "https://shop.example.com", 403], ["Session", sid, 401], ["handleUpgrade", true, 101]];
+  let stop = steps.findIndex((s) => !s[1]); if (stop < 0) stop = 3;
+  $("#ugFlow").innerHTML = steps.map((s, i) => `<div class="${i < stop ? "passed" : i === stop ? (s[2] === 101 ? "current" : "stopped") : "skipped"}"><strong>${s[0]}</strong><small>${i < stop ? "qua" : i === stop ? s[2] : "—"}</small></div>`).join("");
+  const code = steps[stop][2];
+  $("#ugOut").innerHTML = code === 101 ? `<span class="status ok">101 Switching Protocols</span> ws.userId = 5 · tin nhắn chỉ gửi theo kênh của người dùng này.` : `<span class="status bad">HTTP/1.1 ${code}</span> deny(socket): ghi response rồi <code>socket.destroy()</code>; không bao giờ tạo WebSocket.` + (code === 403 ? " Đây chính là chặn Cross-Site WebSocket Hijacking: trình duyệt vẫn gửi cookie từ trang lạ, chỉ Origin cho biết ai mở kết nối." : "");
+}
+$$("#ugLab select").forEach((x) => x.addEventListener("change", runUg)); runUg();
+
+/* ================= LAB: docker cache ================= */
+const CHANGES = [["pkg", "package.json (thêm thư viện)"], ["src", "src/ (sửa controller)"], ["db", "db/migrations (thêm migration)"], ["env", ".env (đổi mật khẩu)"], ["readme", "README.md"]];
+const dkSel = new Set(["src"]);
+$("#dkChanges").innerHTML = "<span class='small' style='align-self:center'>Đã thay đổi:</span>" + CHANGES.map(([k, l]) => `<button type="button" class="chip" data-k="${k}">${l}</button>`).join("");
+$("#dkChanges").onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; dkSel.has(b.dataset.k) ? dkSel.delete(b.dataset.k) : dkSel.add(b.dataset.k); runDk(); };
+function runDk() {
+  $$("#dkChanges [data-k]").forEach((b) => b.classList.toggle("on", dkSel.has(b.dataset.k)));
+  const good = $("#dkOrder").value === "good", ign = $("#dkIgnore").checked;
+  const inCtx = (k) => !(ign && k === "env");
+  const L = good ? [["FROM node:26-alpine", [], 0], ["WORKDIR /app · ENV NODE_ENV=production", [], 0], ["COPY package*.json ./", ["pkg"], 0.2], ["RUN npm ci --omit=dev", [], 45], ["COPY knexfile.js ./", [], 0.1], ["COPY db ./db", ["db"], 0.1], ["COPY src ./src", ["src"], 0.2], ["USER node · RUN mkdir uploads", [], 0.5], ["CMD [\"node\", \"src/server.js\"]", [], 0]]
+    : [["FROM node:26-alpine", [], 0], ["WORKDIR /app", [], 0], ["COPY . .", ["pkg", "src", "db", "env", "readme"].filter(inCtx), 1.5], ["RUN npm ci --omit=dev", [], 45], ["CMD node src/server.js", [], 0]];
+  let dirty = false, total = 0;
+  $("#dkLayers").innerHTML = L.map(([cmd, deps, cost]) => {
+    if (deps.some((d) => dkSel.has(d))) dirty = true;
+    if (dirty) total += cost;
+    const leak = !good && !ign && cmd === "COPY . .";
+    return `<li class="${leak ? "leak" : dirty ? "rebuilt" : "cached"}"><span>${esc(cmd)}</span><span>${dirty ? "BUILD LẠI" + (cost ? " ~" + cost + " s" : "") : "CACHED"}${leak ? " · chứa .env!" : ""}</span></li>`;
+  }).join("");
+  const msgs = [];
+  msgs.push(`Thời gian build ước tính: <b>${fmt(total)} s</b>.`);
+  if (!good && dkSel.size && !dkSel.has("pkg")) msgs.push("Chỉ sửa mã mà npm ci vẫn chạy lại vì COPY . . đứng trước nó.");
+  if (good && dkSel.has("src") && !dkSel.has("pkg")) msgs.push("npm ci được lấy từ cache: chỉ build lại từ COPY src.");
+  if (!good && dkSel.has("readme")) msgs.push("Đến cả README cũng làm mất cache (nên thêm *.md vào .dockerignore).");
+  if (!ign) msgs.push('<b class="bad">Không có .dockerignore: node_modules và .env của máy bạn bị gửi vào build context; với COPY . . bí mật nằm luôn trong image.</b>');
+  if (ign && dkSel.has("env")) msgs.push(".env bị .dockerignore loại khỏi build context nên đổi .env không ảnh hưởng image: cấu hình được truyền khi chạy container.");
+  $("#dkOut").innerHTML = msgs.map((m) => `<p style="margin:.3em 0">${m}</p>`).join("");
+}
+$("#dkOrder").onchange = runDk; $("#dkIgnore").onchange = runDk; runDk();
+
+/* ================= LAB: env validator ================= */
+function runEnv() {
+  const env = {}; $("#envIn").value.split("\n").forEach((l) => { const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/); if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, ""); });
+  const errs = []; const out = {};
+  if (!["development", "test", "production"].includes(env.NODE_ENV)) errs.push(["NODE_ENV", 'Invalid option: expected one of "development"|"test"|"production"']); else out.NODE_ENV = env.NODE_ENV;
+  if (env.PORT === undefined || env.PORT === "") out.PORT = 3000; else if (!/^-?\d+$/.test(env.PORT.trim())) errs.push(["PORT", "Invalid input: expected int"]); else out.PORT = +env.PORT;
+  try { const u = new URL(env.DATABASE_URL); if (!/^postgres(ql)?:$/.test(u.protocol)) throw 0; out.DATABASE_URL = u.protocol + "//" + u.username + ":***@" + u.host + u.pathname; } catch (e) { errs.push(["DATABASE_URL", env.DATABASE_URL ? "Invalid URL (protocol phải là postgres hoặc postgresql)" : "Invalid input: expected string, received undefined"]); }
+  if (!env.SESSION_SECRET) errs.push(["SESSION_SECRET", "Invalid input: expected string, received undefined"]); else if (env.SESSION_SECRET.length < 32) errs.push(["SESSION_SECRET", `Too small: expected string to have >=32 characters (đang có ${env.SESSION_SECRET.length})`]); else out.SESSION_SECRET = "*** (" + env.SESSION_SECRET.length + " ký tự)";
+  out.UPLOAD_DIR = env.UPLOAD_DIR || "uploads";
+  $("#envOut").innerHTML = errs.length ? `<pre class="bad">Cấu hình không hợp lệ:\n${errs.map(([k, m]) => `✖ ${m}\n  → at ${k}`).join("\n")}\n\nprocess.exit(1)  // container dừng ngay, restart policy sẽ thử lại</pre>` : `<pre class="ok">config = Object.freeze(${esc(JSON.stringify(out, null, 2))})\nAPI khởi động trên cổng ${out.PORT}</pre>`;
+}
+$("#envIn").addEventListener("input", runEnv); runEnv();
+
+/* ================= LAB: shutdown ================= */
+function runSd() {
+  const exec = $("#sdCmd").value === "exec", handler = $("#sdHandler").value === "yes", reqT = +$("#sdReq").value, long = $("#sdLong").value === "yes";
+  const log = []; let result;
+  log.push([0, "docker gửi SIGTERM cho PID 1 của container"]);
+  if (!exec) { log.push([0, "PID 1 là /bin/sh -c: shell không chuyển tiếp SIGTERM cho node"]); log.push([10, "hết 10 s → SIGKILL. Request đang chạy bị cắt, pool CSDL không đóng"]); result = ["bad", "Exit 137 (SIGKILL). Luôn dùng CMD dạng exec: [\"node\", \"src/server.js\"]."]; }
+  else if (!handler) { log.push([0, "node nhận SIGTERM, không có listener → mặc định thoát ngay"]); log.push([0, `request ${reqT} s đang chạy bị cắt giữa chừng; client nhận lỗi kết nối`]); result = ["bad", "Exit ngay (143). Không mất 10 s nhưng làm hỏng request đang xử lý."]; }
+  else {
+    log.push([0, "shutdown(): log 'shutting down'"]);
+    if (long) log.push([0, "closeSseClients() + ws.close(1001): client tự kết nối lại sang container mới"]);
+    log.push([0, "server.close(): ngừng nhận kết nối mới; closeIdleConnections mỗi 500 ms"]);
+    {
+      if (reqT < 8) { log.push([reqT, "request cuối xong → callback server.close chạy"]); log.push([reqT, "await db.destroy(): đóng pool"]); log.push([reqT, "process.exit(0)"]); result = ["ok", `Thoát sạch sau ${reqT} s (exit 0), trước hạn 10 s.`]; }
+      else { log.push([8, "hẹn giờ an toàn 8 s: request 12 s chưa xong → process.exit(1)"]); result = ["warn", "Exit 1 ở giây 8: chủ động thoát trước SIGKILL (10 s) để log còn ghi được. Request quá dài nên cân nhắc stop_grace_period hoặc làm bất đồng bộ."]; }
+    }
+  }
+  if (exec && handler && !long) log.splice(1, 0, [0, "(không có kết nối SSE/WS; nếu có mà không đóng, server.close() sẽ chờ chúng mãi)"]);
+  $("#sdLog").innerHTML = log.map(([t, m]) => `<li><span class="t">t=${t}s</span> ${esc(m)}</li>`).join("");
+  $("#sdOut").innerHTML = `<p class="${result[0] === "ok" ? "ok" : result[0] === "bad" ? "bad" : ""}"><b>${esc(result[1])}</b></p>`;
+}
+$$("#sdLab select").forEach((x) => x.addEventListener("change", runSd)); runSd();
+
+/* ================= Quiz ================= */
+const QUIZ = [
+ ["search", "Người dùng gõ “giay chay” (không dấu). Cách nào tìm được “Giày chạy bộ”?", ["name ILIKE '%giay chay%'", "FTS 'simple' không bỏ dấu", "search_vector dùng immutable_unaccent cho cả văn bản và từ khóa", "Đổi sort thành relevance"], 2, "Phải bỏ dấu ở cả hai phía: cột search_vector được sinh từ immutable_unaccent(name) và từ khóa cũng đi qua immutable_unaccent(?).", "fts"],
+ ["search", "EXPLAIN hiện “Seq Scan … Rows Removed by Filter: 50008”. Điều đó nói gì?", ["Truy vấn dùng chỉ mục GIN", "PostgreSQL đọc từng dòng để lọc, thời gian tăng tuyến tính theo bảng", "Truy vấn bị lỗi cú pháp", "Có 50 008 kết quả"], 1, "Seq Scan là quét toàn bảng. Với FTS + GIN, kế hoạch sẽ là Bitmap Index Scan.", "search-api"],
+ ["search", "Vì sao API dùng websearch_to_tsquery thay vì to_tsquery cho từ khóa người dùng?", ["Nhanh hơn", "Hiểu cú pháp ô tìm kiếm và không báo lỗi với chuỗi bất kỳ", "Tự sửa lỗi chính tả", "Hỗ trợ tiếng Việt"], 1, "to_tsquery báo lỗi cú pháp với chuỗi như 'giày &'. websearch_to_tsquery bỏ qua ký tự đặc biệt.", "fts"],
+ ["search", "ts_rank với trọng số mặc định: một lần khớp trong tên (A) so với trong mô tả (B)?", ["Bằng nhau", "Gấp 2,5 lần", "Gấp 10 lần", "Bằng một nửa"], 1, "D, C, B, A = 0.1, 0.2, 0.4, 1.0 → 1.0 / 0.4 = 2,5.", "fts"],
+ ["search", "ts_headline trả “Giày [[chạy]] bộ”. React nên hiển thị thế nào?", ["dangerouslySetInnerHTML sau khi replace [[ ]] thành <mark>", "split theo /\\[\\[(.+?)\\]\\]/, phần lẻ bọc <mark>, React tự escape", "Bỏ highlight", "Cho server trả sẵn <mark>"], 1, "ts_headline không lọc HTML. Tách chuỗi và để React escape: chỉ <mark> do code tạo mới là HTML.", "fts"],
+ ["search", "Hook gợi ý: cleanup gọi ctrl.abort() để làm gì?", ["Giảm dung lượng response", "Hủy request cũ để kết quả cũ không ghi đè kết quả mới", "Xóa cache trình duyệt", "Ngăn CSRF"], 1, "Response về không theo thứ tự gửi. Không abort thì kết quả từ khóa cũ có thể đến sau và ghi đè.", "suggest"],
+ ["search", "Người dùng gõ “giay chya” (gõ sai). Công cụ nào trong PostgreSQL phù hợp?", ["unaccent", "pg_trgm (word_similarity, <%)", "ILIKE", "B-tree"], 1, "Trigram đo độ giống theo nhóm 3 ký tự; giay chya ≈ 0.70 với “giay chay bo”.", "suggest"],
+ ["upload", "Client gửi FormData nhưng tự đặt headers: {'Content-Type': 'multipart/form-data'}. Chuyện gì xảy ra?", ["Chạy bình thường", "Thiếu boundary nên server không tách được các phần", "Server trả 415", "Tệp bị nén"], 1, "fetch tự sinh Content-Type kèm boundary khi body là FormData. Đặt tay thì mất boundary.", "upload"],
+ ["upload", "Route: requireAuth, requireRole('admin'), upload.single('image'), controller. Customer gửi tệp 1 MB. Tệp có được ghi xuống đĩa?", ["Có, rồi bị xóa", "Không, dừng ở 403 trước multer", "Có và giữ lại", "Tùy kích thước"], 1, "Đặt kiểm tra quyền trước multer: request bị từ chối chưa ghi tệp nào.", "upload"],
+ ["upload", "Upload tệp 3 MB, errorHandler chưa có nhánh MulterError. Response?", ["413", "400", "500", "422"], 2, "MulterError không có status; normalize coi là lỗi lạ → 500. Thêm ánh xạ LIMIT_FILE_SIZE → 413.", "upload-safety"],
+ ["upload", "Tệp HTML đổi tên thành anh.png, Content-Type khai image/png. Lớp nào phát hiện?", ["accept của input", "fileFilter theo mimetype", "verifyImages đọc magic bytes bằng file-type", "express.static"], 2, "mimetype, đuôi và originalname đều do client khai. Chỉ nội dung tệp cho biết định dạng thật.", "upload-safety"],
+ ["upload", "Controller: cập nhật image_url rồi mới xóa ảnh cũ. Vì sao không làm ngược lại?", ["Nhanh hơn", "Nếu ghi CSDL lỗi, sản phẩm không trỏ đến tệp đã bị xóa", "Để cache 1 năm", "multer yêu cầu"], 1, "Xóa trước rồi DB lỗi → image_url trỏ đến tệp không còn tồn tại.", "upload"],
+ ["upload", "addImages: transaction ROLLBACK vì sản phẩm không tồn tại. Các tệp đã ghi?", ["Tự xóa theo rollback", "Vẫn còn; code phải unlink trong catch", "Chuyển vào thùng rác", "multer tự xóa"], 1, "Tệp trên đĩa nằm ngoài transaction PostgreSQL.", "upload-safety"],
+ ["upload", "Vì sao ảnh công khai được cache maxAge 365d, immutable?", ["Ảnh không bao giờ đổi", "Tên là UUID: thay ảnh = tên mới, URL cũ không đổi nội dung", "Để tiết kiệm đĩa", "helmet yêu cầu"], 1, "URL bất biến theo nội dung nên cache lâu an toàn.", "upload-safety"],
+ ["realtime", "10 000 client short polling mỗi 5 giây. Tải và độ trễ trung bình?", ["10 000 req/s, 5 s", "2 000 req/s, 2,5 s", "500 req/s, 1 s", "2 000 req/s, 5 s"], 1, "N / chu kỳ = 2 000 req/s; trung bình chờ nửa chu kỳ = 2,5 s, tối đa 5 s.", "realtime"],
+ ["realtime", "Vòng polling nên dùng setTimeout sau khi request xong thay vì setInterval vì?", ["setInterval bị trình duyệt chặn", "Không chồng request khi mạng chậm", "setTimeout chính xác hơn", "Không có khác biệt"], 1, "setInterval gửi tiếp dù request trước chưa xong, có thể dồn nhiều request.", "polling"],
+ ["realtime", "Long polling: timeout chờ 25 s thay vì 90 s vì?", ["Giảm tải CSDL", "Phải ngắn hơn proxy_read_timeout của nginx (mặc định 60 s)", "Chuẩn HTTP quy định", "Trình duyệt hủy sau 30 s"], 1, "Nếu proxy cắt trước, client nhận 504 thay vì 204.", "polling"],
+ ["realtime", "Sự kiện xảy ra đúng lúc client đang gửi lại request long polling. Có mất không?", ["Mất", "Không, vì dữ liệu đọc từ CSDL theo con trỏ after", "Tùy may mắn", "Chỉ mất nếu dùng HTTP/2"], 1, "Thông báo có id tăng dần được lưu; request sau với after nhỏ hơn nhận ngay.", "polling"],
+ ["realtime", "Trong luồng SSE, cái gì kết thúc một sự kiện?", ["Dòng event:", "Một dòng trống", "res.end()", "Dấu ;"], 1, "Dòng trống dispatch sự kiện. Gọi res.end() là đóng cả luồng.", "sse"],
+ ["realtime", "Sau khi mất mạng, EventSource kết nối lại. Server biết gửi bù từ đâu nhờ?", ["Cookie sid", "Header Last-Event-ID", "Query ?after", "retry:"], 1, "Trình duyệt nhớ id cuối và gửi Last-Event-ID; server listAfter(userId, last).", "sse"],
+ ["realtime", "Endpoint SSE thiếu req.on('close') dọn dẹp. Hậu quả?", ["Client không nhận sự kiện", "Server vẫn ghi vào kết nối đã đóng, Map và interval tích tụ: rò rỉ bộ nhớ", "Trả 500", "Không sao"], 1, "Phải clearInterval(ping), xóa res khỏi Set/Map.", "sse"],
+ ["realtime", "WebSocket: vì sao server phải kiểm tra header Origin?", ["CORS tự chặn nên không cần", "CORS không áp dụng cho WebSocket; chống Cross-Site WebSocket Hijacking", "Để tính boundary", "Để nén frame"], 1, "Trình duyệt gửi cookie cả khi trang lạ mở WebSocket; Origin cho biết ai mở.", "websocket"],
+ ["realtime", "Sec-WebSocket-Key/Accept dùng để?", ["Xác thực người dùng", "Xác nhận server hiểu giao thức WebSocket", "Mã hóa dữ liệu", "Chống CSRF"], 1, "Không phải cơ chế bảo mật; xác thực dùng cookie session khi upgrade.", "websocket"],
+ ["realtime", "Client WebSocket kết nối lại với chờ ngẫu nhiên [max/2, max] để?", ["Tiết kiệm pin", "Tránh mọi client kết nối lại cùng lúc khi server khởi động lại", "Chuẩn RFC yêu cầu", "Giảm kích thước frame"], 1, "Exponential backoff + jitter tránh thundering herd.", "websocket"],
+ ["realtime", "Chạy 3 instance API sau load balancer. Admin đổi trạng thái đơn ở instance A, khách đang mở SSE ở instance C. Cần gì?", ["Không cần gì", "Pub/sub (pg LISTEN/NOTIFY hoặc Redis) để mọi instance nhận sự kiện", "Tăng heartbeat", "Dùng short polling"], 1, "Mỗi instance chỉ biết kết nối của chính nó.", "websocket"],
+ ["realtime", "Chat hỗ trợ cần gửi cả hai chiều, độ trễ dưới 1 giây. Thông báo trạng thái đơn một chiều. Lựa chọn hợp lý?", ["Cả hai dùng short polling", "Chat: WebSocket; thông báo: SSE", "Cả hai: SSE", "Chat: long polling; thông báo: WebSocket"], 1, "Chọn kỹ thuật đơn giản nhất đáp ứng yêu cầu của từng chức năng.", "websocket"],
+ ["docker", "Dockerfile: COPY . . rồi RUN npm ci. Sửa một controller thì?", ["Chỉ build lại layer cuối", "npm ci chạy lại vì layer COPY . . đổi", "Không build lại gì", "Báo lỗi"], 1, "Layer thay đổi làm mất cache của mọi layer sau. Copy package*.json → npm ci → copy src.", "docker"],
+ ["docker", "Trong compose, API kết nối PostgreSQL bằng host nào?", ["localhost:5432", "db:5432 (tên service)", "127.0.0.1:5432", "host.docker.internal"], 1, "Trong container, localhost là chính container đó. Tên service là tên máy trong mạng nội bộ.", "compose"],
+ ["docker", "Xóa và tạo lại container postgres, dữ liệu còn không?", ["Mất hết", "Còn nếu dữ liệu nằm trong volume có tên (pgdata)", "Còn trong image", "Chỉ còn schema"], 1, "Lớp ghi của container mất theo container; volume tồn tại độc lập (trừ khi down -v).", "compose"],
+ ["docker", "Vì sao không chạy migration trong lệnh khởi động của mỗi instance?", ["Chậm hơn", "Knex giữ khóa: instance sau lỗi MigrationLocked; migration lỗi làm mọi instance dừng", "Docker cấm", "Mất dữ liệu"], 1, "Chạy một lần bằng docker compose run --rm api npm run migrate trước khi up.", "compose"],
+ ["docker", "Rollback image 1.3.0 → 1.2.0 sau khi migration đã xóa một cột. Điều gì đúng?", ["Schema tự quay lại", "Rollback image không quay lại schema; cần thay đổi tương thích ngược và pg_dump", "Không ảnh hưởng gì", "Docker tự backup"], 1, "Expand → contract: thêm trước, xóa ở bản sau.", "compose"],
+ ["docker", "CMD node src/server.js (shell form). docker stop thì?", ["Thoát sạch", "sh là PID 1 không chuyển SIGTERM; sau 10 s bị SIGKILL", "Container không dừng được", "Node nhận SIGINT"], 1, "Dùng dạng exec mảng JSON để Node là PID 1 và nhận SIGTERM.", "deploy"],
+ ["docker", "/healthz không truy cập CSDL còn /readyz có. Vì sao tách?", ["Cho đẹp", "Liveness: tiến trình còn sống; readiness: sẵn sàng phục vụ (CSDL kết nối được)", "Để tránh CSRF", "Do nginx yêu cầu"], 1, "CSDL chập chờn không nên làm orchestrator giết tiến trình còn khỏe.", "deploy"],
+ ["docker", "Sau nginx TLS, req.secure luôn false và cookie secure không được gửi. Thiếu gì?", ["helmet", "app.set('trust proxy', …) để đọc X-Forwarded-Proto", "CORS", "HTTP/2"], 1, "Express phải tin proxy để đọc header X-Forwarded-*.", "deploy"],
+ ["docker", "Vì sao tag image theo tag Git (1.3.0) thay vì latest?", ["latest bị cấm", "Biết mã nào đang chạy và rollback theo phiên bản", "Image nhỏ hơn", "Build nhanh hơn"], 1, "Build một lần, dùng nguyên vẹn từ staging tới production.", "deploy"],
+];
+const qa = { topic: "all", order: [], i: 0, answers: {}, onlyWrong: false };
+function qList() { return QUIZ.map((q, i) => i).filter((i) => qa.topic === "all" || QUIZ[i][0] === qa.topic); }
+function qStart() { qa.order = qa.onlyWrong ? qa.order.filter((i) => qa.answers[i] !== undefined && qa.answers[i] !== QUIZ[i][3]) : qList(); if (!qa.onlyWrong) qa.answers = {}; else qa.order.forEach((i) => delete qa.answers[i]); qa.i = 0; qRender(); }
+function qRender() {
+  const area = $("#quizArea");
+  if (!qa.order.length) { area.innerHTML = "<p>Không còn câu nào trong lượt này. 🎉</p>"; $("#quizScore").textContent = ""; return; }
+  const idx = qa.order[qa.i]; const [, q, opts, ans, why, ref] = QUIZ[idx]; const picked = qa.answers[idx];
+  area.innerHTML = `<div class="quiz-card"><span class="eyebrow">Câu ${qa.i + 1}/${qa.order.length}</span><p><strong>${esc(q)}</strong></p><div class="quiz-options">${opts.map((o, k) => `<button type="button" data-k="${k}" class="${picked === undefined ? "" : k === ans ? "correct" : k === picked ? "wrong" : ""}" ${picked !== undefined ? "disabled" : ""}>${String.fromCharCode(65 + k)}. ${esc(o)}</button>`).join("")}</div><div class="feedback">${picked === undefined ? "" : `<p class="${picked === ans ? "ok" : "bad"}"><b>${picked === ans ? "Đúng." : "Chưa đúng."}</b> ${esc(why)} <a href="#${ref}">Ôn lại →</a></p>`}</div></div>`;
+  $$(".quiz-options button", area).forEach((b) => (b.onclick = () => { qa.answers[idx] = +b.dataset.k; qRender(); }));
+  const answered = qa.order.filter((i) => qa.answers[i] !== undefined); const right = answered.filter((i) => qa.answers[i] === QUIZ[i][3]).length;
+  $("#quizScore").textContent = `Đã làm ${answered.length}/${qa.order.length} · đúng ${right}.`;
+}
+$("#quizTopic").onchange = (e) => { qa.topic = e.target.value; qa.onlyWrong = false; qStart(); };
+$("#quizRestart").onclick = () => { qa.onlyWrong = false; qStart(); };
+$("#quizWrong").onclick = () => { qa.onlyWrong = true; qStart(); qa.onlyWrong = false; };
+$("#quizPrev").onclick = () => { qa.i = Math.max(0, qa.i - 1); qRender(); };
+$("#quizNext").onclick = () => { qa.i = Math.min(qa.order.length - 1, qa.i + 1); qRender(); };
+qStart();
+
+/* ================= Flashcards ================= */
+const CARDS = [
+ ["tsvector", "Văn bản đã tách thành lexeme chuẩn hóa kèm vị trí (và nhãn trọng số A–D)."],
+ ["@@", "Toán tử so khớp tsvector với tsquery, trả true/false."],
+ ["GIN index", "Chỉ mục ngược: mỗi lexeme → danh sách dòng chứa nó. EXPLAIN hiện Bitmap Index Scan."],
+ ["immutable_unaccent", "Hàm bọc unaccent khai báo IMMUTABLE để dùng trong cột sinh STORED và chỉ mục."],
+ ["gia:*A", "Tiền tố trong to_tsquery: mọi lexeme bắt đầu bằng gia, chỉ nhãn A (tên)."],
+ ["pg_trgm <%", "Lọc word_similarity ≥ 0.6 (mặc định), tìm gần đúng khi gõ sai."],
+ ["upload.single('image')", "Tệp vào req.file, trường văn bản vào req.body; tên trường phải trùng FormData."],
+ ["413 / 400 / 415 / 422", "Quá lớn / sai trường hoặc quá nhiều tệp / sai loại / không có tệp."],
+ ["Magic bytes", "Vài byte đầu tệp cho biết định dạng thật (PNG 89 50 4E 47, JPEG FF D8 FF)."],
+ ["withUploadCleanup", "Bọc controller: lỗi thì unlink req.file rồi ném tiếp cho errorHandler."],
+ ["res.download(…, { root })", "Tải tệp riêng tư: Content-Disposition attachment, root chặn ../"],
+ ["Long polling after", "Con trỏ id cuối đã nhận; server giữ request ≤ 25 s, trả 200 hoặc 204."],
+ ["text/event-stream", "Content-Type của SSE. Dòng data/event/id/retry, dòng trống kết thúc sự kiện, ':' là chú thích."],
+ ["X-Accel-Buffering: no", "Báo nginx không đệm response SSE."],
+ ["101 Switching Protocols", "Server đồng ý nâng cấp lên WebSocket."],
+ ["CSWSH", "Cross-Site WebSocket Hijacking: chặn bằng kiểm tra Origin khi upgrade."],
+ ["Heartbeat ping/pong", "30 s một lần; socket không trả pong thì terminate() để giải phóng."],
+ ["LISTEN / NOTIFY", "Pub/sub của PostgreSQL để mọi instance nhận sự kiện; NOTIFY gửi khi commit, payload < 8000 byte."],
+ ["Layer cache", "Một layer đổi thì mọi layer sau build lại: manifest trước, mã nguồn sau."],
+ ["USER node", "Không chạy tiến trình bằng root trong container."],
+ ["service_healthy", "depends_on chờ healthcheck (pg_isready) trước khi khởi động api."],
+ ["12-factor config", "Cấu hình khác nhau giữa môi trường nằm trong biến môi trường, không trong mã/image."],
+ ["docker compose run --rm api npm run migrate", "Chạy migration một lần bằng container tạm từ image mới."],
+ ["SIGTERM → 10 s → SIGKILL", "Thời gian để server.close(), đóng SSE/WS, db.destroy() và exit(0)."],
+];
+let fc = { i: 0, flip: false };
+function fcRender() {
+  const [front, back] = CARDS[fc.i]; const known = state.known.includes(fc.i);
+  $("#flashcard").innerHTML = `<span class="eyebrow">Thẻ ${fc.i + 1}/${CARDS.length}${known ? " · đã nhớ ✓" : ""}</span>${fc.flip ? `<p>${esc(back)}</p>` : `<strong>${esc(front)}</strong><p class="small">Bấm để lật</p>`}`;
+  $("#flashcard").setAttribute("aria-pressed", fc.flip); $("#flashStats").textContent = `Đã nhớ ${state.known.length}/${CARDS.length} thẻ.`;
+}
+$("#flashcard").onclick = $("#flashFlip").onclick = () => { fc.flip = !fc.flip; fcRender(); };
+$("#flashPrev").onclick = () => { fc = { i: (fc.i - 1 + CARDS.length) % CARDS.length, flip: false }; fcRender(); };
+$("#flashNext").onclick = () => { fc = { i: (fc.i + 1) % CARDS.length, flip: false }; fcRender(); };
+$("#flashKnow").onclick = () => { if (!state.known.includes(fc.i)) state.known.push(fc.i); save(); $("#flashNext").onclick(); };
+fcRender();
+
+/* notes + export */
+$("#studyNotes").value = state.notes || "";
+$("#studyNotes").addEventListener("input", (e) => { state.notes = e.target.value; save(); $("#notesStatus").textContent = "Đã lưu cục bộ."; });
+$("#exportProgress").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "tuan11-tien-do.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("#resetProgress").onclick = () => { state.done = []; state.known = []; state.checks = {}; state.notes = ""; save(); renderProgress(); fcRender(); $("#studyNotes").value = ""; $$("[data-checklist] input").forEach((x) => (x.checked = false)); toast("Đã xóa tiến độ"); };
+})();
+</script>
+</body></html>

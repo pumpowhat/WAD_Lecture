@@ -1,0 +1,3135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phát triển Ứng dụng Web - Tuần 05: ReactJS (Part 1)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React 18 & ReactDOM 18 UMD -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <!-- Babel Standalone to compile JSX on the fly -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --secondary: #0f172a;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #1e1e2e;
+            --code-text: #cdd6f4;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* App Layout */
+        .app-layout { display: flex; min-height: 100vh; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 300px;
+            background-color: var(--secondary);
+            color: #f1f5f9;
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            overflow-y: auto;
+            padding: 24px 16px;
+            z-index: 100;
+            box-shadow: 2px 0 12px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.25rem;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+        }
+
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .nav-group-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin: 20px 8px 8px;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            margin-bottom: 3px;
+        }
+
+        .nav-link:hover {
+            background-color: #1e293b;
+            color: #38bdf8;
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 300px;
+            flex: 1;
+            padding: 40px;
+            max-width: 1250px;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #0f172a 100%);
+            color: white;
+            padding: 38px 34px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 36px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::after {
+            content: '⚛';
+            position: absolute;
+            right: 20px;
+            bottom: -30px;
+            font-size: 10rem;
+            color: rgba(255, 255, 255, 0.08);
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .hero-banner h1 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            line-height: 1.25;
+            font-weight: 800;
+        }
+
+        .hero-banner p {
+            font-size: 1.05rem;
+            color: #e0f2fe;
+            max-width: 800px;
+        }
+
+        .badge-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(4px);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        /* Module Sections */
+        .module-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .module-header {
+            padding: 20px 28px;
+            background: #f8fafc;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-title {
+            font-size: 1.35rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        .module-title-num {
+            background: var(--primary);
+            color: white;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .slide-tags {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .module-body { padding: 30px; }
+
+        /* Slide item card */
+        .slide-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 26px;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+        }
+
+        .slide-card:hover {
+            box-shadow: var(--shadow);
+            border-color: #cbd5e1;
+        }
+
+        .slide-card-badge {
+            position: absolute;
+            top: 0; right: 0;
+            background: var(--primary);
+            color: white;
+            padding: 4px 14px;
+            border-bottom-left-radius: 8px;
+            border-top-right-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .slide-card h3 {
+            font-size: 1.25rem;
+            color: #0369a1;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-right: 90px;
+            font-weight: 700;
+        }
+
+        .slide-card h4 {
+            font-size: 1.05rem;
+            color: #1e293b;
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+
+        .slide-card p {
+            margin-bottom: 12px;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+
+        .slide-card ul, .slide-card ol {
+            padding-left: 24px;
+            margin-bottom: 14px;
+        }
+
+        .slide-card li {
+            margin-bottom: 6px;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+
+        /* Alerts and Callouts */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 0.92rem;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .alert-info {
+            background-color: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            color: #0369a1;
+        }
+
+        .alert-warning {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-success {
+            background-color: #ecfdf5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .alert-icon { font-weight: bold; font-size: 1.15rem; }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            text-align: left;
+        }
+
+        th {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+        tr:nth-child(even) td { background-color: #f8fafc; }
+        tr:hover td { background-color: #f1f5f9; }
+
+        /* Code display */
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', Consolas, Monaco, monospace;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin: 14px 0;
+        }
+
+        code {
+            background: #e2e8f0;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', Consolas, monospace;
+            font-size: 0.88em;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #11111b;
+            color: #a6adc8;
+            padding: 6px 14px;
+            font-size: 0.78rem;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            border-bottom: 1px solid #313244;
+        }
+
+        .code-container { margin: 14px 0; }
+        .code-container pre {
+            margin-top: 0;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+
+        .copy-btn {
+            background: #313244;
+            color: #cdd6f4;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .copy-btn:hover { background: #45475a; color: white; }
+
+        /* Interactive Lab Playground */
+        .interactive-lab {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 28px 0;
+            box-shadow: var(--shadow);
+        }
+
+        .lab-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #bbf7d0;
+        }
+
+        .lab-title {
+            font-size: 1.15rem;
+            color: #166534;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .lab-badge {
+            background: #15803d;
+            color: white;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .lab-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lab-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .lab-btn-secondary { background-color: #64748b; }
+        .lab-btn-secondary:hover { background-color: #475569; }
+
+        .lab-result {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 14px;
+            font-family: Consolas, monospace;
+            font-size: 0.9rem;
+            min-height: 50px;
+            color: #1e293b;
+            white-space: pre-wrap;
+        }
+
+        /* Flow diagram boxes */
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 20px 0;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .flow-step {
+            background: #f0f9ff;
+            border: 2px solid #7dd3fc;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .flow-step-num {
+            width: 24px; height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .flow-step-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #0369a1;
+            margin-bottom: 4px;
+        }
+
+        .flow-step-desc { font-size: 0.78rem; color: #475569; }
+        .flow-arrow { font-size: 1.4rem; color: #94a3b8; font-weight: bold; }
+
+        /* Quick Quiz styling */
+        .quiz-card {
+            background: #faf5ff;
+            border: 1px solid #d8b4fe;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .quiz-title {
+            color: #6b21a8;
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+        .quiz-opt {
+            background: white;
+            border: 1px solid #e9d5ff;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .quiz-opt:hover { background: #f3e8ff; border-color: #c084fc; }
+
+        .quiz-opt.correct {
+            background: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+            font-weight: bold;
+        }
+
+        .quiz-opt.wrong {
+            background: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+        }
+
+        .quiz-explain {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            background: white;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        /* Exercise box wrappers */
+        .exercise-wrapper {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            padding: 24px;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Embedded slide image */
+        .slide-preview-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin: 12px 0;
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            .app-layout { flex-direction: column; }
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main-content { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- ========================================== -->
+    <!-- SIDEBAR NAVIGATION -->
+    <!-- ========================================== -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>⚛️ WAD - Tuần 05</h2>
+            <p>ReactJS (Part 1): Nền Tảng, Vite, Components, Props, TailwindCSS & State</p>
+        </div>
+
+        <div class="nav-group-title">Mục Lục Bài Giảng</div>
+        <a href="#overview" class="nav-link">📌 Tổng Quan Tuần 05</a>
+        <a href="#part1-intro" class="nav-link">1. Tư Duy & Tổng Quan React (Slide 2-7)</a>
+        <a href="#part2-vite" class="nav-link">2. Công Cụ Build & Vite (Slide 8-18)</a>
+        <a href="#part3-components" class="nav-link">3. Components & Cú Pháp JSX (Slide 19-27)</a>
+        <a href="#part4-props" class="nav-link">4. Props - Dữ Liệu Cha-Con (Slide 28-33)</a>
+        <a href="#part5-tailwind" class="nav-link">5. Styling & TailwindCSS (Slide 34-39)</a>
+        <a href="#part6-state" class="nav-link">6. State & useState Hook (Slide 40-44)</a>
+        <a href="#part7-modular" class="nav-link">7. Module Hóa Component (Slide 45-49)</a>
+
+        <div class="nav-group-title">Bài Tập Thực Hành Cuối Slide</div>
+        <a href="#ex1-zodiac" class="nav-link">🐾 Bài 1: 12 Con Giáp (Slide 50)</a>
+        <a href="#ex2-chess" class="nav-link">♟️ Bài 2: Bàn Cờ Tướng / Cờ Vua (Slide 50)</a>
+        <a href="#ex3-fakestore" class="nav-link">🛍️ Bài 3: Cửa Hàng FakeStore (Slide 51-52)</a>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ========================================== -->
+    <main class="main-content">
+        <!-- HERO BANNER -->
+        <section id="overview" class="hero-banner">
+            <h1>Phát triển Ứng dụng Web: ReactJS (Part 1)</h1>
+            <p>Tài liệu học tập tương tác trọn vẹn toàn bộ 52 slide Tuần 05. Trình bày chi tiết từng slide, nguyên lý kiến trúc, ví dụ minh họa, 7+ Lab tương tác và <strong>lời giải chạy trực tiếp (Live Demo) hoàn chỉnh 3 bài tập lớn</strong> cuối slide (12 Con Giáp, Bàn cờ tướng, Shop FakeStore).</p>
+            <div class="badge-bar">
+                <span class="badge">🎯 Chuẩn Giáo Trình 52 Slide</span>
+                <span class="badge">⚡ Vite vs Create React App</span>
+                <span class="badge">🧩 Components & JSX Rules</span>
+                <span class="badge">📦 Props & Children</span>
+                <span class="badge">🎨 TailwindCSS Utility-First</span>
+                <span class="badge">🔄 State & Immutability</span>
+                <span class="badge">🏆 Full 3 Bài Tập Lớn Chạy Sống</span>
+            </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- NỘI DUNG 1: TỔNG QUAN & TƯ DUY REACTJS -->
+        <!-- =================================================================== -->
+        <section id="part1-intro" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">1</span>
+                    <span>Nội dung 1: Tổng Quan & Tư Duy ReactJS</span>
+                </div>
+                <span class="slide-tags">Slide 2 - 7</span>
+            </div>
+            <div class="module-body">
+                <!-- Slide 2 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 2</div>
+                    <h3>Từ Trang Web Tĩnh (Static) Đến Ứng Dụng Web Động (Dynamic)</h3>
+                    <p>Sự tiến hóa của các ứng dụng web đặt ra những thách thức lớn đối với việc xây dựng và duy trì giao diện người dùng:</p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 50%;">Trang Web Tĩnh (Static Web)</th>
+                                    <th style="width: 50%;">Ứng Dụng Web Động Hiện Đại (Dynamic Web App)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <ul style="margin: 0; padding-left: 18px;">
+                                            <li>Nội dung ít hoặc gần như không thay đổi sau khi tải trang.</li>
+                                            <li>HTML đóng vai trò cấu trúc và hiển thị chính.</li>
+                                            <li>JavaScript chỉ đóng vai trò thứ yếu, chủ yếu tạo các hiệu ứng nhỏ (menu xổ xuống, slide ảnh đơn giản).</li>
+                                        </ul>
+                                    </td>
+                                    <td>
+                                        <ul style="margin: 0; padding-left: 18px;">
+                                            <li>Dữ liệu liên tục thay đổi theo tương tác của từng người dùng.</li>
+                                            <li>Giao diện (UI) phải cập nhật liên tục theo thời gian thực (realtime).</li>
+                                            <li>Có vô số trạng thái (States) phức tạp: trạng thái đăng nhập, bộ lọc sản phẩm, modal popup, thanh thông báo, giỏ hàng...</li>
+                                            <li>Nhiều phần khác nhau của giao diện cùng phụ thuộc vào một nguồn dữ liệu duy nhất.</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 3</div>
+                    <h3>Hạn Chế Của Thao Tác DOM Thủ Công & Tư Duy "Dữ Liệu Quyết Định Giao Diện"</h3>
+                    <h4>1. Thao tác DOM thủ công bằng JavaScript thuần (Imperative):</h4>
+                    <p>Trong JavaScript truyền thống, lập trình viên phải tự mình làm mọi bước thủ công: tìm kiếm phần tử trên cây DOM, lắng nghe sự kiện, tăng biến đếm rồi tự gán lại nội dung vào phần tử đó:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>Vanilla JS DOM Manipulation (Slide 3)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>const countText = document.querySelector("#count");
+const button = document.querySelector("#increase");
+let count = 0;
+
+button.addEventListener("click", () => {
+  count++;
+  countText.textContent = count; // Phải tự tay tìm và cập nhật DOM
+});</code></pre>
+                    </div>
+                    <div class="alert alert-danger">
+                        <span class="alert-icon">❌</span>
+                        <div><strong>Vấn đề lớn:</strong> Lập trình viên phải tự chịu trách nhiệm đồng bộ giữa <em>Dữ liệu trong bộ nhớ</em> và <em>Giao diện hiển thị trên màn hình</em>. Khi ứng dụng phình to với hàng chục nút bấm và sự kiện chéo nhau, dữ liệu và giao diện rất dễ bị <strong>lệch pha</strong> (màn hình hiển thị số 5 nhưng biến thực tế đã lên số 6), sinh ra vô số lỗi khó kiểm soát!</div>
+                    </div>
+
+                    <h4>2. Bước chuyển tư duy Declarative của React:</h4>
+                    <div class="alert alert-success">
+                        <span class="alert-icon">💡</span>
+                        <div>
+                            • <strong>Cách nghĩ cũ:</strong> <em>"Cần tìm và sửa phần tử DOM nào bây giờ?"</em><br>
+                            • <strong>Tư duy React:</strong> <em>"Dữ liệu hiện tại là gì? Và giao diện tương ứng nên trông như thế nào?"</em><br>
+                            Khi dữ liệu thay đổi, React sẽ <strong>tự động tính toán và cập nhật cây DOM</strong> cho bạn!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 4</div>
+                    <h3>ReactJS Là Gì? & 4 Lý Do Lựa Chọn React</h3>
+                    <p><strong>ReactJS</strong> là một <strong>thư viện JavaScript (library)</strong>, không phải là một framework toàn năng. Được nghiên cứu, phát triển và bảo trì bởi tập đoàn công nghệ <strong>Meta (Facebook)</strong> từ năm 2013 đến nay.</p>
+                    <ul>
+                        <li><strong>Mục đích chính:</strong> Xây dựng giao diện người dùng (User Interfaces - UI) trực quan, mượt mà và tối ưu hiệu năng.</li>
+                        <li><strong>Ý tưởng cốt lõi (Core Idea):</strong> Xây dựng giao diện từ các khối nhỏ, độc lập, có thể tái sử dụng gọi là <strong>Components</strong>. Các component nhỏ này ghép nối lại sẽ tạo nên màn hình lớn và toàn bộ ứng dụng web phức tạp.</li>
+                        <li><em>Lưu ý:</em> React chỉ tập trung vào tầng View (Giao diện). React không phải là backend, không phải database và không xử lý lưu trữ phía server.</li>
+                    </ul>
+
+                    <h4>Bốn Trụ Cột Khiến React Trở Thành Thư Viện Hàng Đầu Thế Giới:</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px;">
+                        <div style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 18px; border-radius: 8px;">
+                            <h4 style="color: #0369a1; margin-top: 0;">⚡ Declarative (Khai báo)</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Bạn chỉ cần mô tả giao diện tương ứng với từng trạng thái dữ liệu. React sẽ tự động cập nhật DOM một cách tối ưu nhất.</p>
+                        </div>
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 18px; border-radius: 8px;">
+                            <h4 style="color: #065f46; margin-top: 0;">🧩 Component-Based</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Chia giao diện thành các thành phần độc lập, dễ quản lý, dễ bảo trì, dễ viết kiểm thử (Unit Test) và dễ tái sử dụng ở nhiều màn hình.</p>
+                        </div>
+                        <div style="background: #faf5ff; border: 1px solid #e9d5ff; padding: 18px; border-radius: 8px;">
+                            <h4 style="color: #6b21a8; margin-top: 0;">🌐 Hệ sinh thái khổng lồ</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Cộng đồng lập trình viên đông đảo nhất thế giới với hàng chục ngàn thư viện bổ trợ chất lượng cao (React Router, Redux, TanStack Query...).</p>
+                        </div>
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 18px; border-radius: 8px;">
+                            <h4 style="color: #92400e; margin-top: 0;">📱 Learn Once, Write Anywhere</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Học tư duy React một lần, bạn có thể dễ dàng mở rộng sang <strong>React Native</strong> để phát triển ứng dụng di động bản địa cho cả iOS và Android.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 5, 6, 7 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 5, 6, 7</div>
+                    <h3>React Trong Kiến Trúc Web & Công Thức Vàng UI = f(data)</h3>
+                    <h4>1. React trong kiến trúc ứng dụng Web tổng thể:</h4>
+                    <ul>
+                        <li><strong>React (Frontend):</strong> Hiển thị UI, nhận tương tác người dùng, quản lý trạng thái hiển thị và gọi API trao đổi với server.</li>
+                        <li><strong>Backend (NodeJS, Java Spring, Python, .NET):</strong> Tiếp nhận yêu cầu, xử lý logic nghiệp vụ và xác thực phân quyền.</li>
+                        <li><strong>Database (MySQL, PostgreSQL, MongoDB):</strong> Lưu trữ an toàn dữ liệu lâu dài.</li>
+                    </ul>
+
+                    <div class="alert alert-info">
+                        <span class="alert-icon">ℹ️</span>
+                        <div><strong>React KHÔNG thay thế HTML, CSS, JavaScript:</strong><br>
+                        React vẫn dựa trên nền tảng HTML để biểu diễn cấu trúc, CSS để tạo phong cách, JavaScript để xử lý logic, DOM để hiển thị tài liệu và giao thức HTTP/API để gửi nhận dữ liệu. Điểm khác biệt là React dùng <strong>JSX</strong> để mô tả giao diện và giao diện được tự động cập nhật theo dữ liệu thay vì thao tác DOM thủ công!</div>
+                    </div>
+
+                    <h4>2. Kiến thức nền tảng cần chuẩn bị trước khi học React (Slide 6):</h4>
+                    <ul>
+                        <li><strong>HTML:</strong> Cấu trúc các thẻ, thuộc tính, Semantic HTML (đã học ở Tuần 01 & 03).</li>
+                        <li><strong>CSS:</strong> Selector, Box Model, Flexbox, CSS Grid, Responsive Design (Tuần 02).</li>
+                        <li><strong>JavaScript Hiện Đại:</strong> Function, Object, Array, các hàm mảng (<code>map, filter, reduce</code>), sự kiện, ES Modules (<code>import/export</code>), Destructuring, Arrow Functions, Promise, Async/Await (Tuần 03 & 04).</li>
+                    </ul>
+
+                    <h4>3. Tư duy cốt lõi của React (Slide 7):</h4>
+                    <div style="text-align: center; margin: 18px 0; padding: 20px; background: #e0f2fe; border-radius: 12px; border: 2px dashed #0284c7;">
+                        <span style="font-size: 1.5rem; font-weight: 800; color: #0369a1;">UI = f(data)</span><br>
+                        <span style="font-size: 1.05rem; font-weight: 600; color: #334155;">Component = Dữ liệu + Logic hiển thị + JSX</span>
+                        <p style="margin: 8px 0 0; font-size: 0.9rem; color: #475569;">Giao diện (UI) đơn thuần là một hàm toán học nhận đầu vào là Dữ liệu (Data). Khi dữ liệu thay đổi, hàm sẽ tự động tính toán ra diện mạo mới cho UI!</p>
+                    </div>
+                </div>
+
+                <!-- LAB 1: INTERACTIVE DOM VS REACT COMPARISON -->
+                <div class="interactive-lab">
+                    <div class="lab-header">
+                        <div class="lab-title">🧪 LAB 1: SO SÁNH TRỰC QUAN THAO TÁC DOM THỦ CÔNG VS REACT DECLARATIVE</div>
+                        <span class="lab-badge">Slide 3 & 7</span>
+                    </div>
+                    <p style="margin-bottom: 16px;">Cùng trải nghiệm một chức năng tăng giảm số lượng (Counter) được xây dựng theo 2 cách tiếp cận để cảm nhận sự vượt trội của tư duy React:</p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <!-- Imperative Box -->
+                        <div style="border: 2px solid #cbd5e1; border-radius: 8px; padding: 18px; background: white;">
+                            <h4 style="color: #64748b; margin-top: 0;">1. JavaScript Thuần (Imperative DOM)</h4>
+                            <p style="font-size: 0.85rem; color: #64748b;">Lập trình viên phải tự tìm thẻ <code>#vanilla-count</code> và gán lại <code>textContent</code>.</p>
+                            <div style="font-size: 2.2rem; font-weight: bold; color: #334155; margin: 12px 0;" id="vanilla-count">0</div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="lab-btn lab-btn-secondary" onclick="vanillaChange(-1)">- Giảm</button>
+                                <button class="lab-btn lab-btn-secondary" onclick="vanillaChange(1)">+ Tăng</button>
+                            </div>
+                            <div id="vanilla-log" style="font-size: 0.78rem; color: #94a3b8; margin-top: 10px; font-family: monospace;">Đang đồng bộ thủ công...</div>
+                        </div>
+
+                        <!-- Declarative React-like Box -->
+                        <div style="border: 2px solid #38bdf8; border-radius: 8px; padding: 18px; background: #f0f9ff;">
+                            <h4 style="color: #0369a1; margin-top: 0;">2. Tư Duy React (Declarative UI = f(data))</h4>
+                            <p style="font-size: 0.85rem; color: #0369a1;">Bạn chỉ cần thay đổi <code>state</code>, giao diện tự động render theo công thức đã khai báo.</p>
+                            <div id="react-counter-demo-root"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- NỘI DUNG 2: CÔNG CỤ BUILD & KHỞI TẠO DỰ ÁN VỚI VITE -->
+        <!-- =================================================================== -->
+        <section id="part2-vite" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">2</span>
+                    <span>Nội dung 2: Công Cụ Build & Khởi Tạo Dự Án Với VITE</span>
+                </div>
+                <span class="slide-tags">Slide 8 - 18</span>
+            </div>
+            <div class="module-body">
+                <!-- Slide 8 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 8</div>
+                    <h3>Vì Sao Cần Công Cụ Build (Build Tools)? & Giới Thiệu VITE</h3>
+                    <p>Trong thực tế, trình duyệt web <strong>không hiểu trực tiếp cú pháp JSX</strong> hay cú pháp import module của các thư viện npm phức tạp. Ta bắt buộc phải có một công cụ build đảm nhận các nhiệm vụ sau:</p>
+                    <ul>
+                        <li><strong>Biên dịch cú pháp (Transpilation):</strong> Chuyển mã JSX và JavaScript hiện đại (ES6+) thành mã JavaScript thuần mà mọi trình duyệt đều đọc được (thông qua Babel hoặc SWC).</li>
+                        <li><strong>Quản lý module:</strong> Xử lý việc <code>import / export</code> giữa hàng trăm file code trong dự án.</li>
+                        <li><strong>Xử lý tài nguyên (Asset Bundling):</strong> Cho phép import trực tiếp file CSS, ảnh (PNG, SVG), font chữ ngay vào trong code JavaScript.</li>
+                        <li><strong>Quản lý gói thư viện (npm packages):</strong> Tải và kết nối các thư viện từ kho npm.</li>
+                        <li><strong>Máy chủ phát triển (Dev Server) & Hot Module Replacement (HMR):</strong> Cập nhật giao diện tức thì ngay khi bạn vừa bấm Save mà không cần nạp lại toàn bộ trang.</li>
+                        <li><strong>Tối ưu hóa sản phẩm (Production Build):</strong> Nén nhỏ file (minify), loại bỏ code thừa (tree-shaking) để ứng dụng tải siêu nhanh khi triển khai cho người dùng thật.</li>
+                    </ul>
+
+                    <h4>Vite là gì?</h4>
+                    <p><strong>Vite</strong> (tiếng Pháp nghĩa là <em>"Nhanh chóng"</em>, phát âm là <em>/veet/</em>) là công cụ phát triển frontend thế hệ mới do Evan You (tác giả của Vue.js) sáng tạo, được tối ưu hóa đặc biệt cho các thư viện hiện đại như React, Vue, Svelte.</p>
+                </div>
+
+                <!-- Slide 9 & 10 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 9 & 10</div>
+                    <h3>So Sánh Chi Tiết VITE vs Create React App (CRA)</h3>
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">⚠️</span>
+                        <div><strong>Thông tin quan trọng từ tài liệu chính thức của React:</strong><br>
+                        Trước đây, công cụ <strong>Create React App (CRA)</strong> từng là chuẩn mực khởi tạo dự án React. Tuy nhiên, CRA hiện nay <strong>đã bị lỗi thời và chính thức KHÔNG còn được React khuyến nghị</strong> cho các ứng dụng mới vì tốc độ chậm chạp, cồng kềnh và cấu hình phức tạp. Với các dự án mới, React khuyến khích sử dụng các build tool hiện đại và siêu tốc như <strong>VITE</strong>!</div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí so sánh</th>
+                                    <th>Create React App (CRA)</th>
+                                    <th>VITE (Công nghệ hiện đại)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Trạng thái khuyến nghị</strong></td>
+                                    <td>Đã lỗi thời, không còn được React khuyến nghị cho app mới.</td>
+                                    <td>Phổ biến nhất, được cộng đồng và tài liệu chính thức khuyên dùng.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cơ chế Dev Server</strong></td>
+                                    <td>Dựa trên Webpack Dev Server (phải đóng gói toàn bộ ứng dụng trước khi chạy).</td>
+                                    <td>Dựa trên <strong>Native ES Modules (ESM)</strong> của trình duyệt.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tốc độ khởi động máy chủ</strong></td>
+                                    <td>Chậm (phải đợi từ vài chục giây đến vài phút nếu dự án lớn).</td>
+                                    <td><strong>Cực nhanh (Blazing Fast)</strong>: Khởi động gần như tức thì trong vài mili-giây!</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Hot Module Replacement (HMR)</strong></td>
+                                    <td>Chậm, tốc độ suy giảm nghiêm trọng khi số lượng file tăng lên.</td>
+                                    <td><strong>Cực nhanh</strong>: Chỉ nạp và cập nhật đúng module vừa sửa đổi.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cấu hình dự án</strong></td>
+                                    <td>Rất khó tùy biến (phải chạy lệnh nguy hiểm <code>eject</code> hoặc dùng công cụ ngoài craco).</td>
+                                    <td>Cực kỳ đơn giản và linh hoạt thông qua file <code>vite.config.js</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Hỗ trợ mẫu (Templates)</strong></td>
+                                    <td>Chỉ tập trung vào React.</td>
+                                    <td>Hỗ trợ đa dạng: React, React-TS, Vue, Svelte, Preact...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Slide 11, 12, 13 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 11, 12, 13</div>
+                    <h3>Quy Trình Khởi Tạo Dự Án & Cấu Trúc Thư Mục Chuẩn Của Vite React</h3>
+                    <h4>1. Các bước khởi tạo dự án với Vite từ dòng lệnh (Terminal):</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Command Line Instructions</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code># Bước 1: Khởi tạo project mới với Vite (khuyên dùng Node.js 18.x LTS trở lên)
+npm create vite@latest my-react-app
+
+# Bước 2: Trình duyệt CLI sẽ hiển thị các câu hỏi lựa chọn:
+# ? Select a framework: › React
+# ? Select a variant:   › JavaScript (hoặc JavaScript + SWC để biên dịch siêu tốc)
+
+# Bước 3: Di chuyển vào thư mục dự án vừa tạo
+cd my-react-app
+
+# Bước 4: Cài đặt các gói phụ thuộc (dependencies)
+npm install   # (hoặc viết tắt: npm i)
+
+# Bước 5: Khởi chạy máy chủ phát triển
+npm run dev   # Mở trình duyệt tại http://localhost:5173</code></pre>
+                    </div>
+
+                    <h4>2. Cấu trúc thư mục chuẩn mà Vite tạo ra cho dự án React:</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Project Directory Tree (Slide 12)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>my-react-app/
+├── node_modules/        # Chứa toàn bộ mã nguồn các thư viện tải từ npm
+├── public/              # Tài nguyên tĩnh phục vụ trực tiếp không qua build (ví dụ favicon.ico)
+├── src/                 # Mã nguồn chính của ứng dụng
+│   ├── assets/          # Chứa ảnh, logo, icon được import trực tiếp vào component
+│   ├── App.css          # File CSS định dạng riêng cho component App
+│   ├── App.jsx          # Component gốc (Root Component) của toàn bộ ứng dụng
+│   ├── index.css        # File CSS toàn cục (Global Stylesheet) áp dụng cho cả trang web
+│   └── main.jsx         # Điểm vào (Entry point) gắn kết React vào cây DOM của trình duyệt
+├── index.html           # File HTML gốc duy nhất của ứng dụng Single-Page Application
+├── package.json         # Danh sách quản lý tên dự án, thư viện dependencies và scripts chạy
+└── vite.config.js       # File cấu hình hoạt động của công cụ Vite và các plugin bổ trợ</code></pre>
+                    </div>
+
+                    <h4>3. Các Scripts cơ bản trong file `package.json`:</h4>
+                    <ul>
+                        <li><code>npm run dev</code>: Khởi động máy chủ dev server để lập trình thử nghiệm.</li>
+                        <li><code>npm run build</code>: Biên dịch và đóng gói toàn bộ mã nguồn thành thư mục <code>dist/</code> tối ưu sẵn sàng đưa lên server thật.</li>
+                        <li><code>npm run preview</code>: Chạy máy chủ xem thử kết quả thư mục <code>dist/</code> sau khi build.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 14, 15, 16, 17 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 14 - 17</div>
+                    <h3>Vai Trò Của `index.html`, `main.jsx`, `createRoot` & Tổ Chức File</h3>
+                    <h4>1. Điểm gắn kết giữa HTML và React (`index.html` & `main.jsx`):</h4>
+                    <p>Trong <code>index.html</code>, chỉ có một thẻ <code>div</code> rỗng duy nhất:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>index.html (Slide 14)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>&lt;div id="root"&gt;&lt;/div&gt;
+&lt;script type="module" src="/src/main.jsx"&gt;&lt;/script&gt;</code></pre>
+                    </div>
+                    <p>Sau đó, file <code>main.jsx</code> dùng phương thức <code>createRoot</code> của thư viện <code>react-dom/client</code> để chiếm quyền điều khiển thẻ div này và vẽ toàn bộ cây component lên màn hình:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>main.jsx (Slide 15)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.jsx';
+import './index.css';
+
+// 1. Tìm phần tử #root làm điểm gắn giao diện
+// 2. createRoot: Tạo vùng React quản lý
+// 3. .render(&lt;App /&gt;): Bắt đầu vẽ cây component từ gốc App
+ReactDOM.createRoot(document.getElementById('root')).render(
+  &lt;React.StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/React.StrictMode&gt;
+);</code></pre>
+                    </div>
+
+                    <h4>2. Phân biệt `public/` và `src/assets/` (Slide 16):</h4>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thư mục</th>
+                                    <th>Cơ chế hoạt động</th>
+                                    <th>Khi nào nên dùng?</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong><code>public/</code></strong></td>
+                                    <td>Tài nguyên tĩnh được máy chủ phục vụ trực tiếp, giữ nguyên tên và đường dẫn cố định.</td>
+                                    <td>Dùng cho <code>favicon.ico</code>, file <code>robots.txt</code>, file âm thanh hoặc tệp tin không bao giờ thay đổi đường dẫn.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong><code>src/assets/</code></strong></td>
+                                    <td>Tài nguyên được <code>import</code> trực tiếp vào mã nguồn JavaScript/JSX. Công cụ build sẽ tự động nén, thêm mã băm (hash) để tối ưu hóa bộ nhớ cache.</td>
+                                    <td>Dùng cho ảnh sản phẩm, logo, banner, icon SVG gắn liền với logic hiển thị của từng component.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4>3. Quy ước tổ chức Component (Slide 17):</h4>
+                    <ul>
+                        <li>Tên Component bắt buộc phải <strong>viết hoa chữ cái đầu (PascalCase)</strong>: <code>Header.jsx</code>, <code>ProductCard.jsx</code>, <code>Button.jsx</code>.</li>
+                        <li>Tên file component nên đặt trùng khớp với tên của Component.</li>
+                        <li>Các component dùng chung đặt trong thư mục <code>src/components/</code>; các trang màn hình lớn đặt trong <code>src/pages/</code>.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 18 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 18</div>
+                    <h3>Bảng Tra Cứu Các Lỗi Thường Gặp Khi Khởi Tạo Vite React</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Lỗi thường gặp</th>
+                                    <th>Nguyên nhân phổ biến</th>
+                                    <th>Hướng xử lý chính xác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Không chạy được lệnh `npm`</strong></td>
+                                    <td>Chưa cài đặt Node.js trên máy tính hoặc biến môi trường PATH bị cấu hình sai.</td>
+                                    <td>Tải và cài đặt bản LTS từ trang chủ <code>nodejs.org</code>, sau đó mở Terminal gõ <code>node -v</code> và <code>npm -v</code> để kiểm tra.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Báo lỗi không tìm thấy package (Module not found)</strong></td>
+                                    <td>Vừa tải project về hoặc mới đổi máy nhưng chưa tải thư viện về thư mục <code>node_modules</code>.</td>
+                                    <td>Mở terminal gõ lệnh <code>npm install</code> (hoặc <code>npm i</code>) để tải đủ các phụ thuộc.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cổng (Port) 5173 đang bận</strong></td>
+                                    <td>Đang có một dự án khác hoặc tab terminal khác đang chiếm dụng cổng này.</td>
+                                    <td>Vite sẽ tự động hỏi chuyển sang cổng 5174, hoặc bạn tắt ứng dụng cũ, hoặc đổi port trong <code>vite.config.js</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Trình duyệt hiện màn hình trắng tinh (Blank Screen)</strong></td>
+                                    <td>Có lỗi cú pháp JavaScript hoặc sai đường dẫn <code>import</code> khiến React crash.</td>
+                                    <td>Bấm phím <strong>F12</strong>, mở tab <strong>Console</strong> của DevTools để đọc chính xác dòng code và tên file bị lỗi.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Component con không hiển thị trên màn hình</strong></td>
+                                    <td>Sai cú pháp <code>export default</code> hoặc đặt sai đường dẫn <code>import</code> (chữ hoa/chữ thường).</td>
+                                    <td>Kiểm tra xem file con đã có <code>export default TênComponent</code> chưa và đường dẫn file import có đúng vị trí tương đối không.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Quick Quiz 1 -->
+                <div class="quiz-card">
+                    <div class="quiz-title">❓ Câu hỏi củng cố: Công cụ build Vite</div>
+                    <p style="margin-bottom: 10px;">Lý do cốt lõi nào giúp <strong>VITE</strong> khởi động máy chủ Dev Server nhanh vượt trội so với Webpack (Create React App)?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-opt" onclick="checkQuiz(this, false, 'Sai rồi: Cả hai công cụ đều chạy mã JavaScript, tốc độ máy tính là như nhau.')">A. Vì Vite chạy trên ngôn ngữ C++ nên nhanh hơn JavaScript.</div>
+                        <div class="quiz-opt" onclick="checkQuiz(this, true, 'Chính xác! Vite tận dụng tính năng Native ES Modules (ESM) có sẵn trong trình duyệt hiện đại, không cần phải đóng gói (bundle) toàn bộ mã nguồn trước khi khởi động server.')">B. Vì Vite tận dụng Native ES Modules của trình duyệt, chỉ xử lý file khi được yêu cầu thay vì bundle toàn bộ app.</div>
+                        <div class="quiz-opt" onclick="checkQuiz(this, false, 'Sai rồi: Vite vẫn tạo ra file bundle tối ưu khi bạn chạy lệnh npm run build.')">C. Vì Vite không hỗ trợ file CSS và hình ảnh.</div>
+                        <div class="quiz-opt" onclick="checkQuiz(this, false, 'Sai rồi: Vite hỗ trợ đầy đủ Hot Module Replacement.')">D. Vì Vite bỏ qua tính năng Hot Module Replacement.</div>
+                    </div>
+                    <div class="quiz-explain"></div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- NỘI DUNG 3: COMPONENTS & CÚ PHÁP JSX CHI TIẾT -->
+        <!-- =================================================================== -->
+        <section id="part3-components" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">3</span>
+                    <span>Nội dung 3: Components & Cú Pháp JSX Chuyên Sâu</span>
+                </div>
+                <span class="slide-tags">Slide 19 - 27</span>
+            </div>
+            <div class="module-body">
+                <!-- Slide 19 & 20 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 19 & 20</div>
+                    <h3>Components: Khối Xây Dựng Cốt Lõi Của React & 5 Lợi Ích Lớn</h3>
+                    <p><strong>Components</strong> là các khối xây dựng (building blocks) cơ bản nhất trong ứng dụng React. Chúng là các hàm JavaScript (hoặc class) nhận dữ liệu đầu vào và trả về giao diện hiển thị (JSX).</p>
+                    <p>Trong một ứng dụng React chuẩn, toàn bộ giao diện được tổ chức theo cấu trúc hình cây (<strong>Component Tree</strong>):</p>
+                    <div class="code-container">
+                        <pre><code>App (Component Gốc)
+├── Header (Thanh điều hướng đầu trang)
+├── Sidebar (Cột phân loại danh mục bên trái)
+├── ProductList (Danh sách lưới các sản phẩm)
+│   ├── ProductCard (Thẻ sản phẩm số 1)
+│   ├── ProductCard (Thẻ sản phẩm số 2)
+│   └── ProductCard (Thẻ sản phẩm số 3)
+└── Footer (Thông tin liên hệ cuối trang)</code></pre>
+                    </div>
+
+                    <h4>Năm lợi ích vượt trội của việc chia nhỏ giao diện thành Component:</h4>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">Lợi ích</th>
+                                    <th>Ý nghĩa thực tiễn trong dự án</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>1. Dễ hiểu (Clarity)</strong></td>
+                                    <td>Mỗi file component chỉ đảm nhiệm một phần giao diện với tên gọi và trách nhiệm rõ ràng.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2. Dễ bảo trì & Sửa đổi</strong></td>
+                                    <td>Khi sửa đổi giao diện của một nút bấm hay một thẻ sản phẩm, các khu vực khác hoàn toàn không bị ảnh hưởng.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>3. Dễ tái sử dụng (Reusability)</strong></td>
+                                    <td>Viết một component <code>Button</code> hay <code>ProductCard</code> một lần duy nhất, sau đó có thể gọi lại ở hàng chục màn hình khác nhau.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>4. Dễ kiểm thử (Testability)</strong></td>
+                                    <td>Lập trình viên có thể viết các bài Unit Test độc lập cho từng component con mà không cần khởi động toàn bộ hệ thống.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>5. Dễ làm việc nhóm (Teamwork)</strong></td>
+                                    <td>Nhiều lập trình viên trong đội có thể cùng lúc phát triển các component khác nhau mà không lo bị xung đột mã nguồn (git conflict).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Slide 21 & 22 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 21 & 22</div>
+                    <h3>Functional Components & Bản Chất Của JSX</h3>
+                    <h4>1. Functional Component (Chuẩn mực React hiện đại):</h4>
+                    <ul>
+                        <li>Là một hàm JavaScript thông thường nhận props và <strong>return về mã JSX</strong>.</li>
+                        <li><strong>Quy tắc bắt buộc:</strong> Tên hàm phải viết hoa chữ cái đầu theo chuẩn <strong>PascalCase</strong> (ví dụ: <code>function Welcome()</code>, <code>const ProductCard = () => { ... }</code>). Nếu viết thường (<code>function welcome()</code>), React sẽ nhầm đó là một thẻ HTML thông thường!</li>
+                    </ul>
+                    <div class="code-container">
+                        <div class="code-header"><span>Functional Component Definition (Slide 21)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// Cách 1: Khai báo bằng function thông thường
+function Welcome() {
+  return &lt;h1&gt;Hello, world!&lt;/h1&gt;;
+}
+
+// Cách 2: Khai báo bằng Arrow function
+const Welcome = () => {
+  return &lt;h1&gt;Hello, world!&lt;/h1&gt;;
+};
+
+// Gọi sử dụng trong Component khác:
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Bắt đầu với Component&lt;/h1&gt;
+      &lt;Welcome /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+                    </div>
+
+                    <h4>2. JSX là gì? (JavaScript XML):</h4>
+                    <p><strong>JSX</strong> là một cú pháp mở rộng do Facebook tạo ra, cho phép viết các thẻ trông giống như HTML ngay bên trong mã nguồn JavaScript. Bản chất JSX <strong>không phải là HTML</strong>! Dưới sự hỗ trợ của Babel/SWC trong Vite, JSX sẽ được dịch ngược về các lệnh hàm <code>React.createElement()</code>:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>JSX Compilation Under the Hood</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// Bạn viết JSX ngắn gọn và trực quan:
+const element = &lt;h1 className="title"&gt;Hello, world&lt;/h1&gt;;
+
+// Công cụ build biên dịch thành JavaScript thuần:
+const element = React.createElement('h1', { className: 'title' }, 'Hello, world');</code></pre>
+                    </div>
+
+                    <h4>Quy tắc 1 của JSX: Một Component CHỈ ĐƯỢC trả về DUY NHẤT 1 phần tử gốc</h4>
+                    <p>Nếu bạn return nhiều thẻ ngang hàng nhau mà không có phần tử bọc ngoài, chương trình sẽ báo lỗi cú pháp ngay lập tức:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>JSX Root Element Rule</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// ❌ SAI: Return 2 thẻ ngang hàng không có bọc
+function ErrorSyntax() {
+  return (
+    &lt;h1&gt;Tiêu đề&lt;/h1&gt;
+    &lt;p&gt;Đoạn văn&lt;/p&gt; // Báo lỗi cú pháp!
+  );
+}
+
+//  ĐÚNG Cách 1: Dùng thẻ Fragment viết tắt &lt;&gt; &lt;/&gt; (Không sinh ra thẻ thừa trên DOM)
+function Correct1() {
+  return (
+    &lt;&gt;
+      &lt;h1&gt;Tiêu đề&lt;/h1&gt;
+      &lt;p&gt;Đoạn văn&lt;/p&gt;
+    &lt;/&gt;
+  );
+}
+
+//  ĐÚNG Cách 2: Bọc bằng một thẻ &lt;div&gt; hoặc &lt;React.Fragment&gt;
+function Correct2() {
+  return (
+    &lt;div className="wrapper"&gt;
+      &lt;h1&gt;Tiêu đề&lt;/h1&gt;
+      &lt;p&gt;Đoạn văn&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Slide 23, 24, 25 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 23 - 25</div>
+                    <h3>Quy Tắc Đặt Tên Thuộc Tính, Nhúng Biểu Thức JS, Hiển Thị Có Điều Kiện & Danh Sách</h3>
+                    <h4>Quy tắc 2: Chuyển HTML Attribute thành camelCase:</h4>
+                    <p>Vì JSX là JavaScript, một số thuộc tính HTML bị trùng với từ khóa dành riêng của JS nên buộc phải đổi tên:</p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr><th>Thuộc tính HTML thuần</th><th>Thuộc tính tương ứng trong JSX</th><th>Lý do bắt buộc đổi</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>class="..."</code></td><td><code>className="..."</code></td><td>Trùng với từ khóa <code>class</code> hướng đối tượng của JS.</td></tr>
+                                <tr><td><code>for="..."</code> (thẻ &lt;label&gt;)</td><td><code>htmlFor="..."</code></td><td>Trùng với từ khóa vòng lặp <code>for</code> của JS.</td></tr>
+                                <tr><td><code>onclick="..."</code></td><td><code>onClick={...}</code></td><td>Quy ước camelCase cho sự kiện.</td></tr>
+                                <tr><td><code>tabindex="..."</code></td><td><code>tabIndex="..."</code></td><td>Quy ước camelCase.</td></tr>
+                                <tr><td><code>style="background-color: red;"</code></td><td><code>style={{ backgroundColor: 'red' }}</code></td><td>Style trong JSX là một JavaScript Object, tên thuộc tính viết theo camelCase.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4>Quy tắc 3: Sử dụng cặp dấu ngoặc nhọn `{}` để nhúng JavaScript vào JSX:</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>JavaScript in JSX (Slide 23)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>function UserProfile() {
+  const name = "Trần Văn A";
+  const job = "student";
+  const birthYear = 2005;
+
+  return (
+    &lt;&gt;
+      &lt;h2&gt;Tên: {name}&lt;/h2&gt;                       {/* 1. Nhúng biến trực tiếp */}
+      &lt;p&gt;Nghề nghiệp: {job.toUpperCase()}&lt;/p&gt;    {/* 2. Gọi hàm xử lý */}
+      &lt;p&gt;Tuổi: {2026 - birthYear}&lt;/p&gt;             {/* 3. Phép tính toán học */}
+      &lt;p&gt;Số may mắn: {Math.random().toFixed(2)}&lt;/p&gt; {/* 4. Gọi API JavaScript */}
+    &lt;/&gt;
+  );
+}</code></pre>
+                    </div>
+
+                    <h4>Conditional Rendering: Hiển thị có điều kiện (Slide 24):</h4>
+                    <ul>
+                        <li><strong>Toán tử ba ngôi (`condition ? <A /> : <B />`):</strong> Dùng khi muốn chọn 1 trong 2 nhánh giao diện (Ví dụ: Đã đăng nhập thì hiện tên, chưa đăng nhập thì hiện nút Đăng nhập).</li>
+                        <li><strong>Toán tử logic VÀ (`condition && <Element />`):</strong> Dùng khi chỉ muốn hiển thị một phần tử khi điều kiện đúng (nếu sai thì không hiển thị gì cả).</li>
+                    </ul>
+
+                    <h4>Rendering Lists với `map()` & Vai trò cốt tử của thuộc tính `key` (Slide 25):</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>List Rendering with Map</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>const products = [
+  { id: 1, name: "Laptop Dell", price: "15.000.000đ" },
+  { id: 2, name: "Chuột Logitech", price: "350.000đ" },
+  { id: 3, name: "Bàn phím cơ", price: "900.000đ" }
+];
+
+function ProductList() {
+  return (
+    &lt;ul&gt;
+      {products.map((product) => (
+        // Bắt buộc phải có prop key duy nhất và ổn định cho mỗi phần tử!
+        &lt;li key={product.id}&gt;
+          &lt;strong&gt;{product.name}&lt;/strong&gt; - {product.price}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+                    </div>
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">⚠️</span>
+                        <div><strong>Tại sao React bắt buộc phải có thuộc tính `key` trong mảng?</strong><br>
+                        Thuộc tính <code>key</code> giúp thuật toán so khớp ảo (Virtual DOM Diffing) của React xác định chính xác phần tử nào đã được thêm, sửa hoặc xóa khi mảng dữ liệu thay đổi. Nếu không có <code>key</code>, React sẽ phải xóa và vẽ lại toàn bộ danh sách, gây sụt giảm nghiêm trọng hiệu năng! Tuyệt đối hạn chế dùng chỉ số <code>index</code> làm key nếu mảng có tính năng sắp xếp hoặc xóa phần tử.</div>
+                    </div>
+
+                    <h4>Event Handling: Truyền tham chiếu hàm vs Gọi hàm ngay (Slide 25):</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Event Handler Mistake</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>function ClickButton() {
+  function handleClick() {
+    alert("Bạn vừa bấm nút!");
+  }
+
+  return (
+    //  ĐÚNG: Truyền THAM CHIẾU HÀM (chỉ chạy khi người dùng thực sự click chuột)
+    &lt;button onClick={handleClick}&gt;Bấm tôi&lt;/button&gt;
+
+    // ❌ SAI NGHIÊM TRỌNG: Thêm cặp ngoặc () -> Hàm sẽ tự chạy NGAY LẬP TỨC khi render!
+    // &lt;button onClick={handleClick()}&gt;Bấm tôi&lt;/button&gt;
+  );
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Slide 26 & 27 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 26 & 27</div>
+                    <h3>Class Component vs Function Component & Bảng Tổng Hợp Lỗi JSX</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tiêu chí</th>
+                                    <th>Function Component (Khuyên dùng 100%)</th>
+                                    <th>Class Component (Cũ - Legacy)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Cách viết</strong></td>
+                                    <td>Hàm JavaScript thuần (Function).</td>
+                                    <td>Class kế thừa từ <code>React.Component</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Phương thức trả về JSX</strong></td>
+                                    <td>Dùng lệnh <code>return</code> trực tiếp.</td>
+                                    <td>Bắt buộc phải bọc bên trong phương thức <code>render()</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Độ ngắn gọn & Tinh gọn</strong></td>
+                                    <td>Cực kỳ ngắn gọn, dễ đọc, không cần dùng từ khóa <code>this</code>.</td>
+                                    <td>Dài dòng, phải dùng <code>this.state</code>, <code>this.props</code>, bind context.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Quản lý State & Side effects</strong></td>
+                                    <td>Sử dụng <strong>React Hooks</strong> (<code>useState, useEffect</code>).</td>
+                                    <td>Sử dụng các Lifecycle Methods phức tạp (<code>componentDidMount, componentDidUpdate...</code>).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4>Bảng Tổng Hợp Các Lỗi Thường Gặp Nhất Khi Viết JSX & Component (Slide 27):</h4>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr><th>Lỗi mắc phải</th><th>Ví dụ sai</th><th>Cách sửa chính xác</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Tên Component viết chữ thường</td><td><code>&lt;welcome /&gt;</code></td><td>Đổi thành viết hoa: <code>&lt;Welcome /&gt;</code></td></tr>
+                                <tr><td>Dùng thuộc tính class của HTML</td><td><code>&lt;div class="box"&gt;</code></td><td>Đổi thành: <code>&lt;div className="box"&gt;</code></td></tr>
+                                <tr><td>Gọi hàm sự kiện ngay lúc render</td><td><code>onClick={handleClick()}</code></td><td>Bỏ ngoặc đơn: <code>onClick={handleClick}</code> (hoặc <code>onClick={() => handleClick(id)}</code>)</td></tr>
+                                <tr><td>Quên thuộc tính key khi map danh sách</td><td><code>items.map(i => &lt;li&gt;{i.name}&lt;/li&gt;)</code></td><td>Thêm key ổn định: <code>items.map(i => &lt;li key={i.id}&gt;{i.name}&lt;/li&gt;)</code></td></tr>
+                                <tr><td>Return nhiều thẻ không bọc phần tử gốc</td><td><code>return (&lt;h1 /&gt; &lt;p /&gt;)</code></td><td>Bọc trong Fragment: <code>return (&lt;&gt;&lt;h1 /&gt;&lt;p /&gt;&lt;/&gt;)</code></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- LAB 3: INTERACTIVE JSX PLAYGROUND -->
+                <div class="interactive-lab">
+                    <div class="lab-header">
+                        <div class="lab-title">🧪 LAB 3: THỰC HÀNH CÚ PHÁP JSX, MẢNG VÀ SỰ KIỆN REACT</div>
+                        <span class="lab-badge">Thực Hành Ngay</span>
+                    </div>
+                    <p>Thực hành trực tiếp Component danh sách động và chuyển đổi trạng thái bằng React 18:</p>
+                    <div id="react-jsx-lab-root"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- NỘI DUNG 4: PROPS - TRUYỀN DỮ LIỆU TRONG REACT -->
+        <!-- =================================================================== -->
+        <section id="part4-props" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">4</span>
+                    <span>Nội dung 4: Props - Truyền Dữ Liệu Từ Cha Xuống Con</span>
+                </div>
+                <span class="slide-tags">Slide 28 - 33</span>
+            </div>
+            <div class="module-body">
+                <!-- Slide 28, 29, 30 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 28 - 30</div>
+                    <h3>Props Là Gì? Destructuring & Giá Trị Mặc Định (Default Props)</h3>
+                    <p><strong>Props</strong> (viết tắt của <em>Properties</em>) là cơ chế để truyền dữ liệu theo luồng một chiều từ <strong>Component Cha xuống Component Con</strong>. Nhờ có Props, các Component trở nên linh hoạt và có khả năng tái sử dụng vô tận.</p>
+                    <ul>
+                        <li>Props thực chất là một đối tượng JavaScript (Object) chứa tất cả các thuộc tính mà Cha truyền vào.</li>
+                        <li><strong>Nguyên tắc vàng:</strong> <strong>Props là READ-ONLY (Chỉ đọc)!</strong> Component con tuyệt đối không được tự ý sửa đổi giá trị props nhận được.</li>
+                    </ul>
+
+                    <h4>1. Nhận Props và Kỹ thuật Destructuring (Bóc tách thuộc tính):</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Destructuring Props (Slide 30)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// Cách truyền thống (dài dòng):
+function UserCard(props) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;{props.name}&lt;/h2&gt;
+      &lt;p&gt;{props.email}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+// Cách hiện đại với Destructuring (Khuyên dùng 100%):
+function UserCard({ name, email }) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;{email}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+                    </div>
+
+                    <h4>2. Giá trị mặc định cho Props (Default Arguments):</h4>
+                    <p>Giúp component an toàn không bị lỗi hoặc hiển thị chữ <code>undefined</code> khi component cha quên truyền prop:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>Default Props Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>function Button({ label = "Bấm vào đây", type = "button" }) {
+  return &lt;button type={type}&gt;{label}&lt;/button&gt;;
+}
+
+// Sử dụng:
+&lt;Button /&gt;                        // Sẽ hiện: "Bấm vào đây" (dùng giá trị mặc định)
+&lt;Button label="Lưu thay đổi" /&gt;   // Sẽ hiện: "Lưu thay đổi"
+&lt;Button label="Gửi" type="submit" /&gt; // Nút submit có chữ "Gửi"</code></pre>
+                    </div>
+                </div>
+
+                <!-- Slide 31, 32, 33 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 31 - 33</div>
+                    <h3>Props Đa Dạng, Prop Đặc Biệt `children` & Truyền Callback</h3>
+                    <h4>1. Props giúp xóa bỏ hoàn toàn việc "viết cứng" (hardcode) giao diện (Slide 31):</h4>
+                    <p>Thay vì tạo 3 file riêng cho Laptop Dell, Chuột Logitech, Bàn phím cơ, ta chỉ cần tạo 1 component <code>ProductCard</code> duy nhất và truyền props khác nhau vào:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>Reusable ProductCard with Props</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>function ProductCard({ name, price, imageUrl, isAvailable }) {
+  return (
+    &lt;article className="product-card"&gt;
+      &lt;img src={imageUrl} alt={name} /&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;Giá: {price}&lt;/p&gt;
+      &lt;p&gt;{isAvailable ? "Còn hàng" : "Hết hàng"}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}
+
+// Props có thể nhận: Chuỗi, Số, Boolean, Object, Mảng hoặc cả Function!
+&lt;ProductCard name="Laptop Dell" price="15.000.000đ" imageUrl="/dell.png" isAvailable={true} /&gt;
+&lt;ProductCard name="Chuột Logitech" price="350.000đ" imageUrl="/mouse.png" isAvailable={false} /&gt;</code></pre>
+                    </div>
+
+                    <h4>2. Prop đặc biệt: `props.children` (Slide 32):</h4>
+                    <p><code>props.children</code> là một prop cực kỳ linh hoạt trong React. Nó đại diện cho <strong>toàn bộ nội dung nằm ở giữa thẻ mở và thẻ đóng</strong> của Component:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>props.children Example (Slide 32)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// Định nghĩa component hộp đựng (Container / Card):
+function Card({ color = "blue", children }) {
+  return &lt;div className={`card border-${color}`}&gt;{children}&lt;/div&gt;;
+}
+
+// Khi sử dụng: Toàn bộ thẻ h2, p bên trong sẽ tự động được gán vào biến 'children'
+&lt;Card color="green"&gt;
+  &lt;h2&gt;Nội dung bên trong thẻ mở và thẻ đóng&lt;/h2&gt;
+  &lt;p&gt;Component con có thể hiển thị bất kỳ cấu trúc phức tạp nào!&lt;/p&gt;
+&lt;/Card&gt;</code></pre>
+                    </div>
+
+                    <h4>3. Props là Read-Only & Cách truyền hàm xử lý sự kiện (Slide 33):</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Passing Callbacks via Props</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// ❌ TUYỆT ĐỐI KHÔNG SỬA PROPS:
+function UserCard({ user }) {
+  user.name = "Tên mới"; // SAI! Vi phạm tính bất biến của Props
+  return &lt;h2&gt;{user.name}&lt;/h2&gt;;
+}
+
+//  ĐÚNG: Component Cha quản lý dữ liệu, truyền hàm callback xuống để Con phát tín hiệu:
+function ZodiacSign({ symbol, onSelect }) {
+  return (
+    &lt;button onClick={() => onSelect(symbol)}&gt;
+      {symbol}
+    &lt;/button&gt;
+  );
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- LAB 4: INTERACTIVE PROPS PLAYGROUND -->
+                <div class="interactive-lab">
+                    <div class="lab-header">
+                        <div class="lab-title">🧪 LAB 4: PROPS & CHILDREN INTERACTIVE INSPECTOR</div>
+                        <span class="lab-badge">Thực Hành Ngay</span>
+                    </div>
+                    <p>Điều chỉnh các thông số Props bên dưới để quan sát Component phản hồi ngay lập tức:</p>
+                    <div id="react-props-lab-root"></div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- NỘI DUNG 5: STYLING TRONG REACT & TAILWINDCSS -->
+        <!-- =================================================================== -->
+        <section id="part5-tailwind" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">5</span>
+                    <span>Nội dung 5: Styling Trong React & TailwindCSS</span>
+                </div>
+                <span class="slide-tags">Slide 34 - 39</span>
+            </div>
+            <div class="module-body">
+                <!-- Slide 34 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 34</div>
+                    <h3>Bốn Giải Pháp Styling Trong Hệ Sinh Thái React</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Giải pháp</th>
+                                    <th>Đặc điểm chính</th>
+                                    <th>Nhược điểm & Rủi ro khi dự án lớn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>1. CSS / SASS truyền thống</strong></td>
+                                    <td>Viết file <code>.css</code> riêng rồi import vào file JSX.</td>
+                                    <td>Phạm vi toàn cục (Global scope), dễ bị <strong>xung đột tên class</strong> giữa các trang, phải liên tục nhảy qua lại giữa file JSX và file CSS.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2. CSS Modules</strong></td>
+                                    <td>File có đuôi <code>[name].module.css</code>, tự sinh mã hash riêng biệt.</td>
+                                    <td>Phạm vi được cô lập (Scoped), nhưng vẫn phải bảo trì song song 2 file, tên class khi gọi bị dài dòng: <code>styles.myButtonPrimary</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>3. CSS-in-JS (Styled-Components, Emotion)</strong></td>
+                                    <td>Viết CSS ngay trong JavaScript bằng cú pháp template literal.</td>
+                                    <td>Đóng gói tốt nhưng phát sinh chi phí tính toán lúc chạy (Runtime overhead), làm tăng dung lượng bundle và ảnh hưởng hiệu năng render.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>4. Component Libraries (MUI, Ant Design, Bootstrap)</strong></td>
+                                    <td>Cung cấp sẵn các component giao diện hoàn chỉnh có sẵn style.</td>
+                                    <td>Dựng nhanh nhưng <strong>cực kỳ khó tùy biến sâu (customization)</strong>, giao diện các website trông na ná nhau thiếu bản sắc riêng.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Slide 35 & 36 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 35 & 36</div>
+                    <h3>TailwindCSS: Utility-First Framework Là Gì? So Sánh Với CSS Truyền Thống</h3>
+                    <p><strong>TailwindCSS</strong> là một <strong>Utility-First CSS Framework</strong>. Triết lý <em>"Utility-First"</em> nghĩa là:</p>
+                    <ul>
+                        <li>Tailwind <strong>không</strong> cung cấp các component làm sẵn (như <code>.btn</code> hay <code>.card</code>).</li>
+                        <li>Thay vào đó, nó cung cấp hàng ngàn các lớp CSS nguyên tử (atomic classes) cấp thấp, mỗi lớp chỉ đảm nhận <strong>đúng một nhiệm vụ duy nhất</strong>:
+                            <br>• <code>p-4</code> ➔ <code>padding: 1rem; (16px)</code>
+                            <br>• <code>text-lg</code> ➔ <code>font-size: 1.125rem; (18px)</code>
+                            <br>• <code>font-bold</code> ➔ <code>font-weight: 700;</code>
+                            <br>• <code>rounded-xl</code> ➔ <code>border-radius: 0.75rem; (12px)</code>
+                        </li>
+                    </ul>
+
+                    <h4>Bảng So Sánh Chi Tiết: CSS Truyền Thống vs TailwindCSS (Slide 36):</h4>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr><th>Tiêu chí</th><th>CSS Truyền Thống</th><th>TailwindCSS (Hiện Đại)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Cách viết</strong></td><td>Tạo tên class rồi chuyển sang file CSS viết từng thuộc tính.</td><td>Ghép các utility classes có sẵn trực tiếp trong <code>className</code> của JSX.</td></tr>
+                                <tr><td><strong>Đặt tên class</strong></td><td>Mất nhiều thời gian suy nghĩ đặt tên class (BEM, card-item-header...).</td><td><strong>Hầu như không cần đặt tên class mới!</strong></td></tr>
+                                <tr><td><strong>Tốc độ dựng giao diện</strong></td><td>Chậm hơn, phải chuyển đổi qua lại giữa 2 file.</td><td><strong>Cực kỳ nhanh chóng</strong>, thấy ngay kết quả trực quan.</td></tr>
+                                <tr><td><strong>Tính tái sử dụng</strong></td><td>Tái sử dụng qua tên class CSS.</td><td>Tái sử dụng thông qua chính <strong>Component React</strong>!</td></tr>
+                                <tr><td><strong>Kích thước file CSS</strong></td><td>File CSS ngày càng phình to khi ứng dụng lớn dần.</td><td>Vite tự động loại bỏ class thừa (<strong>Purging</strong>), file CSS production siêu nhẹ (chỉ vài chục KB)!</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Slide 37, 38, 39 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 37 - 39</div>
+                    <h3>Nhóm Class Phổ Biến, Responsive Mobile-First & Cài Đặt Vite Plugin</h3>
+                    <h4>1. Các nhóm Utility Classes thông dụng nhất:</h4>
+                    <ul>
+                        <li><strong>Khoảng cách (Spacing):</strong> <code>p-4</code> (padding), <code>m-2</code> (margin), <code>gap-3</code> (khoảng cách giữa các phần tử flex/grid).</li>
+                        <li><strong>Chữ viết (Typography):</strong> <code>text-sm, text-base, text-xl, text-2xl</code>, <code>font-bold, font-semibold</code>, <code>text-center</code>.</li>
+                        <li><strong>Bố cục (Layout):</strong> <code>flex, inline-flex, items-center, justify-between</code>, <code>grid, grid-cols-3</code>.</li>
+                        <li><strong>Màu sắc (Colors):</strong> <code>text-gray-600, text-blue-600</code>, <code>bg-white, bg-sky-500, bg-red-100</code>.</li>
+                        <li><strong>Đường viền & Bo góc (Border):</strong> <code>border, border-gray-300</code>, <code>rounded-md, rounded-xl, rounded-full</code>, <code>shadow-md, shadow-lg</code>.</li>
+                    </ul>
+
+                    <h4>2. Thiết kế Responsive theo nguyên lý Mobile-First (Slide 37):</h4>
+                    <p>Mặc định không có tiền tố là dành cho màn hình di động (Mobile). Sau đó mở rộng dần cho màn hình lớn hơn bằng các tiền tố <code>md:</code> (máy tính bảng) và <code>lg:</code> (máy tính để bàn):</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>Tailwind Responsive Grid (Slide 37)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>{/* Màn hình điện thoại: 1 cột | Máy tính bảng: 2 cột | Màn hình lớn: 3 cột */}
+&lt;div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"&gt;
+  &lt;ProductCard /&gt;
+  &lt;ProductCard /&gt;
+  &lt;ProductCard /&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+
+                    <h4>3. Kết hợp Props với Tailwind Class để tạo Dynamic Styling (Slide 38):</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Dynamic Styling with Props (Slide 38)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>function Badge({ label, variant = "default" }) {
+  // Tạo từ điển ánh xạ kiểu dáng (Style Dictionary)
+  const styles = {
+    default: "bg-gray-100 text-gray-700",
+    success: "bg-green-100 text-green-700",
+    danger: "bg-red-100 text-red-700",
+  };
+
+  return (
+    &lt;span className={`rounded-full px-3 py-1 text-sm font-semibold ${styles[variant]}`}&gt;
+      {label}
+    &lt;/span&gt;
+  );
+}
+
+// Khi dùng:
+&lt;Badge label="Mới" /&gt;                        {/* Xám */}
+&lt;Badge label="Hoàn tất" variant="success" /&gt; {/* Xanh lá */}
+&lt;Badge label="Báo lỗi" variant="danger" /&gt;   {/* Đỏ */}</code></pre>
+                    </div>
+
+                    <h4>4. Cài đặt TailwindCSS cho dự án Vite (Slide 39):</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Installation & Config</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code># Bước 1: Cài đặt Tailwind và plugin Vite chính thức
+npm install tailwindcss @tailwindcss/vite
+
+# Bước 2: Thêm plugin vào file vite.config.js:
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react-swc';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+
+# Bước 3: Import vào dòng đầu tiên của file src/index.css:
+@import "tailwindcss";</code></pre>
+                    </div>
+                </div>
+
+                <!-- LAB 5: TAILWINDCSS DYNAMIC STYLER -->
+                <div class="interactive-lab">
+                    <div class="lab-header">
+                        <div class="lab-title">🧪 LAB 5: THỰC HÀNH TÙY BIẾN GIAO DIỆN VỚI TAILWINDCSS</div>
+                        <span class="lab-badge">Thực Hành Ngay</span>
+                    </div>
+                    <p>Chọn các nút bên dưới để đổi kiểu dáng thẻ bằng các class TailwindCSS trực tiếp:</p>
+                    <div id="react-tailwind-lab-root"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- NỘI DUNG 6: STATE & HOOK USESTATE -->
+        <!-- =================================================================== -->
+        <section id="part6-state" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">6</span>
+                    <span>Nội dung 6: State & Hook `useState`</span>
+                </div>
+                <span class="slide-tags">Slide 40 - 44</span>
+            </div>
+            <div class="module-body">
+                <!-- Slide 40 & 41 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 40 & 41</div>
+                    <h3>Vấn Đề Cập Nhật UI & Bản Chất Của State Trong React</h3>
+                    <h4>1. Vấn đề cập nhật UI khi dùng biến thông thường (Slide 40):</h4>
+                    <p>Nếu bạn khai báo một biến JavaScript bình thường như <code>let count = 0</code> và tăng giá trị của nó khi bấm nút (<code>count += 1</code>):</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>Normal Variable Fails to Re-render</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>let count = 0; // Biến thông thường
+
+function App() {
+  function handleClick() {
+    count += 1;
+    console.log("Giá trị biến count:", count); // Console có tăng: 1, 2, 3...
+  }
+
+  // Nhưng màn hình VẪN CHỈ HIỂN THỊ SỐ 0, không hề đổi!
+  return &lt;button onClick={handleClick}&gt;Số lần bấm: {count}&lt;/button&gt;;
+}</code></pre>
+                    </div>
+                    <div class="alert alert-danger">
+                        <span class="alert-icon">⚠️</span>
+                        <div><strong>Nguyên nhân:</strong> React <strong>không theo dõi</strong> các biến JavaScript thông thường. Khi biến thay đổi, React không hề biết và do đó <strong>không kích hoạt quá trình vẽ lại (re-render)</strong> giao diện! Để giao diện tự động cập nhật khi dữ liệu thay đổi, ta bắt buộc phải dùng <strong>STATE</strong>!</div>
+                    </div>
+
+                    <h4>2. State là gì?</h4>
+                    <ul>
+                        <li><strong>Định nghĩa:</strong> State là một đối tượng dữ liệu nội tại thuộc về Component và có thể <strong>thay đổi theo thời gian</strong> (dựa trên tương tác bấm nút, nhập form, gọi API...).</li>
+                        <li><strong>Đặc tính cốt tử:</strong> Khi giá trị của State thay đổi thông qua hàm cập nhật của nó, React sẽ <strong>tự động render lại (re-render)</strong> Component đó để phản ánh ngay diện mạo mới ra ngoài giao diện người dùng!</li>
+                    </ul>
+
+                    <h4>3. Cú pháp Hook `useState`:</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>useState Syntax</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>import { useState } from 'react';
+
+// Cú pháp: const [tênBiếnState, hàmCậpNhậtState] = useState(giáTrịKhởiTạo);
+const [count, setCount] = useState(0);</code></pre>
+                    </div>
+                </div>
+
+                <!-- Slide 42, 43, 44 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 42 - 44</div>
+                    <h3>3 Quy Tắc Vàng Của `useState` & Tính Bất Biến (Immutability)</h3>
+                    <h4>Ba Quy Tắc Cốt Tử Khi Làm Việc Với State:</h4>
+                    <ul>
+                        <li><strong>Quy tắc 1: KHÔNG BAO GIỜ thay đổi State trực tiếp:</strong>
+                            <br>❌ <em>SAI:</em> <code>count = count + 1;</code> hoặc <code>user.age = 21;</code>
+                            <br> <em>ĐÚNG:</em> Luôn gọi hàm setter do React cấp: <code>setCount(count + 1);</code>
+                        </li>
+                        <li><strong>Quy tắc 2: Cập nhật State là BẤT ĐỒNG BỘ (Asynchronous):</strong>
+                            <br>React "lên lịch" cập nhật và gom các lần đổi state (batching) để tối ưu hiệu năng chứ không đổi giá trị ngay trên dòng tiếp theo.
+                        </li>
+                        <li><strong>Quy tắc 3: Cập nhật dựa trên giá trị trước đó dùng hàm Updater:</strong>
+                            <br>Khi lần cập nhật state phụ thuộc vào giá trị liền trước đó, hãy truyền một hàm nhận <code>prev</code> vào setter:
+                            <br><code>setCount(prev => prev + 1);</code> (Tránh lỗi mất dữ liệu khi bấm nút liên tục).
+                        </li>
+                    </ul>
+
+                    <h4>Tính Bất Biến (Immutability) Đối Với State Là Object & Array (Slide 43):</h4>
+                    <p>Trong JavaScript, Object và Array là kiểu dữ liệu tham chiếu (Reference type). Nếu bạn dùng các hàm làm biến đổi trực tiếp mảng gốc (như <code>push, pop, splice</code>), địa chỉ vùng nhớ không đổi nên React tưởng rằng dữ liệu không đổi và sẽ <strong>không re-render</strong>!</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>Immutability with Spread Operator</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// 1. Cập nhật State là OBJECT:
+const [student, setStudent] = useState({ name: "An", age: 20 });
+
+// ❌ SAI: student.age += 1; setStudent(student);
+//  ĐÚNG: Dùng Spread Operator (...) để tạo một Object MỚI hoàn toàn:
+setStudent({ ...student, age: student.age + 1 });
+
+// 2. Cập nhật State là MẢNG (ARRAY):
+const [todos, setTodos] = useState(["Học HTML", "Học CSS"]);
+
+// ❌ SAI: todos.push("Học React"); setTodos(todos);
+//  ĐÚNG: Tạo mảng MỚI bằng Spread:
+setTodos([...todos, "Học React"]);
+
+//  ĐÚNG: Xóa phần tử mảng bằng .filter() (trả về mảng mới):
+setTodos(todos.filter((_, index) => index !== removeIndex));</code></pre>
+                    </div>
+
+                    <h4>Đặt State Ở Đâu? Kỹ Thuật "Lifting State Up" (Nâng State Lên Cha):</h4>
+                    <ul>
+                        <li>State nên đặt ở Component gần nhất có trách nhiệm quản lý trực tiếp dữ liệu đó.</li>
+                        <li>Nếu nhiều Component anh em (ví dụ ô tìm kiếm và danh sách kết quả) cùng cần chung dữ liệu từ khóa <code>keyword</code>, hãy **nâng State lên Component Cha chung gần nhất** (Lifting State Up) rồi truyền xuống các con qua Props.</li>
+                    </ul>
+                </div>
+
+                <!-- LAB 6: STATE & IMMUTABILITY LAB -->
+                <div class="interactive-lab">
+                    <div class="lab-header">
+                        <div class="lab-title">🧪 LAB 6: TRÌNH MÔ PHỎNG TÍNH BẤT BIẾN CỦA STATE (REACT 18)</div>
+                        <span class="lab-badge">Thực Hành Ngay</span>
+                    </div>
+                    <p>Thực hành thao tác thêm/xóa phần tử trong danh sách và cập nhật trạng thái chuẩn immutability:</p>
+                    <div id="react-state-lab-root"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- NỘI DUNG 7: MODULE HÓA & TÁI SỬ DỤNG COMPONENT -->
+        <!-- =================================================================== -->
+        <section id="part7-modular" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">7</span>
+                    <span>Nội dung 7: Module Hóa & Tái Sử Dụng Component</span>
+                </div>
+                <span class="slide-tags">Slide 45 - 49</span>
+            </div>
+            <div class="module-body">
+                <!-- Slide 45, 46, 47 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 45 - 47</div>
+                    <h3>Module Hóa, Nguyên Tắc Trách Nhiệm Đơn Lẻ & Phân Loại Component</h3>
+                    <h4>1. Khi nào bạn nên tách một Component ra file riêng? (Slide 45):</h4>
+                    <ul>
+                        <li>Một phần giao diện được <strong>sử dụng lặp đi lặp lại</strong> ở nhiều nơi (nút bấm, thẻ bài viết, ô nhập).</li>
+                        <li>File component hiện tại <strong>quá dài</strong> (trên 150 - 200 dòng code), gây khó khăn khi đọc hiểu.</li>
+                        <li>Vùng giao diện đó có một trách nhiệm nghiệp vụ riêng biệt và có thể đặt cho nó một cái tên rõ nghĩa (<code>ProductFilter, UserAvatar</code>).</li>
+                        <li>Có thể kiểm thử hoặc chỉnh sửa giao diện đó một cách độc lập.</li>
+                    </ul>
+
+                    <h4>2. Năm câu hỏi của Nguyên tắc trách nhiệm đơn lẻ (Single Responsibility - Slide 46):</h4>
+                    <div class="alert alert-info">
+                        <span class="alert-icon">❓</span>
+                        <div>Một Component được thiết kế tốt nên trả lời được 5 câu hỏi cốt lõi:
+                            <br>1. Nó chịu trách nhiệm hiển thị phần UI cụ thể nào?
+                            <br>2. Nó nhận những dữ liệu đầu vào (Props) gì?
+                            <br>3. Nó phát ra những sự kiện (Events/Callbacks) gì lên component cha?
+                            <br>4. Nó tự quản lý những State nội bộ nào?
+                            <br>5. Nó có đang bị ôm đồm quá nhiều vai trò không? (Tránh một component vừa gọi API, vừa lọc dữ liệu, vừa vẽ modal, vừa định dạng từng nút).
+                        </div>
+                    </div>
+
+                    <h4>3. Phân biệt Presentational Component vs Container Component (Slide 47):</h4>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr><th>Tiêu chí</th><th>Presentational Component (Giao diện)</th><th>Container Component (Điều phối & Dữ liệu)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Mục đích chính</strong></td><td>Chỉ tập trung vào việc hiển thị giao diện đẹp mắt trông như thế nào.</td><td>Tập trung vào cách thức hoạt động, logic, quản lý state và gọi API.</td></tr>
+                                <tr><td><strong>Dữ liệu</strong></td><td>Nhận dữ liệu từ bên ngoài truyền vào qua <code>Props</code>.</td><td>Nắm giữ và quản lý <code>State</code> chính của màn hình.</td></tr>
+                                <tr><td><strong>Ví dụ tiêu biểu</strong></td><td><code>ProductCard, Button, Badge, ModalUI</code></td><td><code>ProductPage, UserListContainer, CartManager</code></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Slide 48 & 49 -->
+                <div class="slide-card">
+                    <div class="slide-card-badge">Slide 48 & 49</div>
+                    <h3>Cấu Trúc Thư Mục Dự Án React Chuẩn & Ví Dụ Tái Cấu Trúc</h3>
+                    <div class="code-container">
+                        <div class="code-header"><span>Recommended React Project Structure (Slide 48)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>src/
+├── assets/             # Hình ảnh logo, icons SVG, font chữ dùng trong app
+├── components/         # Các Component giao diện dùng chung (Button, Card, Badge, Modal)
+├── features/           # Phân chia theo từng tính năng nghiệp vụ lớn của hệ thống
+│   └── products/
+│       ├── ProductPage.jsx   # Trang điều phối tổng thể (Container Component)
+│       ├── ProductList.jsx   # Danh sách lưới sản phẩm
+│       └── ProductCard.jsx   # Thẻ hiển thị một sản phẩm (Presentational)
+├── hooks/              # Chứa các Custom Hooks do bạn tự viết
+├── utils/              # Các hàm tiện ích dùng chung (formatCurrency, formatDate)
+├── App.jsx             # Điểm bắt đầu của ứng dụng
+└── main.jsx            # Gắn React vào DOM</code></pre>
+                    </div>
+
+                    <h4>Minh họa tái cấu trúc tách Component (Slide 49):</h4>
+                    <p>Chuyển từ trang viết gộp thủ công sang Component <code>ProductCard</code> tái sử dụng:</p>
+                    <div class="code-container">
+                        <div class="code-header"><span>Before vs After Refactoring (Slide 49)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// ❌ Ban đầu: Viết lặp lại nhiều khối article cứng trong ProductPage
+function ProductPage() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Sản phẩm&lt;/h1&gt;
+      &lt;article&gt;&lt;h2&gt;Laptop Dell&lt;/h2&gt;&lt;p&gt;15.000.000đ&lt;/p&gt;&lt;button&gt;Chi tiết&lt;/button&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h2&gt;Chuột Logitech&lt;/h2&gt;&lt;p&gt;350.000đ&lt;/p&gt;&lt;button&gt;Chi tiết&lt;/button&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  );
+}
+
+//  Sau khi tách: Tạo component con nhận Props linh hoạt
+function ProductCard({ name, price }) {
+  return (
+    &lt;article className="card"&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;{price}&lt;/p&gt;
+      &lt;button&gt;Chi tiết&lt;/button&gt;
+    &lt;/article&gt;
+  );
+}
+
+// Khi dùng trong ProductPage:
+&lt;ProductCard name="Laptop Dell" price="15.000.000đ" /&gt;
+&lt;ProductCard name="Chuột Logitech" price="350.000đ" /&gt;</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =================================================================== -->
+        <!-- BÀI TẬP THỰC HÀNH 1: 12 CON GIÁP (ZODIAC SIGNS) -->
+        <!-- =================================================================== -->
+        <section id="ex1-zodiac" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">⭐</span>
+                    <span>Bài Tập 1 (Slide 50): Ứng Dụng 12 Con Giáp (ReactJS + TailwindCSS)</span>
+                </div>
+                <span class="slide-tags">Slide 50 (Hình 1)</span>
+            </div>
+            <div class="module-body">
+                <p><strong>Yêu cầu đề bài (Slide 50):</strong> Sử dụng ReactJS kết hợp TailwindCSS để xây dựng trang web hiển thị 12 con giáp (Tý, Sửu, Dần, Mão, Thìn, Tỵ, Ngọ, Mùi, Thân, Dậu, Tuất, Hợi) dưới dạng lưới 4x3. Mỗi con giáp có nền dải màu gradient rực rỡ, icon sắc nét, bo góc và đổ bóng mượt mà đúng theo hình mẫu.</p>
+
+                <h4>Ảnh Chụp Đề Bài Từ Giáo Trình:</h4>
+                <div style="max-width: 600px; margin-bottom: 20px;">
+                    <img src="./tuan05_assets/slide_50_img_317.jpeg" alt="Đề bài 12 Con Giáp Slide 50" class="slide-preview-img" onerror="this.style.display='none'">
+                </div>
+
+                <!-- LIVE APPLICATION 1 -->
+                <div class="exercise-wrapper">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <h3 style="color: #0369a1; margin: 0;">🎮 Ứng Dụng 12 Con Giáp Đang Chạy Sống (Live React App):</h3>
+                        <span class="lab-badge">React 18 + TailwindCSS</span>
+                    </div>
+                    <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 16px;">
+                        Bạn có thể tương tác: Click vào từng con giáp để xem thông tin chi tiết (Chi, Tên tiếng Anh, Mệnh ngũ hành), hoặc dùng bộ lọc nhóm bên trên.
+                    </p>
+                    <div id="zodiac-live-app-root"></div>
+                </div>
+
+                <!-- HƯỚNG DẪN CODE BÀI 1 -->
+                <div class="slide-card" style="margin-top: 24px;">
+                    <h3>📖 Hướng Dẫn Chi Tiết Cách Code & Kiến Trúc Component (Bài Tập 1):</h3>
+                    
+                    <h4>1. Kiến trúc phân tách Component:</h4>
+                    <ul>
+                        <li><code>ZodiacSign.jsx</code> (Presentational Component): Nhận props <code>symbol</code>, <code>name</code>, <code>gradient</code>, <code>element</code>, <code>onSelect</code> để vẽ một ô con giáp.</li>
+                        <li><code>ZodiacApp.jsx</code> (Container Component): Nắm giữ mảng 12 con giáp, quản lý state con giáp đang được chọn (<code>selectedSign</code>) và state lọc theo mệnh.</li>
+                    </ul>
+
+                    <h4>2. Toàn bộ mã nguồn chuẩn cho dự án Vite React:</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>ZodiacSign.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// src/components/ZodiacSign.jsx
+export default function ZodiacSign({ symbol, name, vnName, gradient, onClick }) {
+  return (
+    &lt;div
+      onClick={onClick}
+      className={`h-36 sm:h-44 rounded-xl flex flex-col items-center justify-center cursor-pointer 
+      shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 
+      border-2 border-white/40 ${gradient}`}
+    &gt;
+      &lt;span className="text-5xl sm:text-6xl drop-shadow-md select-none"&gt;{symbol}&lt;/span&gt;
+      &lt;span className="mt-2 text-sm sm:text-base font-bold text-white drop-shadow tracking-wider uppercase"&gt;
+        {vnName} ({name})
+      &lt;/span&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+                    </div>
+
+                    <div class="code-container">
+                        <div class="code-header"><span>App.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>// src/App.jsx
+import { useState } from 'react';
+import ZodiacSign from './components/ZodiacSign';
+
+const zodiacList = [
+  { id: 1, vnName: "Tý", name: "Rat", symbol: "🐁", gradient: "bg-gradient-to-r from-emerald-400 to-green-500", element: "Thủy" },
+  { id: 2, vnName: "Sửu", name: "Ox", symbol: "🐂", gradient: "bg-gradient-to-r from-pink-500 to-rose-600", element: "Thổ" },
+  { id: 3, vnName: "Dần", name: "Tiger", symbol: "🐅", gradient: "bg-gradient-to-r from-cyan-400 to-blue-500", element: "Mộc" },
+  { id: 4, vnName: "Mão", name: "Cat", symbol: "🐈", gradient: "bg-gradient-to-r from-amber-300 to-orange-400", element: "Mộc" },
+  { id: 5, vnName: "Thìn", name: "Dragon", symbol: "🐉", gradient: "bg-gradient-to-r from-violet-400 to-purple-300", element: "Thổ" },
+  { id: 6, vnName: "Tỵ", name: "Snake", symbol: "🐍", gradient: "bg-gradient-to-r from-yellow-200 to-amber-400", element: "Hỏa" },
+  { id: 7, vnName: "Ngọ", name: "Horse", symbol: "🐎", gradient: "bg-gradient-to-r from-teal-400 to-emerald-400", element: "Hỏa" },
+  { id: 8, vnName: "Mùi", name: "Goat", symbol: "🐐", gradient: "bg-gradient-to-r from-fuchsia-600 to-pink-500", element: "Thổ" },
+  { id: 9, vnName: "Thân", name: "Monkey", symbol: "🐒", gradient: "bg-gradient-to-r from-blue-400 to-indigo-500", element: "Kim" },
+  { id: 10, vnName: "Dậu", name: "Rooster", symbol: "🐓", gradient: "bg-gradient-to-r from-orange-300 to-amber-500", element: "Kim" },
+  { id: 11, vnName: "Tuất", name: "Dog", symbol: "🐕", gradient: "bg-gradient-to-r from-purple-300 to-indigo-300", element: "Thổ" },
+  { id: 12, vnName: "Hợi", name: "Pig", symbol: "🐖", gradient: "bg-gradient-to-r from-orange-200 to-amber-300", element: "Thủy" }
+];
+
+export default function App() {
+  const [selected, setSelected] = useState(null);
+
+  return (
+    &lt;main className="min-h-screen bg-slate-900 p-6 flex flex-col items-center"&gt;
+      &lt;h1 className="text-3xl font-extrabold text-white mb-6 tracking-wide"&gt;12 CON GIÁP (ZODIAC SIGNS)&lt;/h1&gt;
+      {/* Lưới 4 cột x 3 hàng chuẩn theo yêu cầu slide */}
+      &lt;div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 w-full max-w-5xl"&gt;
+        {zodiacList.map((z) => (
+          &lt;ZodiacSign key={z.id} {...z} onClick={() => setSelected(z)} /&gt;
+        ))}
+      &lt;/div&gt;
+
+      {selected && (
+        &lt;div className="mt-6 p-4 bg-white/10 backdrop-blur rounded-xl text-white text-center border border-white/20"&gt;
+          Bạn vừa chọn: &lt;strong className="text-yellow-400 text-lg"&gt;{selected.vnName} ({selected.name})&lt;/strong&gt; - Ngũ Hành: {selected.element}
+        &lt;/div&gt;
+      )}
+    &lt;/main&gt;
+  );
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BÀI TẬP THỰC HÀNH 2: BÀN CỜ TƯỚNG / CỜ VUA -->
+        <!-- =================================================================== -->
+        <section id="ex2-chess" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">⭐</span>
+                    <span>Bài Tập 2 (Slide 50): Bàn Cờ Tướng Tương Tác Chuột (ReactJS + TailwindCSS)</span>
+                </div>
+                <span class="slide-tags">Slide 50 (Hình 2)</span>
+            </div>
+            <div class="module-body">
+                <p><strong>Yêu cầu đề bài (Slide 50):</strong> Dựng trang web là bàn cờ (cờ vua hoặc cờ tướng), cho phép sử dụng chuột để di chuyển các quân cờ (chỉ cho phép thay đổi vị trí vào ô đúng).</p>
+
+                <h4>Ảnh Chụp Đề Bài Từ Giáo Trình:</h4>
+                <div style="max-width: 420px; margin-bottom: 20px;">
+                    <img src="./tuan05_assets/slide_50_img_318.jpeg" alt="Đề bài Bàn cờ tướng Slide 50" class="slide-preview-img" onerror="this.style.display='none'">
+                </div>
+
+                <!-- LIVE APPLICATION 2 -->
+                <div class="exercise-wrapper">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <h3 style="color: #0369a1; margin: 0;">♟️ Bàn Cờ Tướng Đang Chạy Sống (Live Interactive Chessboard):</h3>
+                        <span class="lab-badge">React State + Mouse Click</span>
+                    </div>
+                    <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 16px;">
+                        Click vào một quân cờ để chọn (hiển thị vòng sáng màu xanh), sau đó click vào ô trống hợp lệ để di chuyển quân cờ!
+                    </p>
+                    <div id="chess-live-app-root"></div>
+                </div>
+
+                <!-- HƯỚNG DẪN CODE BÀI 2 -->
+                <div class="slide-card" style="margin-top: 24px;">
+                    <h3>📖 Hướng Dẫn Giải Chi Tiết Từng Bước (Bài Tập 2):</h3>
+                    <h4>1. Thiết kế Mô hình Dữ liệu (State Architecture):</h4>
+                    <ul>
+                        <li>Bàn cờ tướng tiêu chuẩn có <strong>10 hàng (row: 0 đến 9)</strong> và <strong>9 cột (col: 0 đến 8)</strong>.</li>
+                        <li>Trạng thái bàn cờ (<code>boardState</code>) là một ma trận 2 chiều 10x9. Mỗi ô có thể là <code>null</code> (ô trống) hoặc một object mô tả quân cờ: <code>{ type: 'chariot', side: 'red', text: '俥' }</code>.</li>
+                        <li>Trạng thái lựa chọn (<code>selectedPiece</code>): Lưu tọa độ <code>{ row, col }</code> của quân cờ đang được người dùng click chọn.</li>
+                    </ul>
+
+                    <h4>2. Trích đoạn mã nguồn React xử lý di chuyển quân cờ:</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Chessboard Logic</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>function XiangqiBoard() {
+  const [board, setBoard] = useState(initialBoardSetup);
+  const [selected, setSelected] = useState(null); // { r, c }
+
+  function handleCellClick(r, c) {
+    // 1. Nếu chưa chọn quân nào và click vào ô có quân cờ
+    if (!selected) {
+      if (board[r][c]) {
+        setSelected({ r, c });
+      }
+      return;
+    }
+
+    // 2. Nếu click lại vào chính quân cờ đang chọn -> Hủy chọn
+    if (selected.r === r && selected.c === c) {
+      setSelected(null);
+      return;
+    }
+
+    // 3. Nếu đang chọn và click vào ô mới -> Di chuyển quân cờ (tính bất biến Immutability)
+    const newBoard = board.map(row => [...row]);
+    newBoard[r][c] = newBoard[selected.r][selected.c]; // Đặt quân cờ vào vị trí mới
+    newBoard[selected.r][selected.c] = null;          // Xóa quân cờ ở vị trí cũ
+    
+    setBoard(newBoard);
+    setSelected(null);
+  }
+
+  return (
+    &lt;div className="bg-[#f2ca79] p-6 rounded-lg border-4 border-[#8B4513] shadow-2xl inline-block"&gt;
+      {/* Render 10 hàng và 9 cột kèm sông Sở Hà - Hán Giới */}
+    &lt;/div&gt;
+  );
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BÀI TẬP THỰC HÀNH 3: CỬA HÀNG FAKESTORE E-COMMERCE -->
+        <!-- =================================================================== -->
+        <section id="ex3-fakestore" class="module-section">
+            <div class="module-header">
+                <div class="module-title">
+                    <span class="module-title-num">⭐</span>
+                    <span>Bài Tập 3 (Slide 51 & 52): Ứng Dụng Bán Hàng FakeStore E-Commerce</span>
+                </div>
+                <span class="slide-tags">Slide 51 & 52 (3 Màn Hình)</span>
+            </div>
+            <div class="module-body">
+                <p><strong>Yêu cầu đề bài (Slide 51 & 52):</strong> Với dữ liệu sản phẩm trong file <code>data.js</code> và hình ảnh, hãy tạo trang web bằng <strong>ReactJS + TailwindCSS</strong> gồm các chức năng sau:</p>
+                <ul>
+                    <li><strong>Chức năng 1 (Slide 51 - Ảnh 1):</strong> Hiển thị danh sách tất cả sản phẩm ở trang Home khi nhấn Home (Navbar, Sidebar danh mục, Grid sản phẩm, nút "Xem chi tiết").</li>
+                    <li><strong>Chức năng 2 (Slide 51 - Ảnh 2):</strong> Khi chọn xem chi tiết một sản phẩm thì hiển thị trang Chi tiết sản phẩm (Ảnh lớn chất lượng cao, tên, mô tả đầy đủ, giá $, nút "Add to Cart", Footer).</li>
+                    <li><strong>Chức năng 3 (Slide 52):</strong> Khi chọn Danh mục ở Sidebar bên trái thì chỉ hiển thị danh sách sản phẩm thuộc danh mục đó (danh mục được chọn có gạch chân và in đậm active).</li>
+                </ul>
+
+                <h4>Các Ảnh Chụp Giao Diện Mẫu Trong Slide:</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 20px;">
+                    <div>
+                        <span style="font-weight: bold; font-size: 0.85rem; color: #475569;">1. Trang Home (Slide 51):</span>
+                        <img src="./tuan05_assets/slide_51_img_324.jpeg" alt="FakeStore Home Slide 51" class="slide-preview-img" onerror="this.style.display='none'">
+                    </div>
+                    <div>
+                        <span style="font-weight: bold; font-size: 0.85rem; color: #475569;">2. Xem Chi Tiết (Slide 51):</span>
+                        <img src="./tuan05_assets/slide_51_img_327.jpeg" alt="FakeStore Detail Slide 51" class="slide-preview-img" onerror="this.style.display='none'">
+                    </div>
+                    <div>
+                        <span style="font-weight: bold; font-size: 0.85rem; color: #475569;">3. Lọc Danh Mục (Slide 52):</span>
+                        <img src="./tuan05_assets/slide_52_img_332.jpeg" alt="FakeStore Category Slide 52" class="slide-preview-img" onerror="this.style.display='none'">
+                    </div>
+                </div>
+
+                <!-- LIVE APPLICATION 3 -->
+                <div class="exercise-wrapper">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <h3 style="color: #0369a1; margin: 0;">🛍️ Ứng Dụng FakeStore Hoàn Chỉnh Đang Chạy Sống:</h3>
+                        <span class="lab-badge">React Router Emulation + Cart</span>
+                    </div>
+                    <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 16px;">
+                        Bạn có thể nhấn vào các danh mục bên trái (<code>men's clothing</code>, <code>jewelery</code>...), nhấn nút <strong>"Xem chi tiết"</strong>, nhấn <strong>"Add to Cart"</strong>, và nhấn nút <strong>Home</strong> để quay về!
+                    </p>
+                    <div id="fakestore-live-app-root"></div>
+                </div>
+
+                <!-- HƯỚNG DẪN CODE BÀI 3 -->
+                <div class="slide-card" style="margin-top: 24px;">
+                    <h3>📖 Hướng Dẫn Chi Tiết Cấu Trúc Module & Mã Nguồn Chuẩn (Bài Tập 3):</h3>
+                    <h4>1. Cấu trúc các Component theo chuẩn Module Hóa (Slide 48):</h4>
+                    <div class="code-container">
+                        <pre><code>src/
+├── data/
+│   └── data.js           # Mảng danh sách sản phẩm mẫu FakeStore
+├── components/
+│   ├── Navbar.jsx        # Thanh điều hướng (Home, About, Services, Contact, Giỏ hàng)
+│   ├── Sidebar.jsx       # Cột danh mục (men's clothing, jewelery, electronics...)
+│   ├── ProductCard.jsx   # Thẻ sản phẩm với ảnh, tên rút gọn, mô tả, nút Xem chi tiết
+│   ├── ProductDetail.jsx # Màn hình chi tiết sản phẩm và nút Add to Cart
+│   └── Footer.jsx        # Chân trang "Footer content goes here"
+└── App.jsx               # Quản lý State: activeCategory, selectedProduct, cartItems</code></pre>
+                    </div>
+
+                    <h4>2. Toàn bộ mã nguồn mẫu các Component chính:</h4>
+                    <div class="code-container">
+                        <div class="code-header"><span>Navbar.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>export default function Navbar({ onGoHome, cartCount }) {
+  return (
+    &lt;header className="bg-sky-100 px-6 py-3 border-b border-sky-200 flex justify-between items-center"&gt;
+      &lt;button onClick={onGoHome} className="text-xl font-bold text-sky-900 hover:text-sky-700"&gt;
+        Home
+      &lt;/button&gt;
+      &lt;div className="flex items-center gap-6 text-sm text-sky-600"&gt;
+        &lt;a href="#about" className="hover:underline"&gt;About&lt;/a&gt;
+        &lt;a href="#services" className="hover:underline"&gt;Services&lt;/a&gt;
+        &lt;a href="#contact" className="hover:underline"&gt;Contact&lt;/a&gt;
+        &lt;span className="bg-sky-600 text-white font-bold px-2.5 py-1 rounded-full text-xs"&gt;
+          🛒 {cartCount}
+        &lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+  );
+}</code></pre>
+                    </div>
+
+                    <div class="code-container">
+                        <div class="code-header"><span>Sidebar.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>const categories = [
+  "all",
+  "men's clothing",
+  "jewelery",
+  "electronics",
+  "women's clothing"
+];
+
+export default function Sidebar({ activeCategory, onSelectCategory }) {
+  return (
+    &lt;aside className="w-52 bg-amber-50 p-4 border-r border-amber-100 flex flex-col gap-3 min-h-[500px]"&gt;
+      {categories.map((cat) => (
+        &lt;button
+          key={cat}
+          onClick={() => onSelectCategory(cat)}
+          className={`text-left text-sm capitalize transition-all pb-1 ${
+            activeCategory === cat
+              ? "font-extrabold text-slate-900 border-b-2 border-slate-900"
+              : "text-blue-500 hover:underline"
+          }`}
+        &gt;
+          {cat === "all" ? "Tất cả sản phẩm" : cat}
+        &lt;/button&gt;
+      ))}
+    &lt;/aside&gt;
+  );
+}</code></pre>
+                    </div>
+
+                    <div class="code-container">
+                        <div class="code-header"><span>ProductDetail.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                        <pre><code>export default function ProductDetail({ product, onAddToCart }) {
+  return (
+    &lt;div className="bg-indigo-50/60 p-8 flex flex-col md:flex-row items-center gap-10 rounded-xl"&gt;
+      &lt;div className="w-full md:w-1/2 flex justify-center bg-white p-6 rounded-2xl shadow"&gt;
+        &lt;img src={product.image} alt={product.title} className="max-h-80 object-contain" /&gt;
+      &lt;/div&gt;
+      &lt;div className="w-full md:w-1/2 flex flex-col gap-4 text-left"&gt;
+        &lt;h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight"&gt;
+          {product.title}
+        &lt;/h1&gt;
+        &lt;p className="text-slate-600 text-sm leading-relaxed"&gt;
+          {product.description}
+        &lt;/p&gt;
+        &lt;div className="text-2xl font-bold text-slate-900"&gt;
+          Price: ${product.price}
+        &lt;/div&gt;
+        &lt;button
+          onClick={() => onAddToCart(product)}
+          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-lg w-fit shadow transition"
+        &gt;
+          Add to Cart
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+
+<!-- =================================================================== -->
+<!-- JAVASCRIPT & REACT 18 LIVE APPS VIA BABEL -->
+<!-- =================================================================== -->
+<script>
+// --- HÀM SAO CHÉP MÃ CODE ---
+function copyCode(btn) {
+    const pre = btn.parentElement.nextElementSibling;
+    const code = pre.textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        const oldText = btn.textContent;
+        btn.textContent = 'Đã chép!';
+        btn.style.background = '#10b981';
+        setTimeout(() => {
+            btn.textContent = oldText;
+            btn.style.background = '';
+        }, 1800);
+    });
+}
+
+// --- QUIZ CHECKER ---
+function checkQuiz(elem, isCorrect, explanation) {
+    const card = elem.closest('.quiz-card');
+    const opts = card.querySelectorAll('.quiz-opt');
+    const explainBox = card.querySelector('.quiz-explain');
+
+    opts.forEach(o => {
+        o.classList.remove('correct', 'wrong');
+        o.style.pointerEvents = 'none';
+    });
+
+    if (isCorrect) {
+        elem.classList.add('correct');
+        explainBox.style.display = 'block';
+        explainBox.style.borderLeft = '4px solid #22c55e';
+        explainBox.innerHTML = `<strong>🎉 Hoàn toàn chính xác:</strong> ${explanation}`;
+    } else {
+        elem.classList.add('wrong');
+        explainBox.style.display = 'block';
+        explainBox.style.borderLeft = '4px solid #ef4444';
+        explainBox.innerHTML = `<strong>❌ Chưa đúng:</strong> ${explanation}`;
+    }
+}
+
+// --- LAB 1: VANILLA JS COUNTER LOGIC ---
+let vanillaVal = 0;
+function vanillaChange(delta) {
+    vanillaVal += delta;
+    document.getElementById("vanilla-count").textContent = vanillaVal;
+    document.getElementById("vanilla-log").textContent = 
+        `[${new Date().toLocaleTimeString()}] document.querySelector('#vanilla-count').textContent = ${vanillaVal};`;
+}
+</script>
+
+<!-- REACT 18 LIVE COMPONENTS -->
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// -------------------------------------------------------------
+// LAB 1: REACT DECLARATIVE COUNTER
+// -------------------------------------------------------------
+function ReactCounterDemo() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <div className="text-4xl font-extrabold text-sky-700 my-3">{count}</div>
+      <div className="flex gap-2">
+        <button 
+          onClick={() => setCount(c => c - 1)}
+          className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded shadow transition"
+        >
+          - Giảm
+        </button>
+        <button 
+          onClick={() => setCount(c => c + 1)}
+          className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded shadow transition"
+        >
+          + Tăng
+        </button>
+      </div>
+      <div className="text-xs text-sky-600 font-mono mt-3">
+        React tự động re-render UI khi setCount() được gọi.
+      </div>
+    </div>
+  );
+}
+
+const lab1Root = document.getElementById("react-counter-demo-root");
+if (lab1Root) ReactDOM.createRoot(lab1Root).render(<ReactCounterDemo />);
+
+// -------------------------------------------------------------
+// LAB 3: JSX DYNAMIC LIST & CONDITIONAL RENDERING
+// -------------------------------------------------------------
+function JsxLabApp() {
+  const [showOnlyInStock, setShowOnlyInStock] = useState(false);
+  const [items, setItems] = useState([
+    { id: 101, name: "Bàn phím cơ DareU", price: "750.000đ", inStock: true },
+    { id: 102, name: "Chuột không dây Logitech", price: "390.000đ", inStock: false },
+    { id: 103, name: "Tai nghe gaming Sony", price: "1.250.000đ", inStock: true },
+    { id: 104, name: "Lót chuột cỡ lớn RGB", price: "150.000đ", inStock: false },
+  ]);
+
+  const filtered = showOnlyInStock ? items.filter(i => i.inStock) : items;
+
+  return (
+    <div className="bg-white p-4 rounded-lg border border-slate-200">
+      <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
+        <h4 className="font-bold text-slate-800">Danh Mục Thiết Bị ({filtered.length} món)</h4>
+        <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+          <input 
+            type="checkbox" 
+            checked={showOnlyInStock} 
+            onChange={(e) => setShowOnlyInStock(e.target.checked)}
+            className="w-4 h-4 text-sky-600 rounded"
+          />
+          Chỉ hiện sản phẩm "Còn hàng" (Conditional Rendering)
+        </label>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {filtered.map(item => (
+          <div key={item.id} className="p-3 rounded-lg border border-slate-100 bg-slate-50 flex justify-between items-center">
+            <div>
+              <div className="font-bold text-slate-800 text-sm">{item.name}</div>
+              <div className="text-xs text-sky-600 font-semibold">{item.price}</div>
+            </div>
+            <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${
+              item.inStock ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+            }`}>
+              {item.inStock ? "✓ Còn hàng" : "✗ Hết hàng"}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const lab3Root = document.getElementById("react-jsx-lab-root");
+if (lab3Root) ReactDOM.createRoot(lab3Root).render(<JsxLabApp />);
+
+// -------------------------------------------------------------
+// LAB 4: PROPS & CHILDREN INSPECTOR
+// -------------------------------------------------------------
+function CustomCard({ title, badgeText, badgeColor, children }) {
+  const colorMap = {
+    blue: "bg-blue-100 text-blue-700 border-blue-300",
+    green: "bg-emerald-100 text-emerald-700 border-emerald-300",
+    purple: "bg-purple-100 text-purple-700 border-purple-300",
+    amber: "bg-amber-100 text-amber-700 border-amber-300",
+  };
+
+  return (
+    <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3">
+      <div className="flex justify-between items-center">
+        <h4 className="font-extrabold text-slate-800 text-base">{title}</h4>
+        <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${colorMap[badgeColor] || colorMap.blue}`}>
+          {badgeText}
+        </span>
+      </div>
+      <div className="text-slate-600 text-sm leading-relaxed border-t border-slate-100 pt-3">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function PropsLabApp() {
+  const [badgeColor, setBadgeColor] = useState("blue");
+  const [badgeText, setBadgeText] = useState("HOT PROMO");
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex gap-2 flex-wrap items-center text-sm">
+        <span className="font-bold text-slate-700">Chọn Màu Badge:</span>
+        {["blue", "green", "purple", "amber"].map(c => (
+          <button 
+            key={c}
+            onClick={() => setBadgeColor(c)}
+            className={`px-3 py-1 rounded capitalize font-semibold border ${
+              badgeColor === c ? "bg-slate-800 text-white" : "bg-white text-slate-700"
+            }`}
+          >
+            {c}
+          </button>
+        ))}
+        <input 
+          type="text" 
+          value={badgeText} 
+          onChange={(e) => setBadgeText(e.target.value)}
+          className="px-3 py-1 border rounded text-sm font-semibold ml-auto"
+          placeholder="Nhập text badge..."
+        />
+      </div>
+
+      <CustomCard title="Khóa Học Web Frontend 2026" badgeText={badgeText} badgeColor={badgeColor}>
+        <p>Đây là nội dung được truyền thông qua <strong>props.children</strong>. Bạn có thể chèn bất kỳ thẻ nào vào đây!</p>
+        <button className="mt-3 bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded hover:bg-slate-700 transition">
+          Xem Ngay Chi Tiết
+        </button>
+      </CustomCard>
+    </div>
+  );
+}
+
+const lab4Root = document.getElementById("react-props-lab-root");
+if (lab4Root) ReactDOM.createRoot(lab4Root).render(<PropsLabApp />);
+
+// -------------------------------------------------------------
+// LAB 5: TAILWINDCSS DYNAMIC STYLER
+// -------------------------------------------------------------
+function TailwindLabApp() {
+  const [radius, setRadius] = useState("rounded-xl");
+  const [shadow, setShadow] = useState("shadow-lg");
+  const [bg, setBg] = useState("bg-gradient-to-r from-sky-400 to-indigo-500");
+
+  return (
+    <div className="bg-white p-5 rounded-xl border border-slate-200">
+      <div className="flex gap-3 flex-wrap mb-4 text-xs font-semibold">
+        <div className="flex items-center gap-1">
+          <span>Bo góc:</span>
+          {["rounded-none", "rounded-md", "rounded-xl", "rounded-3xl"].map(r => (
+            <button key={r} onClick={() => setRadius(r)} className={`px-2 py-1 border rounded ${radius === r ? "bg-sky-600 text-white" : "bg-slate-100"}`}>
+              {r.replace("rounded-", "") || "0"}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1">
+          <span>Đổ bóng:</span>
+          {["shadow-none", "shadow-md", "shadow-xl", "shadow-2xl"].map(s => (
+            <button key={s} onClick={() => setShadow(s)} className={`px-2 py-1 border rounded ${shadow === s ? "bg-sky-600 text-white" : "bg-slate-100"}`}>
+              {s.replace("shadow-", "") || "0"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={`p-8 text-white ${radius} ${shadow} ${bg} transition-all duration-300 text-center`}>
+        <h3 className="text-xl font-extrabold mb-1">Tailwind Dynamic Box</h3>
+        <p className="text-xs opacity-90 font-mono">
+          className="{`p-8 text-white ${radius} ${shadow} ${bg}`}"
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const lab5Root = document.getElementById("react-tailwind-lab-root");
+if (lab5Root) ReactDOM.createRoot(lab5Root).render(<TailwindLabApp />);
+
+// -------------------------------------------------------------
+// LAB 6: STATE & IMMUTABILITY LAB
+// -------------------------------------------------------------
+function StateLabApp() {
+  const [skills, setSkills] = useState(["React Nền Tảng", "TailwindCSS", "JavaScript ES6"]);
+  const [inputVal, setInputVal] = useState("");
+
+  function handleAdd() {
+    if (!inputVal.trim()) return;
+    // BẤT BIẾN: Dùng spread tạo mảng mới, không dùng skills.push()!
+    setSkills([...skills, inputVal.trim()]);
+    setInputVal("");
+  }
+
+  function handleRemove(idx) {
+    // BẤT BIẾN: Dùng filter tạo mảng mới, không dùng splice()!
+    setSkills(skills.filter((_, i) => i !== idx));
+  }
+
+  return (
+    <div className="bg-white p-5 rounded-xl border border-slate-200">
+      <div className="flex gap-2 mb-4">
+        <input 
+          type="text" 
+          value={inputVal}
+          onChange={(e) => setInputVal(e.target.value)}
+          placeholder="Nhập kỹ năng mới (ví dụ: Custom Hooks)..."
+          className="flex-1 px-3 py-2 border rounded-lg text-sm"
+          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+        />
+        <button 
+          onClick={handleAdd}
+          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-sm transition"
+        >
+          + Thêm Kỹ Năng
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {skills.map((skill, index) => (
+          <span key={index} className="bg-slate-100 border border-slate-300 text-slate-800 text-sm font-semibold px-3 py-1.5 rounded-full flex items-center gap-2">
+            {skill}
+            <button 
+              onClick={() => handleRemove(index)}
+              className="text-rose-500 hover:text-rose-700 font-bold ml-1 text-base leading-none"
+              title="Xóa kỹ năng này"
+            >
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const lab6Root = document.getElementById("react-state-lab-root");
+if (lab6Root) ReactDOM.createRoot(lab6Root).render(<StateLabApp />);
+
+// =============================================================
+// BÀI TẬP 1 LIVE APP: 12 CON GIÁP (ZODIAC SIGNS)
+// =============================================================
+const zodiacDataset = [
+  { id: 1, vnName: "Tý", name: "Rat", symbol: "🐁", gradient: "bg-gradient-to-r from-emerald-400 to-green-500", element: "Thủy", years: "1984, 1996, 2008, 2020", trait: "Thông minh, nhanh nhẹn, tháo vát" },
+  { id: 2, vnName: "Sửu", name: "Ox", symbol: "🐂", gradient: "bg-gradient-to-r from-pink-500 to-rose-600", element: "Thổ", years: "1985, 1997, 2009, 2021", trait: "Chăm chỉ, kiên định, đáng tin cậy" },
+  { id: 3, vnName: "Dần", name: "Tiger", symbol: "🐅", gradient: "bg-gradient-to-r from-cyan-400 to-blue-500", element: "Mộc", years: "1986, 1998, 2010, 2022", trait: "Dũng cảm, quyết đoán, khí chất" },
+  { id: 4, vnName: "Mão", name: "Cat", symbol: "🐈", gradient: "bg-gradient-to-r from-amber-300 to-orange-400", element: "Mộc", years: "1987, 1999, 2011, 2023", trait: "Khéo léo, tinh tế, hòa nhã" },
+  { id: 5, vnName: "Thìn", name: "Dragon", symbol: "🐉", gradient: "bg-gradient-to-r from-violet-400 to-purple-300", element: "Thổ", years: "1988, 2000, 2012, 2024", trait: "Uy quyền, tham vọng, tỏa sáng" },
+  { id: 6, vnName: "Tỵ", name: "Snake", symbol: "🐍", gradient: "bg-gradient-to-r from-yellow-200 to-amber-400", element: "Hỏa", years: "1989, 2001, 2013, 2025", trait: "Sâu sắc, điềm đạm, bí ẩn" },
+  { id: 7, vnName: "Ngọ", name: "Horse", symbol: "🐎", gradient: "bg-gradient-to-r from-teal-400 to-emerald-400", element: "Hỏa", years: "1990, 2002, 2014, 2026", trait: "Năng động, tự do, nhiệt huyết" },
+  { id: 8, vnName: "Mùi", name: "Goat", symbol: "🐐", gradient: "bg-gradient-to-r from-fuchsia-600 to-pink-500", element: "Thổ", years: "1991, 2003, 2015, 2027", trait: "Hiền lành, nhân hậu, sáng tạo" },
+  { id: 9, vnName: "Thân", name: "Monkey", symbol: "🐒", gradient: "bg-gradient-to-r from-blue-400 to-indigo-500", element: "Kim", years: "1992, 2004, 2016, 2028", trait: "Hài hước, lém lỉnh, đa tài" },
+  { id: 10, vnName: "Dậu", name: "Rooster", symbol: "🐓", gradient: "bg-gradient-to-r from-orange-300 to-amber-500", element: "Kim", years: "1993, 2005, 2017, 2029", trait: "Nguyên tắc, đúng giờ, tự tin" },
+  { id: 11, vnName: "Tuất", name: "Dog", symbol: "🐕", gradient: "bg-gradient-to-r from-purple-300 to-indigo-300", element: "Thổ", years: "1994, 2006, 2018, 2030", trait: "Trung thành, chính trực, bảo vệ" },
+  { id: 12, vnName: "Hợi", name: "Pig", symbol: "🐖", gradient: "bg-gradient-to-r from-orange-200 to-amber-300", element: "Thủy", years: "1995, 2007, 2019, 2031", trait: "Vui vẻ, thịnh vượng, bao dung" }
+];
+
+function ZodiacLiveApp() {
+  const [selected, setSelected] = useState(null);
+  const [filterElement, setFilterElement] = useState("all");
+
+  const filteredList = filterElement === "all" 
+    ? zodiacDataset 
+    : zodiacDataset.filter(z => z.element === filterElement);
+
+  return (
+    <div className="bg-slate-900 p-6 rounded-2xl shadow-xl flex flex-col items-center">
+      {/* Bộ lọc Ngũ Hành */}
+      <div className="flex items-center gap-2 mb-6 flex-wrap justify-center">
+        <span className="text-slate-300 text-sm font-semibold">Lọc Ngũ Hành:</span>
+        {["all", "Kim", "Mộc", "Thủy", "Hỏa", "Thổ"].map(elm => (
+          <button 
+            key={elm} 
+            onClick={() => setFilterElement(elm)}
+            className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+              filterElement === elm 
+                ? "bg-yellow-400 text-slate-900 shadow" 
+                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+            }`}
+          >
+            {elm === "all" ? "Tất Cả 12 Con" : `Mệnh ${elm}`}
+          </button>
+        ))}
+      </div>
+
+      {/* Lưới 4 cột x 3 hàng */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 w-full">
+        {filteredList.map((z) => (
+          <div
+            key={z.id}
+            onClick={() => setSelected(z)}
+            className={`h-36 sm:h-44 rounded-xl flex flex-col items-center justify-center cursor-pointer 
+            shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1.5 
+            border-2 ${selected?.id === z.id ? "border-yellow-400 scale-105" : "border-white/30"} ${z.gradient}`}
+          >
+            <span className="text-5xl sm:text-6xl drop-shadow select-none">{z.symbol}</span>
+            <span className="mt-2 text-sm sm:text-base font-extrabold text-white drop-shadow tracking-wider uppercase">
+              {z.vnName} ({z.name})
+            </span>
+            <span className="text-[11px] font-bold text-white/90 bg-black/20 px-2 py-0.5 rounded-full mt-1">
+              Mệnh {z.element}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Chi tiết con giáp được chọn */}
+      {selected && (
+        <div className="mt-6 w-full max-w-xl p-4 bg-white/10 backdrop-blur rounded-xl text-white text-center border border-white/20 animate-fade-in">
+          <div className="text-xl font-extrabold text-yellow-300">
+            {selected.symbol} Tuổi {selected.vnName} - {selected.name}
+          </div>
+          <div className="text-sm mt-1 text-slate-200">
+            <strong>Năm sinh tiêu biểu:</strong> {selected.years}
+          </div>
+          <div className="text-sm text-slate-300 mt-1">
+            <strong>Đặc trưng tính cách:</strong> {selected.trait}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const zodiacRoot = document.getElementById("zodiac-live-app-root");
+if (zodiacRoot) ReactDOM.createRoot(zodiacRoot).render(<ZodiacLiveApp />);
+
+// =============================================================
+// BÀI TẬP 2 LIVE APP: BÀN CỜ TƯỚNG TƯƠNG TÁC
+// =============================================================
+function createInitialBoard() {
+  const b = Array(10).fill(null).map(() => Array(9).fill(null));
+  
+  // Đen (Black) - Phía trên (rows 0 to 4)
+  b[0][0] = { text: "車", side: "black" };
+  b[0][1] = { text: "馬", side: "black" };
+  b[0][2] = { text: "象", side: "black" };
+  b[0][3] = { text: "士", side: "black" };
+  b[0][4] = { text: "將", side: "black" };
+  b[0][5] = { text: "士", side: "black" };
+  b[0][6] = { text: "象", side: "black" };
+  b[0][7] = { text: "馬", side: "black" };
+  b[0][8] = { text: "車", side: "black" };
+  b[2][1] = { text: "包", side: "black" };
+  b[2][7] = { text: "包", side: "black" };
+  b[3][0] = { text: "卒", side: "black" };
+  b[3][2] = { text: "卒", side: "black" };
+  b[3][4] = { text: "卒", side: "black" };
+  b[3][6] = { text: "卒", side: "black" };
+  b[3][8] = { text: "卒", side: "black" };
+
+  // Đỏ (Red) - Phía dưới (rows 5 to 9)
+  b[9][0] = { text: "俥", side: "red" };
+  b[9][1] = { text: "傌", side: "red" };
+  b[9][2] = { text: "相", side: "red" };
+  b[9][3] = { text: "仕", side: "red" };
+  b[9][4] = { text: "帥", side: "red" };
+  b[9][5] = { text: "仕", side: "red" };
+  b[9][6] = { text: "相", side: "red" };
+  b[9][7] = { text: "傌", side: "red" };
+  b[9][8] = { text: "俥", side: "red" };
+  b[7][1] = { text: "炮", side: "red" };
+  b[7][7] = { text: "炮", side: "red" };
+  b[6][0] = { text: "兵", side: "red" };
+  b[6][2] = { text: "兵", side: "red" };
+  b[6][4] = { text: "兵", side: "red" };
+  b[6][6] = { text: "兵", side: "red" };
+  b[6][8] = { text: "兵", side: "red" };
+
+  return b;
+}
+
+function ChessLiveApp() {
+  const [board, setBoard] = useState(createInitialBoard);
+  const [selected, setSelected] = useState(null);
+  const [historyMsg, setHistoryMsg] = useState("Mời bạn click chọn một quân cờ để bắt đầu di chuyển.");
+
+  function handleCellClick(r, c) {
+    if (!selected) {
+      if (board[r][c]) {
+        setSelected({ r, c });
+        setHistoryMsg(`Đang chọn quân ${board[r][c].text} (${board[r][c].side === 'red' ? 'Đỏ' : 'Đen'}) tại ô [${r}, ${c}]. Hãy click vào ô muốn đi đến.`);
+      }
+      return;
+    }
+
+    if (selected.r === r && selected.c === c) {
+      setSelected(null);
+      setHistoryMsg("Đã hủy chọn quân cờ.");
+      return;
+    }
+
+    // Di chuyển quân cờ (tính bất biến React)
+    const newBoard = board.map(row => [...row]);
+    const piece = newBoard[selected.r][selected.c];
+    const target = newBoard[r][c];
+
+    newBoard[r][c] = piece;
+    newBoard[selected.r][selected.c] = null;
+
+    setBoard(newBoard);
+    setSelected(null);
+    setHistoryMsg(`Đã di chuyển ${piece.text} đến ô [${r}, ${c}]${target ? ` (Ăn quân ${target.text})` : ''}!`);
+  }
+
+  function handleReset() {
+    setBoard(createInitialBoard());
+    setSelected(null);
+    setHistoryMsg("Bàn cờ đã được sắp xếp lại ban đầu.");
+  }
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="mb-3 text-sm font-semibold text-slate-700 bg-amber-50 px-4 py-2 rounded-lg border border-amber-200 w-full text-center">
+        {historyMsg}
+      </div>
+
+      {/* Bàn cờ vẽ bằng CSS Grid & SVG */}
+      <div className="bg-[#f0c775] p-4 sm:p-6 rounded-xl border-4 border-[#8B4513] shadow-2xl overflow-x-auto max-w-full">
+        <div className="flex flex-col gap-0 border-2 border-black/70 bg-[#f7d68d]">
+          {board.map((row, r) => (
+            <React.Fragment key={r}>
+              {/* Sông Sở Hà - Hán Giới giữa hàng 4 và 5 */}
+              {r === 5 && (
+                <div className="h-10 bg-[#e4ba63] border-y-2 border-black/70 flex items-center justify-around font-serif text-black/70 font-extrabold text-sm sm:text-base tracking-widest select-none">
+                  <span>楚 河 (SỞ HÀ)</span>
+                  <span>漢 界 (HÁN GIỚI)</span>
+                </div>
+              )}
+              <div className="flex">
+                {row.map((cell, c) => {
+                  const isSelected = selected?.r === r && selected?.c === c;
+                  return (
+                    <div
+                      key={c}
+                      onClick={() => handleCellClick(r, c)}
+                      className={`w-9 h-9 sm:w-12 sm:h-12 border border-black/30 flex items-center justify-center relative cursor-pointer hover:bg-amber-200/50 transition-all ${
+                        isSelected ? "bg-sky-200/80" : ""
+                      }`}
+                    >
+                      {cell && (
+                        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-lg sm:text-xl border-2 select-none shadow-md transition-all ${
+                          cell.side === "red" 
+                            ? "bg-amber-100 text-rose-700 border-rose-700" 
+                            : "bg-slate-100 text-slate-900 border-slate-900"
+                        } ${isSelected ? "ring-4 ring-sky-500 scale-110" : "hover:scale-105"}`}>
+                          {cell.text}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+
+      <button 
+        onClick={handleReset}
+        className="mt-4 bg-[#8B4513] hover:bg-[#6d360f] text-white font-bold px-6 py-2 rounded-lg shadow transition text-sm"
+      >
+        🔄 Đặt Lại Bàn Cờ Mới
+      </button>
+    </div>
+  );
+}
+
+const chessRoot = document.getElementById("chess-live-app-root");
+if (chessRoot) ReactDOM.createRoot(chessRoot).render(<ChessLiveApp />);
+
+// =============================================================
+// BÀI TẬP 3 LIVE APP: FAKESTORE E-COMMERCE SHOP
+// =============================================================
+const fakeStoreProducts = [
+  {
+    id: 1,
+    title: "Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops",
+    price: 109.95,
+    description: "Your perfect pack for everyday use and walks in the forest. Stash your laptop (up to 15 inches) in the padded sleeve, your everyday",
+    category: "men's clothing",
+    image: "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg",
+    rating: { rate: 3.9, count: 120 }
+  },
+  {
+    id: 2,
+    title: "Mens Casual Premium Slim Fit T-Shirts",
+    price: 22.3,
+    description: "Slim-fitting style, contrast raglan long sleeve, three-button henley placket, light weight & soft fabric for breathable and comfortable wearing.",
+    category: "men's clothing",
+    image: "https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg",
+    rating: { rate: 4.1, count: 259 }
+  },
+  {
+    id: 3,
+    title: "Mens Cotton Jacket",
+    price: 55.99,
+    description: "great outerwear jackets for Spring/Autumn/Winter, suitable for many occasions, such as working, hiking, camping, mountain/rock climbing, cycling.",
+    category: "men's clothing",
+    image: "https://fakestoreapi.com/img/71li-ujtlUL._AC_UX679_.jpg",
+    rating: { rate: 4.7, count: 500 }
+  },
+  {
+    id: 4,
+    title: "Mens Casual Slim Fit",
+    price: 15.99,
+    description: "The color could be slightly different between on the screen and in practice. / Please note that body builds vary by person, therefore, detailed size information should be reviewed.",
+    category: "men's clothing",
+    image: "https://fakestoreapi.com/img/71YXzeOuslL._AC_UY879_.jpg",
+    rating: { rate: 2.1, count: 430 }
+  },
+  {
+    id: 5,
+    title: "John Hardy Women's Legends Naga Gold & Silver Dragon Station Chain Bracelet",
+    price: 695,
+    description: "From our Legends Collection, the Naga was inspired by the mythical water dragon that protects the ocean's pearl. Wear facing inward to be bestowed with love and abundance.",
+    category: "jewelery",
+    image: "https://fakestoreapi.com/img/71pWzhdJNwL._AC_UL640_QL65_ML3_.jpg",
+    rating: { rate: 4.6, count: 400 }
+  },
+  {
+    id: 6,
+    title: "Solid Gold Petite Micropave",
+    price: 168,
+    description: "Satisfaction Guaranteed. Return or exchange any order within 30 days. Designed and sold by Hafeez Center in the United States. Satisfaction Guaranteed. Return or exchange any order within 30 days.",
+    category: "jewelery",
+    image: "https://fakestoreapi.com/img/61sbMiUnoGL._AC_UL640_QL65_ML3_.jpg",
+    rating: { rate: 3.9, count: 70 }
+  },
+  {
+    id: 7,
+    title: "White Gold Plated Princess",
+    price: 9.99,
+    description: "Classic Created Wedding Engagement Solitaire Diamond Promise Ring for Her. Gifts to spoil your love more for Engagement, Wedding, Anniversary, Valentine's Day...",
+    category: "jewelery",
+    image: "https://fakestoreapi.com/img/71YAIFU48IL._AC_UL640_QL65_ML3_.jpg",
+    rating: { rate: 3, count: 400 }
+  },
+  {
+    id: 8,
+    title: "Pierced Owl Rose Gold Plated Stainless Steel Double",
+    price: 10.99,
+    description: "Rose Gold Plated Double Flared Tunnel Plug Earrings. Made of 316L Stainless Steel. High quality and comfortable to wear.",
+    category: "jewelery",
+    image: "https://fakestoreapi.com/img/51UDEzMJVpL._AC_UL640_QL65_ML3_.jpg",
+    rating: { rate: 1.9, count: 100 }
+  },
+  {
+    id: 9,
+    title: "WD 2TB Elements Portable External Hard Drive - USB 3.0",
+    price: 64,
+    description: "USB 3.0 and USB 2.0 Compatibility Fast data transfers Improve PC Performance High Capacity; Compatibility Formatted NTFS for Windows 10, Windows 8.1, Windows 7.",
+    category: "electronics",
+    image: "https://fakestoreapi.com/img/61IBBVJvSDL._AC_SY879_.jpg",
+    rating: { rate: 3.3, count: 203 }
+  },
+  {
+    id: 10,
+    title: "SanDisk SSD PLUS 1TB Internal SSD - SATA III 6 Gb/s",
+    price: 109,
+    description: "Easy upgrade for faster boot up, shutdown, application load and response (As compared to 5400 RPM SATA 2.5” hard drive; Based on published specifications).",
+    category: "electronics",
+    image: "https://fakestoreapi.com/img/61U7T1koQqL._AC_SX679_.jpg",
+    rating: { rate: 2.9, count: 470 }
+  },
+  {
+    id: 11,
+    title: "Silicon Power 256GB SSD 3D NAND A55 SLC Cache Performance",
+    price: 109,
+    description: "3D NAND flash are applied to deliver high transfer speeds Remarkable transfer speeds that enable faster bootup and improved overall system performance.",
+    category: "electronics",
+    image: "https://fakestoreapi.com/img/71kWymZKQeL._AC_SX679_.jpg",
+    rating: { rate: 4.8, count: 319 }
+  },
+  {
+    id: 12,
+    title: "WD 4TB Gaming Drive Works with Playstation 4 Portable",
+    price: 114,
+    description: "Expand your PS4 gaming experience, Play anywhere Fast and easy, setup Sleek design with high capacity, 3-year manufacturer's limited warranty.",
+    category: "electronics",
+    image: "https://fakestoreapi.com/img/61mtL65D4cL._AC_SX679_.jpg",
+    rating: { rate: 4.8, count: 400 }
+  },
+  {
+    id: 13,
+    title: "BIYLACLESEN Women's 3-in-1 Snowboard Jacket Winter Coats",
+    price: 56.99,
+    description: "Note:The Jackets is US standard size, Please choose size as your usual wear Material: 100% Polyester; Detachable Liner Fabric: Warm Fleece. Detachable Functional Liner.",
+    category: "women's clothing",
+    image: "https://fakestoreapi.com/img/51Y5NI-I5jL._AC_UX679_.jpg",
+    rating: { rate: 2.6, count: 235 }
+  },
+  {
+    id: 14,
+    title: "Lock and Love Women's Removable Hooded Faux Leather Moto Biker Jacket",
+    price: 29.95,
+    description: "100% POLYURETHANE(shell) 100% POLYESTER(lining) 75% POLYESTER 25% COTTON (SWEATER), Faux leather material for style and comfort / 2 pockets of front, 2-For-One Hooded denim style.",
+    category: "women's clothing",
+    image: "https://fakestoreapi.com/img/81XH0e8fefL._AC_UY879_.jpg",
+    rating: { rate: 2.9, count: 340 }
+  }
+];
+
+function FakeStoreLiveApp() {
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cart, setCart] = useState([]);
+  const [searchWord, setSearchWord] = useState("");
+
+  const categories = ["all", "men's clothing", "jewelery", "electronics", "women's clothing"];
+
+  // Lọc sản phẩm theo danh mục và từ khóa tìm kiếm
+  const displayProducts = fakeStoreProducts.filter(p => {
+    const matchCat = activeCategory === "all" || p.category === activeCategory;
+    const matchSearch = p.title.toLowerCase().includes(searchWord.toLowerCase());
+    return matchCat && matchSearch;
+  });
+
+  function handleGoHome() {
+    setSelectedProduct(null);
+    setActiveCategory("all");
+    setSearchWord("");
+  }
+
+  function handleAddToCart(product) {
+    setCart([...cart, product]);
+    alert(`Đã thêm "${product.title}" vào giỏ hàng thành công!`);
+  }
+
+  return (
+    <div className="bg-slate-50 border border-slate-300 rounded-xl overflow-hidden shadow-lg flex flex-col">
+      {/* Top Navbar theo mẫu Slide 51 */}
+      <header className="bg-sky-100 px-6 py-3 border-b border-sky-200 flex justify-between items-center">
+        <button 
+          onClick={handleGoHome}
+          className="text-2xl font-bold text-sky-950 hover:text-sky-700 transition"
+        >
+          Home
+        </button>
+        <div className="flex items-center gap-6 text-sm text-sky-700 font-semibold">
+          <button onClick={handleGoHome} className="hover:underline">Home</button>
+          <a href="#about" onClick={(e) => { e.preventDefault(); alert("Trang About demo!"); }} className="hover:underline">About</a>
+          <a href="#services" onClick={(e) => { e.preventDefault(); alert("Trang Services demo!"); }} className="hover:underline">Services</a>
+          <a href="#contact" onClick={(e) => { e.preventDefault(); alert("Trang Contact demo!"); }} className="hover:underline">Contact</a>
+          <span className="bg-sky-600 text-white font-bold px-3 py-1 rounded-full text-xs shadow flex items-center gap-1">
+            🛒 Giỏ hàng: {cart.length}
+          </span>
+        </div>
+      </header>
+
+      {/* Main Container: 2 Cột (Sidebar trái + Nội dung phải) */}
+      <div className="flex flex-col md:flex-row min-h-[550px]">
+        {/* Sidebar Danh mục theo Slide 51 & 52 */}
+        <aside className="w-full md:w-56 bg-amber-50 p-6 border-r border-amber-200 flex flex-col gap-3">
+          <div className="text-xs font-bold text-amber-900/60 uppercase tracking-wider mb-1">
+            Danh Mục Sản Phẩm
+          </div>
+          {categories.map((cat) => {
+            const isActive = activeCategory === cat;
+            return (
+              <button
+                key={cat}
+                onClick={() => {
+                  setActiveCategory(cat);
+                  setSelectedProduct(null); // Quay về danh sách
+                }}
+                className={`text-left text-sm capitalize transition-all py-1 ${
+                  isActive
+                    ? "font-extrabold text-slate-950 border-b-2 border-slate-900 w-fit"
+                    : "text-blue-600 hover:underline"
+                }`}
+              >
+                {cat === "all" ? "Tất cả sản phẩm" : cat}
+              </button>
+            );
+          })}
+
+          {/* Ô tìm kiếm nhanh */}
+          <div className="mt-8 pt-4 border-t border-amber-200">
+            <label className="text-xs font-bold text-amber-900/70 block mb-1">Tìm Kiếm:</label>
+            <input 
+              type="text"
+              value={searchWord}
+              onChange={(e) => setSearchWord(e.target.value)}
+              placeholder="Gõ tên món đồ..."
+              className="w-full px-2.5 py-1.5 text-xs border rounded bg-white"
+            />
+          </div>
+        </aside>
+
+        {/* Khu vực hiển thị: Chi tiết sản phẩm HOẶC Lưới sản phẩm */}
+        <main className="flex-1 p-6 bg-slate-100/60">
+          {selectedProduct ? (
+            /* MÀN HÌNH CHI TIẾT SẢN PHẨM (Slide 51 - Ảnh 2) */
+            <div className="bg-indigo-50/70 p-6 sm:p-10 rounded-2xl border border-indigo-100 flex flex-col md:flex-row gap-8 items-center shadow-sm">
+              <div className="w-full md:w-1/2 flex justify-center bg-white p-8 rounded-2xl shadow">
+                <img 
+                  src={selectedProduct.image} 
+                  alt={selectedProduct.title} 
+                  className="max-h-72 object-contain hover:scale-105 transition"
+                />
+              </div>
+              <div className="w-full md:w-1/2 flex flex-col gap-4 text-left">
+                <button 
+                  onClick={() => setSelectedProduct(null)}
+                  className="text-sky-700 text-xs font-bold hover:underline mb-1 w-fit"
+                >
+                  ← Quay lại danh sách
+                </button>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
+                  {selectedProduct.title}
+                </h1>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  {selectedProduct.description}
+                </p>
+                <div className="text-2xl font-black text-slate-900">
+                  Price: ${selectedProduct.price}
+                </div>
+                <div className="flex gap-3 mt-2">
+                  <button
+                    onClick={() => handleAddToCart(selectedProduct)}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-lg shadow transition text-sm"
+                  >
+                    Add to Cart
+                  </button>
+                  <button
+                    onClick={() => setSelectedProduct(null)}
+                    className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-2.5 rounded-lg transition text-sm"
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* MÀN HÌNH DANH SÁCH SẢN PHẨM (Slide 51 & Slide 52) */
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-extrabold text-slate-800 capitalize">
+                  {activeCategory === "all" ? "Tất cả sản phẩm" : activeCategory} ({displayProducts.length})
+                </h2>
+              </div>
+
+              {displayProducts.length === 0 ? (
+                <div className="text-center py-16 text-slate-500">
+                  <p className="text-lg font-bold">Không tìm thấy sản phẩm nào!</p>
+                  <button onClick={handleGoHome} className="text-sky-600 text-sm underline mt-2">Quay về trang chủ</button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {displayProducts.map((p) => (
+                    <div 
+                      key={p.id}
+                      className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition"
+                    >
+                      <div className="h-48 flex items-center justify-center p-2 mb-3 bg-white">
+                        <img src={p.image} alt={p.title} className="max-h-full max-w-full object-contain" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-slate-900 text-sm line-clamp-2 mb-1" title={p.title}>
+                          {p.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 line-clamp-2 mb-4">
+                          {p.description}
+                        </p>
+                      </div>
+                      <div className="flex justify-between items-center pt-2 border-t border-slate-100">
+                        <span className="font-extrabold text-slate-900 text-sm">${p.price}</span>
+                        <button
+                          onClick={() => setSelectedProduct(p)}
+                          className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-1.5 rounded transition shadow-sm"
+                        >
+                          Xem chi tiết
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Footer theo Slide 51 */}
+      <footer className="bg-slate-200 text-slate-600 text-center py-4 text-xs font-semibold border-t border-slate-300">
+        Footer content goes here
+      </footer>
+    </div>
+  );
+}
+
+const fakestoreRoot = document.getElementById("fakestore-live-app-root");
+if (fakestoreRoot) ReactDOM.createRoot(fakestoreRoot).render(<FakeStoreLiveApp />);
+</script>
+
+</body>
+</html>
+

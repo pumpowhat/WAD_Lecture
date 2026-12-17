@@ -1,0 +1,649 @@
+
+<!-- ======================================================= -->
+<section class="part" id="ui-library" data-short="UI Library">
+  <div class="part-head"><div class="num" style="background:#d9822b">4</div><div><h2>ReactJS – UI Library (shadcn/ui)</h2><p>Slide 30 – 37</p></div></div>
+
+  <h3 id="ui-kho-khan">4.1 Khó khăn khi làm UI · UI Library là gì? <span class="slide-ref">Slide 30</span></h3>
+  <div class="grid4">
+    <div class="card"><b>① Tốc độ</b><br>Tốn thời gian tự code modal, dropdown, date picker…</div>
+    <div class="card"><b>② Tính nhất quán</b><br>Thành phần phải trông giống nhau ở mọi trang; quản lý theme.</div>
+    <div class="card"><b>③ Khả năng truy cập (A11y)</b><br>Dùng được bằng bàn phím và trình đọc màn hình.</div>
+    <div class="card"><b>④ Khả năng tùy biến</b><br>Chỉnh theo yêu cầu riêng của khách hàng.</div>
+  </div>
+  <p><b>UI Library</b> là bộ sưu tập các component đã được code và tạo kiểu sẵn. Mục tiêu: <b>tăng tốc độ</b> phát triển, <b>giải quyết A11y</b>, <b>đảm bảo nhất quán</b>.</p>
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part5-tailwind">Bốn giải pháp styling &amp; TailwindCSS</a>: bạn đã tự dựng card, navbar bằng class Tailwind. Thử nghĩ: tự làm một <b>dropdown</b> đúng chuẩn (đóng khi bấm ra ngoài, di chuyển bằng phím mũi tên, Esc để đóng, đọc được bằng screen reader) sẽ tốn bao nhiêu dòng? Đó là lý do cần UI library.</div>
+
+  <h3 id="ui-3-cach">4.2 Ba cách tiếp cận: đóng gói, headless, open code <span class="slide-ref">Slide 31</span></h3>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 260" role="img" aria-label="Ai làm chủ hành vi và giao diện ở ba cách tiếp cận">
+      <g font-size="13" text-anchor="middle">
+        <text x="150" y="22" class="bold">① Đóng gói (MUI, AntD)</text>
+        <text x="450" y="22" class="bold">② Headless (Radix, React Aria)</text>
+        <text x="750" y="22" class="bold">③ Open code (shadcn/ui)</text>
+        <rect class="n-warn" x="40" y="40" width="220" height="70" rx="10"/><text x="150" y="70" class="bold">Giao diện (style)</text><text x="150" y="92">thư viện lo · node_modules</text>
+        <rect class="n-warn" x="40" y="120" width="220" height="70" rx="10"/><text x="150" y="150" class="bold">Hành vi + A11y</text><text x="150" y="172">thư viện lo · node_modules</text>
+        <rect class="n-ok" x="340" y="40" width="220" height="70" rx="10"/><text x="450" y="70" class="bold">Giao diện (style)</text><text x="450" y="92">BẠN tự viết toàn bộ</text>
+        <rect class="n-warn" x="340" y="120" width="220" height="70" rx="10"/><text x="450" y="150" class="bold">Hành vi + A11y</text><text x="450" y="172">thư viện lo · node_modules</text>
+        <rect class="n-ok" x="640" y="40" width="220" height="70" rx="10"/><text x="750" y="70" class="bold">Giao diện (Tailwind)</text><text x="750" y="92">mã nằm trong dự án của bạn</text>
+        <rect class="n-teal" x="640" y="120" width="220" height="70" rx="10"/><text x="750" y="150" class="bold">Hành vi + A11y (Radix)</text><text x="750" y="172">có sẵn, bọc trong file của bạn</text>
+        <text x="150" y="215" class="muted">Nhanh nhất, dễ nhất,</text><text x="150" y="234" class="muted">nhưng bị khóa vào design system</text>
+        <text x="450" y="215" class="muted">Tùy biến 100% style, có logic,</text><text x="450" y="234" class="muted">nhưng tốn công lắp style từ đầu</text>
+        <text x="750" y="215" class="muted">Kết hợp ưu điểm: logic sẵn +</text><text x="750" y="234" class="muted">sửa trực tiếp mã nguồn</text>
+      </g>
+    </svg>
+    <figcaption>Vàng = thư viện làm chủ · Xanh lá = bạn làm chủ. “Câu hỏi đúng: đội muốn làm chủ phần nào — hành vi, giao diện hay cả hai?”</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>Đóng gói</th><th>Headless</th><th>Open code</th></tr>
+    <tr><td>Ví dụ</td><td>MUI, Ant Design</td><td>Radix, Base UI, React Aria</td><td>shadcn/ui</td></tr>
+    <tr><td>Cung cấp</td><td>Hành vi + giao diện hoàn chỉnh</td><td>Hành vi + accessibility, không style</td><td>Mã nguồn component (headless + Tailwind)</td></tr>
+    <tr><td>Mã nằm ở</td><td><code>node_modules</code></td><td><code>node_modules</code></td><td><b>Thư mục dự án</b></td></tr>
+    <tr><td>Tùy biến</td><td>Theme API, props, ghi đè CSS</td><td>Tự viết toàn bộ style</td><td>Sửa trực tiếp mã nguồn</td></tr>
+    <tr><td>Cập nhật</td><td><code>npm update</code> · khởi đầu rất nhanh</td><td><code>npm update</code> · khởi đầu chậm</td><td>Chủ động từng component · nhanh</td></tr>
+  </table></div>
+
+  <h3 id="ui-shadcn">4.3 shadcn/ui — “con lai” hoàn hảo · Cài đặt <span class="slide-ref">Slide 32 – 34</span></h3>
+  <p><b>shadcn/ui KHÔNG phải là một thư viện component</b> theo nghĩa thông thường (không <code>npm install shadcn-ui</code> rồi import từ <code>node_modules</code>). Nó là một <b>bộ sưu tập</b> component dựng sẵn bằng <b>Tailwind CSS</b> (giao diện) và <b>Radix Primitives</b> (logic, a11y). Khi bạn “add” một component, CLI <b>chép mã nguồn</b> vào <code>src/components/ui/</code> — từ đó file là của bạn.</p>
+  <div class="grid4">
+    <div class="card"><b>Triết lý “Open Code”</b><br>Bạn sở hữu mã.</div>
+    <div class="card"><b>Toàn quyền tùy biến</b><br>Sửa thẳng vào file.</div>
+    <div class="card"><b>Gọn nhẹ</b><br>Chỉ thêm component cần.</div>
+    <div class="card"><b>A11y có sẵn</b><br>Nhờ Radix.</div>
+  </div>
+  <h4>Các bước cài đặt với Vite</h4>
+  <ol class="steps">
+    <li><b>Đã cài TailwindCSS 4 cho Vite</b> trước khi init shadcn (gói <code>tailwindcss</code> + <code>@tailwindcss/vite</code>, như Tuần 05).</li>
+    <li><b>Thêm alias <code>@</code></b> để import kiểu <code>@/components/ui/button</code>:
+<script type="text/x-code" data-lang="javascript" data-title="vite.config.js">
+import path from "path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
+});
+</script>
+<script type="text/x-code" data-lang="json" data-title="jsconfig.json">
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+</script></li>
+    <li><b>Khởi tạo shadcn</b>: <code>npx shadcn@latest init</code>. CLI tự nhận diện cấu hình dự án (build tool Vite, ngôn ngữ JS hay TS, nơi đặt <code>ui</code>, <code>lib</code>, biến theme Tailwind…).</li>
+    <li><b>Cần component nào thì thêm component đó</b>: <code>npx shadcn@latest add &lt;component&gt;</code>, vd <code>npx shadcn@latest add button card input label avatar</code>.</li>
+  </ol>
+  <div class="tree">src/
+├── components/
+│   └── ui/               <span class="c"># ← shadcn chép mã vào đây (của BẠN)</span>
+│       ├── button.jsx
+│       ├── avatar.jsx
+│       └── ...
+├── lib/
+│   └── utils.js          <span class="c"># hàm cn() gộp class</span>
+└── index.css             <span class="c"># biến theme (CSS variables)</span></div>
+<script type="text/x-code" data-lang="jsx" data-title="Dùng Button, Avatar và icon lucide-react">
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { CheckLine, DiamondPlus } from "lucide-react";
+
+export default function Demo() {
+  const [count, setCount] = useState(0);
+  return (
+    <>
+      <Button variant="outline" size="lg"
+        onClick={() => setCount((count) => count + 1)}>
+        <DiamondPlus className="mr-2 h-4 w-4" />
+        {count}
+      </Button>
+
+      <Avatar className="rounded-lg">
+        <AvatarImage src="person.png" alt="@person" />
+        <AvatarFallback>PS</AvatarFallback>  {/* hiện khi ảnh lỗi */}
+      </Avatar>
+    </>
+  );
+}
+</script>
+  <p style="font-size:.9rem;color:var(--muted)"><b>lucide-react</b> là bộ icon mặc định của shadcn (được cài kèm khi <code>init</code>). Mỗi icon là một component React nhận <code>className</code>.</p>
+
+  <h3 id="ui-cva">4.4 Composition &amp; biến thể với <code>cva</code> <span class="slide-ref">Slide 35</span></h3>
+  <p>Mở <code>components/ui/button.jsx</code> sau khi add, bạn sẽ thấy cấu trúc 3 lớp class:</p>
+<script type="text/x-code" data-lang="jsx" data-title="components/ui/button.jsx (rút gọn)">
+const buttonVariants = cva(
+  "inline-flex items-center rounded-md …",          // ① lớp nền: mọi nút đều có
+  {
+    variants: {
+      variant: {                                     // ② lớp biến thể
+        default: "bg-primary text-primary-foreground",
+        destructive: "bg-destructive text-white",
+        outline: "border bg-background",
+      },
+      size: { sm: "h-8 px-3", default: "h-9 px-4", lg: "h-10 px-6" },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  });
+
+function Button({ className, variant, size, ...props }) {
+  const cls = buttonVariants({ variant, size });
+  return <button className={cn(cls, className)} {...props} />;   // ③ className ghi đè → thắng
+}
+</script>
+  <ul>
+    <li><b>cva</b> (class-variance-authority): ánh xạ props <code>variant</code>, <code>size</code> → chuỗi class.</li>
+    <li><b>cn()</b> = <code>clsx</code> + <code>tailwind-merge</code>: gộp class và khi trùng (vd <code>px-4</code> vs <code>px-8</code>) thì class đến sau thắng.</li>
+    <li>Token biểu diễn <b>ý nghĩa</b>, không chỉ màu: <code>destructive</code> dùng cho thao tác rủi ro (xóa, hủy). Variant phải nhất quán toàn ứng dụng; không ghi đè style tùy ý ở từng màn hình.</li>
+  </ul>
+  <div class="demo" id="cvaDemo">
+    <h4>cva playground</h4>
+    <div class="row"><b style="min-width:70px">variant</b><span class="pill-group" data-cva="variant"><button class="on" data-v="default">default</button><button data-v="destructive">destructive</button><button data-v="outline">outline</button><button data-v="ghost">ghost</button></span></div>
+    <div class="row"><b style="min-width:70px">size</b><span class="pill-group" data-cva="size"><button data-v="sm">sm</button><button class="on" data-v="default">default</button><button data-v="lg">lg</button></span></div>
+    <div class="row"><b style="min-width:70px">className</b><span class="pill-group" data-cva="extra" data-multi="1"><button data-v="w-full">w-full</button><button data-v="rounded-full">rounded-full</button><button data-v="shadow-lg">shadow-lg</button></span></div>
+    <div style="padding:18px;border:1px dashed var(--border);border-radius:10px;margin:8px 0"><button class="ui-btn" id="cvaBtn">Xem chi tiết</button></div>
+    <div class="statebox" id="cvaOut"></div>
+  </div>
+
+  <h3 id="ui-theme">4.5 Theming &amp; dark mode bằng CSS variables · Tùy biến &amp; bảo trì <span class="slide-ref">Slide 36</span></h3>
+<script type="text/x-code" data-lang="css" data-title="src/index.css">
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --primary: oklch(0.55 0.2 260);        /* màu thương hiệu */
+  --primary-foreground: oklch(0.985 0 0);
+}
+.dark {
+  --background: oklch(0.145 0 0);
+  --primary: oklch(0.72 0.15 260);
+  --primary-foreground: oklch(0.145 0 0);
+}
+@theme inline { --color-primary: var(--primary); }  /* → class bg-primary */
+</script>
+<script type="text/x-code" data-lang="javascript" data-title="Bật/tắt dark mode">
+const root = document.documentElement;
+root.classList.toggle("dark", theme === "dark");
+</script>
+  <ul>
+    <li>Component chỉ dùng lớp token như <code>bg-primary</code> → <b>đổi biến = đổi cả hệ thống</b>.</li>
+    <li>Token theo <b>cặp</b>: <code>primary</code> (nền) đi với <code>primary-foreground</code> (chữ trên nền đó) → luôn đủ tương phản.</li>
+    <li><code>oklch()</code>: độ sáng nhất quán giữa light và dark.</li>
+  </ul>
+  <div class="demo" id="themeDemo">
+    <h4>Đổi token → cả “hệ thống” đổi theo</h4>
+    <div class="row"><label>Hue thương hiệu (H trong oklch): <input type="range" id="tdHue" min="0" max="360" value="260"></label> <span id="tdHueVal">260</span>
+      <span class="pill-group" style="margin-left:auto"><button class="on" data-td="light">:root (light)</button><button data-td="dark">.dark</button></span></div>
+    <div class="theme-preview" id="tdBox">
+      <b>Card sản phẩm</b>
+      <p style="margin:4px 0 10px">Mọi nút đều dùng <code>bg-primary</code> / <code>text-primary-foreground</code>.</p>
+      <div class="row"><button class="ui-btn s-default" data-tdbtn="p">Thêm vào giỏ</button><button class="ui-btn s-default" data-tdbtn="o">Xem chi tiết</button><span data-tdbtn="badge" style="padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700">Hot</span></div>
+    </div>
+    <div class="statebox" id="tdVars" style="margin-top:8px"></div>
+  </div>
+
+  <h4>3 mức tùy biến component shadcn</h4>
+  <ol class="steps">
+    <li><b>className</b> — khác biệt <b>một lần</b>, tại chỗ dùng: <code>&lt;Button className="w-full"&gt;</code>.</li>
+    <li><b>Biến thể + token</b> — sửa <code>cva</code> khi một kiểu lặp lại nhiều nơi (vd thêm <code>variant: "success"</code>).</li>
+    <li><b>Wrapper nghiệp vụ</b> — bọc component gốc, đặt <b>ngoài</b> <code>components/ui</code> (vd <code>components/SubmitButton.jsx</code> tự hiện spinner khi đang gửi).</li>
+  </ol>
+  <div class="callout warn">Tránh sửa DOM, bàn phím, ARIA của file gốc. Khác biệt so với bản gốc (upstream) thấy được trong Git.</div>
+<script type="text/x-code" data-lang="bash" data-title="Bảo trì bằng CLI">
+npx shadcn@latest add button --diff        # xem khác biệt với bản mới
+npx shadcn@latest add button --dry-run     # xem trước, không ghi file
+npx shadcn@latest add button --overwrite   # ghi đè (làm sau khi commit!)
+npx shadcn@latest migrate cn               # chuyển đổi cách dùng cn
+</script>
+
+  <h3 id="ui-khi-nao">4.6 Ưu, nhược điểm và khi nào chọn shadcn/ui <span class="slide-ref">Slide 37</span></h3>
+  <div class="grid3">
+    <div class="card" style="border-top:4px solid var(--ok)"><h4>Quyền làm chủ (ưu)</h4><ul><li>Sửa tận gốc mã nguồn</li><li>Accessibility từ primitives</li><li>Nhất quán: token, biến thể</li><li>Chỉ thêm component cần</li></ul></div>
+    <div class="card" style="border-top:4px solid var(--bad)"><h4>Trách nhiệm bảo trì (nhược)</h4><ul><li>Tự cập nhật từng component</li><li>Phụ thuộc Tailwind CSS</li><li>Nhiều mã, dễ phân mảnh</li><li>Thiếu widget phức tạp</li></ul></div>
+    <div class="card" style="border-top:4px solid var(--primary)"><h4>Khi nào chọn?</h4><ul><li>✅ Team dùng Tailwind CSS</li><li>✅ Cần thiết kế riêng, muốn kiểm soát lâu dài</li><li>❌ Muốn “cài là chạy”, không bảo trì</li><li>❌ Cần ngay nhiều widget phức tạp → MUI, Ant Design</li></ul></div>
+  </div>
+  <div class="callout">Thống nhất style, baseColor, nền primitives <b>trước</b> khi khởi tạo; thư mục <code>components/ui</code> cần có người phụ trách. <b>Áp dụng:</b> xây dựng chức năng login/logout/register và profile cho ứng dụng → chính là <a href="#bai-tap">bài tập</a>.</div>
+
+  <div class="mark-done"><button data-done="ui-library">☐ Đã học xong mục UI Library</button></div>
+</section>
+
+<!-- ======================================================= -->
+<section class="part" id="forms" data-short="Forms">
+  <div class="part-head"><div class="num" style="background:var(--bad)">5</div><div><h2>ReactJS – Forms</h2><p>Slide 38 – 47</p></div></div>
+
+  <h3 id="form-vi-sao">5.1 Vì sao form là phần khó của frontend? <span class="slide-ref">Slide 38 – 39</span></h3>
+  <p>Ví dụ trong slide 38 là form <b>Register</b> đơn giản gồm: Username, Email, Password, Confirm Password. Nếu tự viết bằng <code>useState</code>:</p>
+<script type="text/x-code" data-lang="jsx" data-title="Register.jsx — kiểu thủ công" data-variant="bad">
+const [username, setUsername] = useState("");
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+const [confirmPassword, setConfirmPassword] = useState("");
+const [errors, setErrors] = useState({});
+// ...còn touched, isSubmitting, serverError...
+
+<input type="text" value={username}
+  onChange={(e) => setUsername(e.target.value)} />
+<input type="email" value={email}
+  onChange={(e) => setEmail(e.target.value)} />
+// ...lặp lại cho mọi trường + tự viết hàm validate
+</script>
+  <p>→ nhiều state rời rạc, dễ lệch nhau (đúng bài toán ở mục <a href="#red-van-de">3.1</a>). Ngoài ra form còn kéo theo:</p>
+  <div class="grid3">
+    <div class="card"><b>Validation nhiều tầng</b><br>từng trường, liên trường (confirm = password), cần gọi server (email trùng).</div>
+    <div class="card"><b>Thời điểm validate</b><br>khi gõ, khi rời ô hay khi gửi?</div>
+    <div class="card"><b>Lỗi từ server</b><br>gắn đúng trường, không xóa dữ liệu đã nhập.</div>
+    <div class="card"><b>Accessibility</b><br>nhãn, lỗi đọc được, focus lỗi đầu tiên.</div>
+    <div class="card"><b>Hiệu năng</b><br>hàng chục trường vẫn không giật khi gõ.</div>
+    <div class="card" style="background:var(--primary-soft)"><b>Giải pháp</b><br>Thư viện form đóng gói sẵn các lớp này.</div>
+  </div>
+
+  <h3 id="form-controlled">5.2 Controlled và uncontrolled input · Form trong React 19 <span class="slide-ref">Slide 40</span></h3>
+  <div class="grid2">
+<script type="text/x-code" data-lang="jsx" data-title="Controlled">
+// State React là nguồn sự thật
+const [q, setQ] = useState("");
+<input value={q}
+  onChange={(e) => setQ(e.target.value)} />
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="Uncontrolled">
+// DOM giữ giá trị, đọc khi gửi
+const inputRef = useRef(null);
+<input ref={inputRef} defaultValue="" />
+// khi submit: inputRef.current.value
+</script>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>Controlled</th><th>Uncontrolled</th></tr>
+    <tr><td>Nguồn sự thật</td><td>State React</td><td>DOM</td></tr>
+    <tr><td>Render khi gõ</td><td>Mỗi ký tự</td><td>Không bắt buộc</td></tr>
+    <tr><td>Đọc giá trị</td><td>Từ state</td><td><code>ref</code>, <code>FormData</code></td></tr>
+    <tr><td>Chặn/định dạng tức thời</td><td>Dễ</td><td>Khó hơn</td></tr>
+    <tr><td>Phù hợp</td><td>Ô cần phản hồi tức thời</td><td>Form nhiều trường, đọc khi gửi</td></tr>
+  </table></div>
+  <div class="callout warn">Không chuyển uncontrolled → controlled giữa chừng: khởi tạo <code>useState("")</code>, <b>không</b> <code>useState()</code> (undefined).</div>
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <ul>
+      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part6-state">State &amp; useState</a>: mọi input bạn làm đến giờ đều là <b>controlled</b>.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">useRef</a>: giữ giá trị qua các lần render mà <b>không gây re-render</b> — đó là chìa khóa của uncontrolled input và của react-hook-form.</li>
+    </ul></div>
+  <div class="demo" id="ctrlDemo">
+    <h4>Gõ thử và so sánh số lần render</h4>
+    <div class="grid2" style="margin:0">
+      <div class="compbox consumer"><b>Controlled</b> <span class="rc" id="cdRc1">render: 1</span>
+        <div class="field"><input id="cdIn1" placeholder="Gõ vào đây…"></div><span style="font-size:.85rem">state: <code id="cdV1">""</code></span></div>
+      <div class="compbox"><b>Uncontrolled</b> <span class="rc" id="cdRc2">render: 1</span>
+        <div class="field"><input id="cdIn2" placeholder="Gõ vào đây…"></div><button class="btn" id="cdRead" style="margin-top:6px">Gửi (đọc ref)</button> <code id="cdV2"></code></div>
+    </div>
+  </div>
+
+  <h4>Form trong React 19: <code>action</code> và <code>useActionState</code></h4>
+<script type="text/x-code" data-lang="jsx" data-title="Newsletter.jsx">
+async function subscribe(prevState, formData) {
+  const email = String(formData.get("email") ?? "");
+  if (!email.includes("@"))
+    return { error: "Email không hợp lệ" };
+  await api.subscribe(email);
+  return { ok: true };
+}
+
+function Newsletter() {
+  const [state, formAction, isPending] =
+    useActionState(subscribe, {});
+  return (
+    <form action={formAction}>
+      <input name="email" type="email" required />
+      <button disabled={isPending}>Đăng ký</button>
+      {state.error && <p role="alert">{state.error}</p>}
+    </form>
+  );
+}
+</script>
+  <ol class="steps">
+    <li><b>Submit</b> — <code>&lt;form action={formAction}&gt;</code> (không cần <code>onSubmit</code>, <code>preventDefault</code>).</li>
+    <li><b>action(prevState, formData)</b> chạy — trong lúc đó <code>isPending = true</code>.</li>
+    <li><b>State mới</b> — <code>{ error }</code> hoặc <code>{ ok }</code>; thành công → React reset các input.</li>
+  </ol>
+  <div class="grid2">
+    <div class="card"><b>Đủ với React 19</b><br>Form ngắn, validate khi gửi hoặc ở server.</div>
+    <div class="card"><b>Cần thư viện form</b><br>Lỗi từng trường khi gõ/rời ô, touched/dirty, mảng trường động.</div>
+  </div>
+
+  <h3 id="form-rhf">5.3 react-hook-form: triết lý và API cốt lõi <span class="slide-ref">Slide 41</span></h3>
+<script type="text/x-code" data-lang="bash">
+npm i react-hook-form
+npm i zod @hookform/resolvers
+</script>
+  <p><b>Triết lý:</b> react-hook-form (RHF) dùng input <b>uncontrolled</b> và đăng ký chúng qua <code>ref</code>. Giá trị nằm trong DOM/ref, nên gõ phím <b>không làm cả form re-render</b> — chỉ những nơi đang theo dõi state thay đổi mới render.</p>
+  <div class="table-wrap"><table>
+    <tr><th>API</th><th>Vai trò</th></tr>
+    <tr><td><code>useForm(options)</code></td><td>Tạo form: <code>defaultValues</code>, <code>mode</code>, <code>resolver</code></td></tr>
+    <tr><td><code>register(name, rules?)</code></td><td>Trả về <code>{ name, onChange, onBlur, ref }</code> → rải vào input bằng <code>{...register("email")}</code></td></tr>
+    <tr><td><code>handleSubmit(onValid)</code></td><td>Validate xong (hợp lệ) mới gọi <code>onValid(data)</code></td></tr>
+    <tr><td><code>formState</code></td><td><code>errors</code>, <code>isSubmitting</code>, <code>isDirty</code>, <code>isValid</code>…</td></tr>
+  </table></div>
+  <div class="table-wrap"><table>
+    <tr><th>mode</th><th>Khi nào validate?</th></tr>
+    <tr><td><code>onSubmit</code> (mặc định)</td><td>Khi gửi; sau lần gửi đầu, validate lại mỗi lần gõ</td></tr>
+    <tr><td><code>onBlur</code></td><td>Khi rời ô</td></tr>
+    <tr><td><code>onChange</code></td><td>Mỗi lần gõ (tốn render nhất)</td></tr>
+    <tr><td><code>onTouched</code></td><td>Lần đầu khi rời ô, sau đó theo từng thay đổi → <b>UX tốt nhất, hay dùng</b></td></tr>
+    <tr><td><code>all</code></td><td>Cả blur và change</td></tr>
+  </table></div>
+  <div class="callout warn"><code>formState</code> là <b>proxy</b>: destructure trường cần dùng ngay khi render (<code>formState: { errors, isSubmitting }</code>), nếu không có thể không cập nhật.</div>
+
+  <div class="demo" id="formDemo">
+    <h4>Form Register mô phỏng react-hook-form + Zod</h4>
+    <p style="margin-top:0;font-size:.9rem">Chọn <code>mode</code> rồi gõ / rời ô / bấm gửi để thấy <b>khi nào</b> lỗi xuất hiện. Thử đăng ký email <code>an@example.com</code> để nhận lỗi <b>409</b> từ “server”.</p>
+    <div class="row"><b>mode:</b><span class="pill-group" id="fdMode"><button data-m="onSubmit">onSubmit</button><button data-m="onBlur">onBlur</button><button data-m="onChange">onChange</button><button class="on" data-m="onTouched">onTouched</button><button data-m="all">all</button></span></div>
+    <div class="grid2" style="margin:8px 0 0">
+      <form class="form" id="regForm" novalidate>
+        <div class="field"><label for="rf-username">Username</label><input id="rf-username" name="username" autocomplete="off" placeholder="Enter your username" aria-describedby="rf-username-err"><p class="err" id="rf-username-err" role="alert"></p></div>
+        <div class="field"><label for="rf-email">Email</label><input id="rf-email" name="email" autocomplete="off" placeholder="m@example.com" aria-describedby="rf-email-err"><p class="err" id="rf-email-err" role="alert"></p></div>
+        <div class="field"><label for="rf-password">Password</label><input id="rf-password" name="password" type="password" placeholder="Enter your password" aria-describedby="rf-password-err"><p class="err" id="rf-password-err" role="alert"></p></div>
+        <div class="field"><label for="rf-confirm">Confirm Password</label><input id="rf-confirm" name="confirmPassword" type="password" placeholder="Confirm your password" aria-describedby="rf-confirm-err"><p class="err" id="rf-confirm-err" role="alert"></p></div>
+        <div id="rfRoot"></div>
+        <button class="btn primary" type="submit" id="rfSubmit">Register</button>
+      </form>
+      <div>
+        <b style="font-size:.85rem">formState (cập nhật trực tiếp)</b><div class="statebox" id="rfState"></div>
+        <b style="font-size:.85rem">Sự kiện</b><div class="log" id="rfLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="form-rhf-vidu">5.4 Ví dụ: form đăng nhập với react-hook-form · Controller, watch, reset · useFieldArray <span class="slide-ref">Slide 42 – 43</span></h3>
+<script type="text/x-code" data-lang="jsx" data-title="LoginForm.jsx">
+const {
+  register, handleSubmit, setError,
+  formState: { errors, isSubmitting },
+} = useForm({ mode: "onTouched" });
+
+async function onSubmit(data) {
+  try {
+    await onLogin(data);                       // gọi API đăng nhập
+  } catch {
+    setError("root.server",                    // lỗi cấp form
+      { message: "Sai email hoặc mật khẩu" });
+  }
+}
+
+<form onSubmit={handleSubmit(onSubmit)} noValidate>
+  <input type="email" {...register("email",
+    { required: "Vui lòng nhập email" })} />
+  {errors.email && <p role="alert">{errors.email.message}</p>}
+  {errors.root?.server &&
+    <p role="alert">{errors.root.server.message}</p>}
+  <button disabled={isSubmitting}>Đăng nhập</button>
+</form>
+</script>
+  <ul>
+    <li><b>Quy tắc tích hợp</b> — <code>required</code>, <code>minLength</code>, <code>pattern</code>… viết ngay trong <code>register</code>.</li>
+    <li><b><code>noValidate</code></b> — tắt bong bóng lỗi mặc định của trình duyệt để RHF hiển thị lỗi theo cách của mình.</li>
+    <li><b><code>handleSubmit</code></b> — hợp lệ mới gọi <code>onSubmit</code>; nếu <code>onSubmit</code> là async → <code>isSubmitting = true</code> trong lúc chờ.</li>
+    <li><b>Lỗi từ server</b> — <code>setError("root.server", …)</code>.</li>
+  </ul>
+  <h4>Component điều khiển: Controller, watch, reset</h4>
+  <p><code>register</code> cần input kiểu DOM (có <code>ref</code>, phát sự kiện <code>onChange(e)</code>). Component “controlled” tự làm (date picker, Select của shadcn…) dùng <code>value</code> + <code>onChange(value)</code> → cần <b>Controller</b> làm bộ chuyển đổi:</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 110" role="img" aria-label="Controller là bộ chuyển đổi giữa useForm và component picker">
+      <defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+      <g font-size="14" text-anchor="middle">
+        <rect class="n-blue" x="40" y="30" width="200" height="50" rx="10"/><text x="140" y="60" class="bold">useForm</text>
+        <rect class="n-teal" x="350" y="30" width="200" height="50" rx="10"/><text x="450" y="52" class="bold">Controller</text><text x="450" y="70" font-size="12">bộ chuyển đổi field</text>
+        <rect class="n-violet" x="660" y="30" width="200" height="50" rx="10"/><text x="760" y="60" class="bold">ShippingPicker</text>
+        <path class="edge" d="M244 55 H346" marker-start="url(#ar7)" marker-end="url(#ar7)"/><text x="295" y="45" font-size="12" class="muted">control</text>
+        <path class="edge" d="M554 55 H656" marker-start="url(#ar7)" marker-end="url(#ar7)"/><text x="605" y="45" font-size="12" class="muted">value, onChange</text>
+      </g>
+    </svg>
+  </figure>
+<script type="text/x-code" data-lang="jsx" data-title="CheckoutForm.jsx">
+const { control, register, reset } = useForm({
+  defaultValues: { shipping: "standard", note: "" },   // khai báo ĐỦ mọi trường
+});
+const shipping = useWatch({ control, name: "shipping" }); // theo dõi giá trị
+
+useEffect(() => {
+  if (savedProfile) reset(savedProfile);   // nạp dữ liệu server khi tải xong
+}, [savedProfile, reset]);
+
+<Controller
+  name="shipping"
+  control={control}
+  render={({ field }) => (
+    <ShippingPicker value={field.value}
+      onChange={field.onChange}
+      onBlur={field.onBlur} ref={field.ref} />  // nhớ onBlur để touched hoạt động
+  )}
+/>
+{shipping === "express" && <p>Phí giao nhanh: 30.000đ</p>}
+</script>
+  <ul>
+    <li><code>defaultValues</code> — khai báo đủ mọi trường.</li>
+    <li><code>reset(values)</code> — nạp dữ liệu server, đồng thời đặt lại mốc so sánh <code>isDirty</code>. <b>Bạn sẽ dùng cái này ở trang Profile.</b></li>
+    <li><code>watch</code> / <code>useWatch</code> — hiển thị theo giá trị đang nhập; <code>useWatch</code> cô lập render vào component gọi nó.</li>
+    <li>Nhớ truyền <code>onBlur</code> để <code>touched</code> và <code>mode: "onTouched"</code> hoạt động.</li>
+  </ul>
+  <h4>Danh sách trường động với useFieldArray</h4>
+<script type="text/x-code" data-lang="jsx" data-title="OrderItems.jsx">
+const { control, register } = useForm({
+  defaultValues: { items: [{ productId: "", qty: 1 }] },
+});
+const { fields, append, remove } =
+  useFieldArray({ control, name: "items" });
+
+{fields.map((field, index) => (
+  <div key={field.id}>                          {/* key = field.id, KHÔNG dùng index */}
+    <input {...register(`items.${index}.productId`)} />
+    <input type="number" {...register(`items.${index}.qty`,
+      { valueAsNumber: true, min: 1 })} />
+    <button type="button"                        {/* type="button" để không submit */}
+      onClick={() => remove(index)}>Xóa</button>
+  </div>
+))}
+<button type="button"
+  onClick={() => append({ productId: "", qty: 1 })}>   {/* object ĐỦ trường */}
+  + Thêm dòng</button>
+</script>
+
+  <h3 id="form-formik">5.5 Formik · So sánh với react-hook-form <span class="slide-ref">Slide 43 – 44</span></h3>
+  <p><b>Formik</b>: <code>values</code>, <code>errors</code>, <code>touched</code> nằm trong <b>state React</b> → input là <b>controlled</b>. Gõ phím → cập nhật state → form/consumer context render lại.</p>
+  <div class="table-wrap"><table>
+    <tr><th>API Formik</th><th>Vai trò</th></tr>
+    <tr><td><code>initialValues</code></td><td>Giá trị ban đầu, khai báo đủ trường</td></tr>
+    <tr><td><code>validate(values)</code></td><td>Trả <code>{ field: "thông báo" }</code>; object rỗng = hợp lệ</td></tr>
+    <tr><td><code>validationSchema</code></td><td>Thiết kế cho Yup; Zod cần adapter</td></tr>
+    <tr><td><code>onSubmit(values, helpers)</code></td><td>Chạy khi hợp lệ; <code>resetForm</code>, <code>setFieldError</code>…</td></tr>
+    <tr><td><code>touched</code></td><td><code>&lt;ErrorMessage&gt;</code> chỉ hiện lỗi khi đã touched</td></tr>
+  </table></div>
+<script type="text/x-code" data-lang="jsx" data-title="RegisterFormik.jsx">
+const formik = useFormik({
+  initialValues: { name: "", email: "", password: "" },
+  validate,             // tự viết: trả về { email: "…" } nếu lỗi
+  onSubmit: async (values, { resetForm }) => {
+    await onRegister(values);
+    resetForm();        // làm sạch form
+  },
+});
+const showError = (name) =>
+  formik.touched[name] && formik.errors[name];
+
+<form onSubmit={formik.handleSubmit} noValidate>
+  <input type="email" {...formik.getFieldProps("email")} />  {/* { name, value, onChange, onBlur } */}
+  {showError("email") &&
+    <p role="alert">{formik.errors.email}</p>}
+  <button type="submit" disabled={formik.isSubmitting}>Tạo tài khoản</button>
+</form>
+</script>
+  <p>Bấm gửi → mọi trường thành touched, mọi lỗi hiện ra. Hai phong cách: component (<code>&lt;Formik&gt;</code>, <code>&lt;Field&gt;</code>) hoặc hook <code>useFormik</code>. <code>onSubmit</code> trả Promise → <code>isSubmitting</code> tự về false. Validation viết tay bằng <code>if</code> khó tái sử dụng, không sinh kiểu → chuyển sang schema Zod.</p>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>react-hook-form (v7)</th><th>Formik (v2)</th></tr>
+    <tr><td>Mô hình</td><td>Uncontrolled, đăng ký qua ref</td><td>Controlled, values trong state React</td></tr>
+    <tr><td>Render khi gõ</td><td>Chỉ nơi theo dõi state thay đổi</td><td>Form/consumer render lại (<code>FastField</code>)</td></tr>
+    <tr><td>Phong cách API</td><td>Hook-first: <code>useForm</code>, <code>Controller</code></td><td><code>&lt;Formik&gt;</code>, <code>&lt;Field&gt;</code> hoặc <code>useFormik</code></td></tr>
+    <tr><td>Validation</td><td>Rules trong register hoặc resolver</td><td>validate hoặc validationSchema (Yup)</td></tr>
+    <tr><td>Mảng trường động</td><td><code>useFieldArray</code></td><td><code>&lt;FieldArray&gt;</code></td></tr>
+    <tr><td>Phụ thuộc</td><td>Không (chỉ cần React)</td><td>Có (như lodash)</td></tr>
+    <tr><td>Nhịp phát triển</td><td>7.x phát hành thường xuyên</td><td>2.4.x chủ yếu vá; 2.4.9 (11/2025)</td></tr>
+  </table></div>
+  <div class="callout ok"><b>Gợi ý lựa chọn</b> Dự án mới → <b>react-hook-form + Zod</b>. Đang dùng Formik → không cần chuyển vội. Form rất đơn giản → <code>action</code> + <code>useActionState</code>. Chọn theo mô hình dữ liệu và bối cảnh, không theo “độ hot”; kiểm tra tình trạng bảo trì trên GitHub/npm.</div>
+
+  <h3 id="form-zod">5.6 Zod: validation theo schema và suy luận kiểu <span class="slide-ref">Slide 45</span></h3>
+  <p>TypeScript chỉ kiểm tra <b>lúc biên dịch</b>; dữ liệu từ người dùng/API phải kiểm tra <b>lúc chạy</b>. Zod cho phép <b>viết schema một lần</b>, vừa validate lúc chạy vừa suy ra kiểu TS.</p>
+<script type="text/x-code" data-lang="typescript" data-title="product.schema.ts">
+import { z } from "zod";
+
+const ProductSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, { error: "Tên không được rỗng" }),
+  price: z.number().positive(),
+  stock: z.number().int().nonnegative(),
+});
+type Product = z.infer<typeof ProductSchema>;   // kiểu suy ra từ schema
+
+const result = ProductSchema.safeParse(dataFromApi);
+if (!result.success) {
+  console.log(z.flattenError(result.error).fieldErrors);
+} else {
+  console.log(result.data.price);               // number, đã kiểm tra
+}
+</script>
+  <div class="table-wrap"><table>
+    <tr><th>API</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>parse(x)</code></td><td>Không hợp lệ → <b>ném</b> <code>ZodError</code></td></tr>
+    <tr><td><code>safeParse(x)</code></td><td>Không hợp lệ → trả <code>{ success: false, error }</code> (không ném)</td></tr>
+    <tr><td><code>.refine(fn, { error, path })</code></td><td>Quy tắc tùy biến, liên trường; <code>path</code> → gắn lỗi vào đúng ô</td></tr>
+    <tr><td><code>.superRefine((val, ctx) =&gt; …)</code></td><td>Nhiều lỗi một lần: <code>ctx.addIssue(…)</code></td></tr>
+    <tr><td><code>.transform(fn)</code> / <code>.pipe()</code></td><td>Chuẩn hóa rồi kiểm tra; <code>z.input ≠ z.output</code></td></tr>
+    <tr><td><code>z.coerce.number()</code></td><td>Ép chuỗi → số; <code>""</code> thành <code>0</code>, không báo lỗi (cẩn thận!)</td></tr>
+  </table></div>
+  <div class="callout warn"><b>Zod 4:</b> dùng <code>error</code> (<code>message</code> deprecated); <code>z.email()</code>, <code>z.url()</code> thay <code>z.string().email()</code>; <code>z.flattenError</code>, <code>z.treeifyError</code>, <code>z.prettifyError</code> thay <code>.flatten()</code>/<code>.format()</code>.</div>
+<script type="text/x-code" data-lang="javascript" data-title="registerSchema — ví dụ refine liên trường (dùng trong bài tập)">
+export const registerSchema = z.object({
+  username: z.string().trim().min(3, { error: "Tối thiểu 3 ký tự" }),
+  email: z.email({ error: "Email không hợp lệ" }),
+  password: z.string().min(6, { error: "Mật khẩu tối thiểu 6 ký tự" }),
+  confirmPassword: z.string(),
+}).refine((d) => d.password === d.confirmPassword, {
+  error: "Mật khẩu xác nhận không khớp",
+  path: ["confirmPassword"],          // lỗi hiện dưới ô Confirm
+});
+</script>
+
+  <h3 id="form-zod-rhf">5.7 Tích hợp Zod với react-hook-form, Formik · Dùng chung schema client–server <span class="slide-ref">Slide 46</span></h3>
+<script type="text/x-code" data-lang="jsx" data-title="CheckoutForm.jsx — zodResolver">
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const checkoutSchema = z.object({
+  fullName: z.string().trim()
+    .min(2, { error: "Họ tên tối thiểu 2 ký tự" }),
+  email: z.email({ error: "Email không hợp lệ" }),
+  phone: z.string()
+    .regex(/^0\d{9}$/, { error: "SĐT gồm 10 chữ số" }),
+});
+
+const { register, formState: { errors } } = useForm({
+  resolver: zodResolver(checkoutSchema),
+  defaultValues: { fullName: "", email: "", phone: "" },
+  mode: "onTouched",
+});
+
+<input {...register("fullName")} aria-invalid={!!errors.fullName} />
+{errors.fullName && <p role="alert">{errors.fullName.message}</p>}
+</script>
+  <ul>
+    <li><code>onSubmit</code> nhận <b>output</b> của schema (vd đã <code>trim</code>).</li>
+    <li>Phiên bản: <code>@hookform/resolvers</code> ≥ 5.1.0 cho Zod 4, cần RHF ≥ 7.55.0.</li>
+  </ul>
+<script type="text/x-code" data-lang="javascript" data-title="Zod với Formik — validate tự viết">
+function zodValidate(schema) {
+  return (values) => {
+    const result = schema.safeParse(values);
+    if (result.success) return {};
+    const { fieldErrors } = z.flattenError(result.error);
+    // Formik cần { field: "thông báo" } → lấy thông báo đầu tiên
+    return Object.fromEntries(Object.entries(fieldErrors)
+      .map(([field, msgs]) => [field, msgs?.[0]]));
+  };
+}
+// useFormik({ validate: zodValidate(RegisterSchema), … })
+</script>
+  <div class="table-wrap"><table>
+    <tr><th>Cách</th><th>Ưu / nhược</th></tr>
+    <tr><td><code>validate</code> tự viết</td><td>Không thêm gói; chủ động với Zod 4</td></tr>
+    <tr><td>Adapter (<code>zod-formik-adapter</code>)</td><td>Gọn; cần kiểm tra hỗ trợ phiên bản Zod</td></tr>
+  </table></div>
+<script type="text/x-code" data-lang="javascript" data-title="server.js — dùng chung schema">
+app.post("/api/register", (req, res) => {
+  const result = RegisterSchema.safeParse(req.body);
+  if (!result.success) return res.status(400)
+    .json(z.flattenError(result.error));
+  // ... tạo tài khoản với result.data
+});
+</script>
+  <div class="callout"><b>Client: trải nghiệm. Server: bảo mật, toàn vẹn — luôn kiểm tra lại.</b> Kiểm tra ở client có thể bị bỏ qua (tắt JS, gọi API trực tiếp).</div>
+
+  <h3 id="form-server-a11y">5.8 Lỗi từ server, validation bất đồng bộ · Accessibility &amp; UX <span class="slide-ref">Slide 47</span></h3>
+<script type="text/x-code" data-lang="javascript" data-title="onSubmit xử lý mọi loại lỗi">
+async function onSubmit(values) {
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST', body: JSON.stringify(values),  // + headers
+    });
+    if (res.ok) return navigate('/welcome');
+    if (res.status === 409) {                          // trùng email → lỗi theo trường
+      setError('email', { type: 'server',
+        message: 'Email này đã được đăng ký' },
+        { shouldFocus: true });
+    } else {                                           // lỗi khác → cấp form
+      setError('root.serverError', {
+        type: String(res.status),
+        message: 'Đăng ký thất bại, vui lòng thử lại' });
+    }
+  } catch {
+    setError('root.serverError',
+      { type: 'network', message: 'Mất kết nối mạng' });
+  }
+}
+</script>
+  <div class="table-wrap"><table>
+    <tr><th>Loại lỗi</th><th>Mã HTTP</th><th>Hiển thị</th></tr>
+    <tr><td>Theo trường</td><td>409, 400/422</td><td>Dưới ô tương ứng</td></tr>
+    <tr><td>Cấp form</td><td>500, 401, lỗi mạng</td><td>Chung, ở <code>root</code></td></tr>
+  </table></div>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 120" role="img" aria-label="Ba tầng kiểm tra form">
+      <defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+      <g font-size="13" text-anchor="middle">
+        <rect class="n-blue" x="10" y="25" width="260" height="70" rx="10"/><text x="140" y="52" class="bold">① Schema ở client</text><text x="140" y="74">định dạng, báo ngay</text>
+        <rect class="n-violet" x="320" y="25" width="260" height="70" rx="10"/><text x="450" y="52" class="bold">② Kiểm tra sớm khi rời ô</text><text x="450" y="74">tùy chọn: gọi API → setError</text>
+        <rect class="n-ok" x="630" y="25" width="260" height="70" rx="10"/><text x="760" y="52" class="bold">③ Server khi gửi — bắt buộc</text><text x="760" y="74">409 → setError('email')</text>
+      </g>
+      <path class="edge" d="M272 60 H316" marker-end="url(#ar8)"/><path class="edge" d="M582 60 H626" marker-end="url(#ar8)"/>
+    </svg>
+    <figcaption>Server là nguồn sự thật: kiểm tra sớm chỉ để báo sớm.</figcaption>
+  </figure>
+  <div class="grid2">
+    <div class="card"><h4>Accessibility — cách làm tốt</h4><ul>
+      <li>Nhãn thật — <code>&lt;label htmlFor&gt;</code> khớp <code>id</code>; không dùng placeholder thay nhãn</li>
+      <li>Liên kết lỗi — <code>aria-invalid</code>, <code>aria-describedby</code></li>
+      <li>Được đọc — <code>role="alert"</code> hoặc vùng <code>aria-live</code></li>
+      <li>Focus lỗi đầu tiên — RHF <code>shouldFocusError</code> bật sẵn</li>
+      <li>Không chỉ dựa vào màu — viền đỏ đi kèm chữ thông báo</li></ul></div>
+    <div class="card"><h4>Tình huống UX</h4><ul>
+      <li><b>Thời điểm báo lỗi:</b> <code>onTouched</code>; lỗi mất ngay khi sửa đúng</li>
+      <li><b>Đang gửi:</b> khóa nút và đổi chữ “Đang đặt hàng…”</li>
+      <li><b>Lỗi từ server:</b> giữ dữ liệu, gắn lỗi vào đúng trường</li></ul></div>
+  </div>
+
+  <div class="mark-done"><button data-done="forms">☐ Đã học xong mục Forms</button></div>
+</section>

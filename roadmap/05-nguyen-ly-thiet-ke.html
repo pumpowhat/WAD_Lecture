@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nguyên lý thiết kế web</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+/* mock card lab: colors are part of the mock product, fixed on purpose */
+.mock{background:#fff;color:#222;border:1px solid var(--border);border-radius:12px;padding:16px;font-family:system-ui,sans-serif;min-height:260px}
+.pc-card{width:100%;max-width:330px;margin:0 auto;border:1px solid #ddd;border-radius:10px;overflow:hidden;background:#fff}
+.pc-card .img{height:110px;background:linear-gradient(135deg,#9ec5fe,#c7d2fe);display:grid;place-items:center;color:#334;font-weight:700}
+.pc-card .body{padding:12px}
+.pc-card h4{margin:0;font-size:15px}
+.pc-card .price{font-size:14px;color:#222;margin:2px 0}
+.pc-card .desc{font-size:13px;color:#555;margin:2px 0}
+.pc-card .meta{font-size:12px;color:#777}
+.pc-card .acts{display:flex;gap:6px;margin-top:6px}
+.pc-card button{font:13px system-ui;padding:6px 10px;border-radius:4px;border:1px solid #bbb;background:#eee;color:#333}
+/* principle switches */
+.on-hier .pc-card h4{font-size:20px;font-weight:800}
+.on-hier .pc-card .price{font-size:22px;font-weight:800;color:#c2410c}
+.on-hier .pc-card .meta{font-size:11px}
+.on-contrast .pc-card .buy{background:#c2410c;border-color:#c2410c;color:#fff;font-weight:700}
+.on-contrast .pc-card .desc{color:#666}
+.off-prox .pc-card h4{margin-bottom:22px}.off-prox .pc-card .price{margin-bottom:22px}.off-prox .pc-card .meta{margin-top:22px}
+.on-prox .pc-card .body{display:flex;flex-direction:column;gap:2px}.on-prox .pc-card .acts{margin-top:14px}
+.off-align .pc-card h4{padding-left:9px}.off-align .pc-card .price{padding-left:3px}.off-align .pc-card .desc{text-align:center}.off-align .pc-card .acts{justify-content:flex-end}
+.off-rep .pc-card .buy{border-radius:14px;font-family:Georgia,serif}.off-rep .pc-card .later{border-radius:0;font-family:monospace;background:#ffe}
+.on-space .pc-card .body{padding:18px 18px 20px}.on-space .pc-card .desc{line-height:1.6}
+.off-space .pc-card .body{padding:4px}.off-space .pc-card .img{height:90px}
+.contrast-box{display:grid;place-items:center;min-height:100px;border-radius:10px;font-size:20px;font-weight:600;border:1px solid var(--border)}
+.pal{display:grid;grid-template-columns:6fr 3fr 1fr;height:30px;border-radius:8px;overflow:hidden;margin:8px 0}
+.mini-site{border-radius:10px;overflow:hidden;border:1px solid var(--border);font-family:system-ui,sans-serif}
+.mini-site .nav{padding:8px 12px;font-weight:700;font-size:13px}
+.mini-site .main{padding:14px 12px;display:grid;gap:8px}
+.mini-site .sec{padding:10px;border-radius:8px;font-size:12px}
+.mini-site .cta{justify-self:start;padding:7px 14px;border-radius:6px;border:0;font-weight:700;font-size:13px}
+.states{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.states .b{font:14px system-ui;padding:8px 16px;border-radius:8px;border:2px solid #2455c3;background:#2455c3;color:#fff;cursor:pointer;transition:.12s}
+.states .b:hover{background:#1c44a0}
+.states .b:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.states .b:active{transform:translateY(1px) scale(.98);background:#16367f}
+.states .b:disabled{background:#c9cfd8;border-color:#c9cfd8;color:#667;cursor:not-allowed}
+.states .b.loading{opacity:.8;cursor:progress}
+.tt{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.tt span{display:grid;place-items:center;background:var(--pcs);border:1.5px solid var(--pc);border-radius:8px;font:11px var(--mono);color:var(--pc)}
+.errs{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;font-family:system-ui;color:#222;position:relative}
+.errs .spot{cursor:pointer;border-radius:6px;outline:2px dashed transparent;transition:.15s}
+.errs .spot:hover{outline-color:#f59e0b}
+.errs .spot.found{outline:2px solid #2c7a3b;background:#e1efdf}
+</style>
+</head>
+<body class="p2" data-topic="05">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 2 · Thiết kế &amp; CSS Layout · Tuần 02</div>
+  <h1>Nguyên lý thiết kế web</h1>
+  <p class="lead">Thiết kế web là tổ chức <b>nội dung, điều hướng, hình thức, tương tác</b> và cách giao diện phản hồi người dùng. Thiết kế tốt cân bằng ba thứ: mục tiêu người dùng, mục tiêu hệ thống và giới hạn kỹ thuật. Trang này cho bạn bật/tắt từng nguyên lý để thấy nó thay đổi giao diện thế nào.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 02 · tr. 2–16</span><span class="chip">8 mục</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Phân biệt UI và UX; xác định mục tiêu chính của một trang.</li>
+    <li>Nhận ra và áp dụng 7 nguyên lý thị giác.</li>
+    <li>Dựng hệ màu theo 60-30-10, kiểm tra độ tương phản chữ.</li>
+    <li>Thiết kế đủ trạng thái tương tác, form và yêu cầu accessibility.</li>
+  </ol>
+</header>
+
+<section class="sec" id="ui-ux" data-title="UI vs UX, mục tiêu trang">
+  <h2>UI vs UX, mục tiêu trang</h2>
+  <div class="grid2">
+    <div class="card"><h4>UI · User Interface</h4>Những gì người dùng <b>nhìn thấy và chạm vào</b>: nút, màu, layout, icon. Mục tiêu: thẩm mỹ, hấp dẫn, nhất quán.</div>
+    <div class="card"><h4>UX · User Experience</h4><b>Cảm nhận</b> khi dùng sản phẩm: có dễ dùng không, có giải quyết được vấn đề không. Mục tiêu: hữu ích, dễ dùng, hiệu quả.</div>
+  </div>
+  <p>Vì sao thiết kế quan trọng? Với người dùng: tạo <b>ấn tượng đầu</b>, <b>sự tin tưởng</b>, dẫn dắt hành động (tỷ lệ chuyển đổi). Với lập trình viên: thiết kế rõ ràng giúp cấu trúc code tốt và giảm sửa đi sửa lại.</p>
+  <h3>Mỗi trang cần một mục tiêu chính</h3>
+  <div class="grid2">
+    <ol>
+      <li>Người dùng đến trang để làm gì?</li>
+      <li>Nội dung nào quan trọng nhất?</li>
+      <li>Hành động chính là gì?</li>
+      <li>Hành động phụ là gì?</li>
+      <li>Nội dung nào có thể loại bỏ?</li>
+    </ol>
+    <div class="callout key"><b class="t">Nguyên tắc</b>Ưu tiên <b>sự rõ ràng</b> trước trang trí. Ví dụ trang chi tiết sản phẩm: mục tiêu là “quyết định mua”, hành động chính “Thêm vào giỏ”, phụ “Lưu yêu thích”.</div>
+  </div>
+</section>
+
+<section class="sec" id="nguyen-ly" data-title="7 nguyên lý thị giác">
+  <h2>7 nguyên lý thị giác</h2>
+  <p class="lead2">Phân cấp, tương phản, gần gũi, căn chỉnh, lặp lại, khoảng trắng và cân bằng, tất cả kết hợp thành <b>sự thống nhất</b>. Bật/tắt từng nguyên lý trên thẻ sản phẩm bên dưới.</p>
+  <div class="widget">
+    <div class="widget-title">Phòng thí nghiệm nguyên lý</div>
+    <p class="widget-sub">Bắt đầu với “Tắt hết” để thấy một thẻ thiếu thiết kế, rồi bật từng cái.</p>
+    <div class="grid2">
+      <div>
+        <div class="row" style="margin-bottom:8px"><button class="btn sm" id="plOff">Tắt hết</button><button class="btn sm primary" id="plOn">Bật hết</button></div>
+        <div id="plSw" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="callout pc" id="plInfo" style="margin-bottom:0"></div>
+      </div>
+      <div class="mock" id="plMock">
+        <div class="pc-card"><div class="img">ẢNH SẢN PHẨM</div><div class="body">
+          <h4>Giày chạy bộ Aero</h4><div class="price">1.290.000đ</div><div class="desc">Đế êm, thoáng khí, nhẹ 220g.</div><div class="meta">Còn 12 đôi · Giao 2 ngày</div>
+          <div class="acts"><button class="buy">Thêm vào giỏ</button><button class="later">Lưu</button></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="fc"><div class="front">Proximity · gần gũi</div><div class="back">Gần nhau = liên quan, xa nhau = nhóm khác. Khoảng cách phản ánh cấu trúc; tránh margin ngẫu nhiên.</div></div>
+    <div class="fc"><div class="front">Alignment · căn chỉnh</div><div class="back">Phần tử liên quan chia sẻ một trục. Tránh “gần thẳng hàng”. Grid giúp căn nhất quán.</div></div>
+    <div class="fc"><div class="front">Repetition · lặp lại</div><div class="back">Cùng kiểu nút, màu, spacing, bo góc, typography, trạng thái. Giảm thời gian học giao diện và CSS trùng lặp.</div></div>
+    <div class="fc"><div class="front">White space</div><div class="back">Phân nhóm, tạo điểm nghỉ cho mắt, làm nổi nội dung chính. Không nhất thiết có màu trắng.</div></div>
+  </div>
+</section>
+
+<section class="sec" id="hierarchy" data-title="Visual hierarchy & contrast">
+  <h2>Visual hierarchy &amp; contrast</h2>
+  <p class="lead2">Phân cấp thị giác hướng mắt người dùng tới thông tin quan trọng nhất trước. Năm công cụ tạo cấp bậc:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Công cụ</th><th>Cách hoạt động</th></tr>
+    <tr><td>Size · kích thước</td><td>Phần tử lớn hơn được chú ý trước</td></tr>
+    <tr><td>Contrast · tương phản</td><td>Khác biệt rõ giữa chính và phụ: sáng↔tối, lớn↔nhỏ, đậm↔nhạt, màu nhấn↔màu nền</td></tr>
+    <tr><td>Position · vị trí</td><td>Trên trước dưới sau, trái trước phải sau (với người đọc trái sang phải)</td></tr>
+    <tr><td>White space</td><td>Tách nhóm, tạo điểm nghỉ</td></tr>
+    <tr><td>Typography</td><td>Kiểu chữ, cỡ chữ, độ đậm tạo cấp bậc thông tin</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Mắt bạn nhìn vào đâu trước?</div>
+    <p class="widget-sub">Kéo thanh “độ chênh cấp bậc”. Ở mức 0 mọi thứ ngang nhau, mắt không biết bắt đầu từ đâu.</p>
+    <div class="ctl"><label for="hiLv">độ chênh cấp bậc</label><input type="range" id="hiLv" min="0" max="10" value="7"><output id="hiLvO"></output></div>
+    <div class="mock" id="hiMock" style="min-height:0"></div>
+  </div>
+</section>
+
+<section class="sec" id="mau-chu" data-title="Màu sắc & typography">
+  <h2>Màu sắc &amp; typography</h2>
+  <div class="grid2">
+    <div>
+      <h4>Tâm lý màu</h4>
+      <ul><li><b style="color:var(--blue)">Xanh dương</b>: tin tưởng, chuyên nghiệp (ngân hàng, công nghệ).</li><li><b style="color:var(--red)">Đỏ</b>: năng lượng, khẩn cấp, nguy hiểm.</li><li><b style="color:var(--ok)">Xanh lá</b>: tăng trưởng, tự nhiên, bình yên, thành công.</li></ul>
+      <h4>Hệ thống màu nên có</h4>
+      <p class="small">Primary · Secondary · Neutral · Success / Warning / Error · Background / Surface / Text. Không dùng quá nhiều màu nhấn, và <b>không chỉ dùng màu</b> để truyền đạt trạng thái (người mù màu không thấy): lỗi nên có cả icon và chữ.</p>
+    </div>
+    <div class="widget" style="margin:0">
+      <div class="widget-title">Quy tắc 60-30-10</div>
+      <p class="widget-sub">60% màu chủ đạo (nền), 30% màu thứ cấp (vùng, thương hiệu), 10% màu nhấn (nút CTA).</p>
+      <div class="row"><label class="small">60% <input type="color" id="c60" value="#f6f7fb"></label><label class="small">30% <input type="color" id="c30" value="#1e3a8a"></label><label class="small">10% <input type="color" id="c10" value="#f59e0b"></label></div>
+      <div class="pal" id="pal"></div>
+      <div class="mini-site" id="mini"></div>
+    </div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Kiểm tra độ tương phản chữ (WCAG)</div>
+    <p class="widget-sub">Chữ thường cần tỷ lệ ít nhất <b>4.5:1</b> (chuẩn AA), chữ lớn từ 3:1. Thử chữ xám nhạt trên nền trắng.</p>
+    <div class="grid2">
+      <div><div class="row"><label class="small">Màu chữ <input type="color" id="fg" value="#9ca3af"></label><label class="small">Màu nền <input type="color" id="bg" value="#ffffff"></label></div><div class="out" id="crOut" style="margin-top:8px"></div></div>
+      <div class="contrast-box" id="crBox">Đọc có dễ không?</div>
+    </div>
+  </div>
+  <h3>Typography</h3>
+  <div class="grid2">
+    <div class="card"><h4 style="font-family:Georgia,'Times New Roman',serif">Serif (có chân)</h4>Cổ điển, trang trọng, dễ đọc khi in. Ví dụ Times New Roman.</div>
+    <div class="card"><h4 style="font-family:Arial,Helvetica,sans-serif">Sans-serif (không chân)</h4>Hiện đại, sạch, dễ đọc trên màn hình. Ví dụ Arial, Helvetica, Roboto.</div>
+  </div>
+  <p>Quy tắc vàng: tối đa <b>2–3 font</b> mỗi trang; chữ và nền đủ tương phản; <code>line-height</code> khoảng <b>1.5 lần</b> font-size; chú ý letter-spacing.</p>
+  <div class="ctl"><label for="lhR">line-height</label><input type="range" id="lhR" min="1" max="2.2" step="0.1" value="1.5"><output id="lhO"></output></div>
+  <p id="lhP" style="max-width:62ch;border-left:3px solid var(--pc);padding-left:12px">Thiết kế web là quá trình tổ chức nội dung và cấu trúc thông tin, điều hướng, hình thức trình bày, thành phần tương tác và cách giao diện phản hồi người dùng. Khoảng cách dòng quá chặt làm mắt khó theo dòng, quá thưa làm đoạn văn rời rạc.</p>
+  <p class="small muted">Icon và hình ảnh phải hỗ trợ nội dung, phong cách nhất quán, có alt khi mang thông tin; icon khó đoán nên có nhãn chữ đi kèm.</p>
+</section>
+
+<section class="sec" id="ia-nav" data-title="Information architecture & navigation">
+  <h2>Information architecture &amp; navigation</h2>
+  <div class="grid2">
+    <div>
+      <h4>Content-first design</h4>
+      <p>Tránh chọn template trước rồi “nhét” nội dung vào; tránh dùng Lorem Ipsum quá lâu. Nội dung thật quyết định bố cục.</p>
+      <h4>Information Architecture</h4>
+      <ol class="small"><li>Nội dung nào tồn tại?</li><li>Nhóm và quan hệ cha – con?</li><li>Thứ tự ưu tiên?</li><li>Người dùng tìm nội dung bằng cách nào?</li></ol>
+    </div>
+    <pre class="out">Trang chủ
+├── Sản phẩm
+│   ├── Danh mục
+│   └── Chi tiết
+├── Giỏ hàng
+└── Tài khoản</pre>
+  </div>
+  <h3>Navigation phải trả lời 4 câu</h3>
+  <div class="grid4">
+    <div class="card"><b>Tôi đang ở đâu?</b><br><span class="small muted">Breadcrumb, tiêu đề trang</span></div>
+    <div class="card"><b>Tôi đi được đâu?</b><br><span class="small muted">Menu rõ nhãn</span></div>
+    <div class="card"><b>Quay lại thế nào?</b><br><span class="small muted">Logo về trang chủ, nút back</span></div>
+    <div class="card"><b>Mục nào đang chọn?</b><br><span class="small muted">Trạng thái active</span></div>
+  </div>
+  <h3>Affordance &amp; signifier</h3>
+  <p><b>Affordance</b>: vật thể “gợi ý” cách dùng (nút trông như bấm được). <b>Signifier</b>: dấu hiệu chỉ ra điều đó (gạch chân link, viền ô nhập, con trỏ bàn tay, đổi màu khi hover).</p>
+  <div class="widget">
+    <div class="widget-title">Cái nào bấm được?</div>
+    <p class="widget-sub">Rê chuột và bấm thử. Chỉ một số thứ thật sự là nút/link; cái nào làm bạn hiểu nhầm?</p>
+    <div class="mock" style="min-height:0;display:flex;flex-wrap:wrap;gap:14px;align-items:center" id="aff">
+      <span data-a="0" style="font-weight:700;color:#2455c3">Xem chi tiết</span>
+      <button data-a="1" style="font:14px system-ui;padding:8px 14px;border-radius:8px;border:0;background:#2455c3;color:#fff;cursor:pointer">Thêm vào giỏ</button>
+      <a data-a="2" href="#aff" style="color:#2455c3">Chính sách đổi trả</a>
+      <span data-a="3" style="padding:8px 14px;border-radius:8px;background:#eee;color:#555">Hết hàng</span>
+      <div data-a="4" style="border:1px solid #bbb;border-radius:6px;padding:7px 10px;color:#999;min-width:160px">Nhập email…</div>
+    </div>
+    <div class="callout pc" id="affInfo" style="margin-bottom:0"><b class="t">Bấm thử</b>Bấm vào từng phần tử.</div>
+  </div>
+</section>
+
+<section class="sec" id="trang-thai-form" data-title="Trạng thái tương tác & form">
+  <h2>Trạng thái tương tác &amp; nguyên lý form</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Button</th><th>Input</th></tr>
+    <tr><td>Default · Hover · Focus · Active · Disabled · Loading</td><td>Empty · Focus · Valid · Invalid · Disabled</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Đủ 6 trạng thái của một nút</div>
+    <p class="widget-sub">Rê chuột (hover), bấm giữ (active), nhấn Tab để focus. Bấm “Gửi” để thấy trạng thái loading.</p>
+    <div class="states"><button class="b" type="button">Default / Hover / Active</button><button class="b" type="button" id="stLoad">Gửi</button><button class="b" type="button" disabled>Disabled</button></div>
+    <textarea class="code-src" data-lang="css">
+      .btn:hover         { background: #1c44a0; }          /* rê chuột */
+      .btn:focus-visible { outline: 3px solid #f59e0b; }   /* bàn phím Tab tới */
+      .btn:active        { transform: scale(.98); }        /* đang bấm */
+      .btn:disabled      { background: #c9cfd8; cursor: not-allowed; }
+    </textarea>
+  </div>
+  <h3>Nguyên lý thiết kế form</h3>
+  <div class="grid3">
+    <div class="card">1. Label rõ ràng.</div><div class="card">2. Nhóm các trường liên quan.</div><div class="card">3. Chỉ hỏi dữ liệu thật sự cần.</div>
+    <div class="card">4. Chỉ dẫn định dạng <b>trước</b> khi lỗi xảy ra.</div><div class="card">5. Hiện lỗi <b>ngay cạnh</b> trường bị lỗi.</div><div class="card">6. Giữ lại dữ liệu hợp lệ khi submit thất bại.</div>
+  </div>
+</section>
+
+<section class="sec" id="a11y-perf" data-title="Accessibility, performance, mobile">
+  <h2>Accessibility, performance, mobile</h2>
+  <div class="callout key"><b class="t">Accessibility là yêu cầu, không phải tính năng</b>Thiết kế để <b>mọi người</b>, kể cả người khuyết tật, dùng được: điều hướng bằng bàn phím, focus nhìn thấy được, HTML ngữ nghĩa, tương phản màu đủ, label cho form, alt cho ảnh, không phụ thuộc duy nhất vào màu.</div>
+  <div class="widget">
+    <div class="widget-title">Thử dùng không cần chuột</div>
+    <p class="widget-sub">Bấm vào khung, rồi chỉ dùng phím <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> / <kbd>Enter</kbd>. Bên trái tắt focus outline (lỗi phổ biến), bên phải giữ focus.</p>
+    <div class="grid2">
+      <div class="mock" style="min-height:0"><b>Tắt outline (sai)</b><br><br><button style="outline:none" onfocus="this.style.outline='none'">Nút A</button> <a href="#a11y-perf" style="outline:none">Link B</a> <input placeholder="Ô C" style="outline:none"></div>
+      <div class="mock" style="min-height:0"><b>Có focus (đúng)</b><br><br><button class="fx">Nút A</button> <a href="#a11y-perf" class="fx">Link B</a> <input placeholder="Ô C" class="fx"></div>
+    </div>
+    <style>.fx:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}</style>
+  </div>
+  <div class="grid2">
+    <div><h4>Performance cũng là thiết kế</h4><p class="small">Giao diện đẹp vẫn tệ nếu tải chậm, ảnh quá lớn, layout nhảy bất ngờ, JavaScript chặn tương tác, animation quá nặng.</p></div>
+    <div><h4>Thiết kế cho mobile</h4><p class="small">Ưu tiên nội dung; giảm phụ thuộc hover (điện thoại không có); vùng chạm đủ lớn; quản lý menu; tránh chiều rộng cố định; kiểm soát nội dung dài.</p></div>
+  </div>
+  <p class="small">Vùng chạm nên tối thiểu khoảng <b>44×44px</b> (ngón tay to hơn con trỏ chuột):</p>
+  <div class="tt"><span style="width:24px;height:24px">24</span><span style="width:32px;height:32px">32</span><span style="width:44px;height:44px">44 ✓</span><span style="width:48px;height:48px">48 ✓</span></div>
+</section>
+
+<section class="sec" id="quy-trinh-loi" data-title="Quy trình & lỗi thiết kế phổ biến">
+  <h2>Quy trình &amp; lỗi thiết kế phổ biến</h2>
+  <div class="flow">
+    <div class="fnode"><b>1. Thấu hiểu</b>Mục tiêu và người dùng</div>
+    <div class="fnode"><b>2. Phác thảo</b>Ý tưởng bố cục</div>
+    <div class="fnode"><b>3. Wireframe</b>Khung chi tiết, chưa màu</div>
+    <div class="fnode"><b>4. Mockup / Prototype</b>Màu, ảnh, tương tác</div>
+    <div class="fnode"><b>5. Code &amp; Test</b>Chuyển thành code, kiểm tra</div>
+  </div>
+  <p>Nguyên lý chuyên nghiệp: <b>đơn giản</b>, <b>nhất quán</b>, <b>điều hướng dễ</b>, <b>tương thích đa thiết bị</b>.</p>
+  <div class="widget">
+    <div class="widget-title">Tìm 6 lỗi thiết kế</div>
+    <p class="widget-sub">Trang dưới đây mắc 6 lỗi trong slide 16. Bấm vào chỗ bạn thấy sai.</p>
+    <div class="errs" id="errs">
+      <div class="spot" data-e="0" style="display:flex;gap:16px;align-items:center;font-family:'Comic Sans MS',cursive;background:#ff00aa;color:#00ffcc;padding:8px">LOGO <span style="font-family:Georgia">Mục 1</span><span style="font-family:Impact">Mục 2</span></div>
+      <h3 class="spot" data-e="1" style="color:#e11d48;margin:10px 0 4px">GIẢM GIÁ!!! <span style="color:#16a34a">MỚI!!!</span> <span style="color:#2563eb">HOT!!!</span></h3>
+      <p class="spot" data-e="2" style="font-size:10px;margin:0">Điều khoản sử dụng và mô tả sản phẩm quan trọng được viết bằng chữ rất nhỏ khó đọc.</p>
+      <div class="spot" data-e="3" style="margin:10px 0"><span style="color:#333">Mua ngay</span> <span style="color:#999;margin-left:30px">(cái này là nút?)</span></div>
+      <div class="spot" data-e="4" style="padding:2px"><span style="margin-right:3px">Giá</span><span style="margin-left:27px">Màu</span><span style="margin-left:9px">Size</span><span style="margin-left:41px">Số lượng</span></div>
+      <div class="spot" data-e="5" style="white-space:nowrap;overflow:hidden;background:#fef3c7;margin-top:8px;padding:4px">https://www.mot-duong-dan-rat-dai-khong-xuong-dong-lam-tran-ngang-man-hinh-dien-thoai/abc/def</div>
+    </div>
+    <p class="small" id="errMsg">Đã tìm 0/6.</p>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Theo quy tắc 60-30-10, phần 10% thường dành cho?","o":["Màu nền","Màu thương hiệu cho các vùng lớn","Màu nhấn cho nút kêu gọi hành động (CTA)","Màu chữ"],"a":2,"why":"10% là màu nhấn, dùng tiết kiệm để nút CTA nổi bật."},
+    {"q":"Nguyên lý Proximity nói gì?","o":["Mọi phần tử cách đều nhau","Phần tử gần nhau được hiểu là liên quan","Phần tử lớn được chú ý trước","Dùng tối đa 3 màu"],"a":1,"why":"Khoảng cách phản ánh cấu trúc: gần = cùng nhóm."},
+    {"q":"UX khác UI ở điểm nào?","o":["UX là màu sắc, UI là cảm nhận","UX là cảm nhận khi dùng (dễ dùng, hữu ích); UI là những gì nhìn thấy","Không khác nhau","UX chỉ dành cho mobile"],"a":1,"why":"UI = giao diện thấy được; UX = trải nghiệm tổng thể."},
+    {"q":"Vì sao không nên chỉ dùng màu đỏ để báo lỗi form?","o":["Màu đỏ xấu","Người mù màu có thể không nhận ra","Trình duyệt không hỗ trợ","Đỏ chỉ dùng cho CTA"],"a":1,"why":"Kèm icon và chữ mô tả lỗi để không phụ thuộc duy nhất vào màu."},
+    {"q":"line-height khuyến nghị cho văn bản đọc?","o":["1.0","Khoảng 1.5","3.0","0.8"],"a":1,"why":"Slide 9: line-height thường khoảng 1.5 lần font-size."},
+    {"q":"Lỗi nào <b>không</b> nằm trong danh sách lỗi thiết kế phổ biến?","o":["Mọi thành phần đều nổi bật","Button không giống button","Dùng 2 font cho cả trang","Popup che toàn bộ nội dung khi mở trang"],"a":2,"why":"Dùng 2–3 font là đúng quy tắc."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+/* principle lab */
+const PL = [
+  ["hier", "Phân cấp thị giác", "Tên và giá lớn, đậm; thông tin phụ nhỏ lại. Mắt đi: tên → giá → nút."],
+  ["contrast", "Tương phản", "Nút chính nổi màu cam, nút phụ giữ xám: rõ đâu là hành động chính."],
+  ["prox", "Gần gũi", "Tên, giá, mô tả gom sát nhau thành một nhóm; nhóm nút tách xa hơn."],
+  ["align", "Căn chỉnh", "Mọi dòng chữ và nút chung một trục trái."],
+  ["rep", "Lặp lại / nhất quán", "Hai nút cùng font, cùng bo góc: trông như cùng một hệ thống."],
+  ["space", "Khoảng trắng", "Padding rộng hơn, dòng thoáng hơn: dễ đọc, bớt chật."],
+];
+const plState = Object.fromEntries(PL.map((p) => [p[0], true]));
+$("#plSw").innerHTML = PL.map(([k, t]) => `<label class="small"><input type="checkbox" data-k="${k}" checked> ${t}</label>`).join("");
+function pl(last) {
+  const m = $("#plMock");
+  m.className = "mock " + PL.map(([k]) => (plState[k] ? "on-" : "off-") + k).join(" ");
+  $$("#plSw input").forEach((i) => (i.checked = plState[i.dataset.k]));
+  const p = PL.find((x) => x[0] === last) || PL[0];
+  $("#plInfo").innerHTML = `<b class="t">${p[1]} ${plState[p[0]] ? "BẬT" : "TẮT"}</b>${p[2]}`;
+}
+$("#plSw").addEventListener("change", (e) => { plState[e.target.dataset.k] = e.target.checked; pl(e.target.dataset.k); });
+$("#plOff").addEventListener("click", () => { PL.forEach(([k]) => (plState[k] = false)); pl(); $("#plInfo").innerHTML = `<b class="t">Không nguyên lý nào</b>Mọi thứ ngang nhau, lệch lạc, chật chội, hai nút khác phong cách. Bật từng nguyên lý để sửa.`; });
+$("#plOn").addEventListener("click", () => { PL.forEach(([k]) => (plState[k] = true)); pl(); });
+pl();
+
+/* hierarchy */
+function hi() {
+  const lv = +$("#hiLv").value / 10; $("#hiLvO").textContent = $("#hiLv").value;
+  const s = (a, b) => (a + (b - a) * lv).toFixed(1);
+  $("#hiMock").innerHTML = `<div style="font-family:system-ui;color:#222">
+    <div style="font-size:${s(15, 28)}px;font-weight:${Math.round(400 + 400 * lv)}">Khóa học Phát triển Web</div>
+    <div style="font-size:${s(15, 16)}px;color:${lv > .3 ? "#555" : "#222"};margin:${s(4, 10)}px 0">HTML, CSS, JavaScript, React và Node.js trong 9 tuần, có bài tập mỗi tuần.</div>
+    <button style="font:${s(15, 16)}px system-ui;padding:8px 16px;border-radius:6px;border:1px solid ${lv > .3 ? "#c2410c" : "#bbb"};background:${lv > .3 ? "#c2410c" : "#eee"};color:${lv > .3 ? "#fff" : "#222"};font-weight:${lv > .3 ? 700 : 400}">Đăng ký ngay</button>
+    <div style="font-size:${s(15, 12)}px;color:${lv > .3 ? "#888" : "#222"};margin-top:${s(4, 12)}px">Cập nhật 05/10/2025 · 1.240 học viên</div></div>`;
+}
+$("#hiLv").addEventListener("input", hi); hi();
+
+/* 60-30-10 */
+function lum(hex) { const c = hex.match(/\w\w/g).map((x) => { const v = parseInt(x, 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+const ink = (hex) => (lum(hex) > 0.4 ? "#111" : "#fff");
+function pal() {
+  const a = $("#c60").value, b = $("#c30").value, c = $("#c10").value;
+  $("#pal").innerHTML = `<div style="background:${a}"></div><div style="background:${b}"></div><div style="background:${c}"></div>`;
+  $("#mini").style.background = a;
+  $("#mini").innerHTML = `<div class="nav" style="background:${b};color:${ink(b)}">LOGO · Sản phẩm · Liên hệ</div><div class="main"><div class="sec" style="background:${b}22;color:${ink(a)}">Khu nội dung dùng màu thứ cấp nhạt</div><div class="sec" style="color:${ink(a)}">Nội dung trên nền chủ đạo.</div><button class="cta" style="background:${c};color:${ink(c)}">Mua ngay</button></div>`;
+}
+["c60", "c30", "c10"].forEach((id) => $("#" + id).addEventListener("input", pal)); pal();
+
+/* contrast */
+function cr() {
+  const f = $("#fg").value, b = $("#bg").value;
+  const L1 = lum(f), L2 = lum(b), r = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+  $("#crBox").style.color = f; $("#crBox").style.background = b;
+  $("#crOut").textContent = `Tỷ lệ tương phản: ${r.toFixed(2)} : 1\nChữ thường (≥ 4.5): ${r >= 4.5 ? "ĐẠT" : "KHÔNG ĐẠT"}\nChữ lớn   (≥ 3.0): ${r >= 3 ? "ĐẠT" : "KHÔNG ĐẠT"}`;
+}
+["fg", "bg"].forEach((id) => $("#" + id).addEventListener("input", cr)); cr();
+
+/* line-height */
+function lh() { $("#lhO").textContent = $("#lhR").value; $("#lhP").style.lineHeight = $("#lhR").value; }
+$("#lhR").addEventListener("input", lh); lh();
+
+/* affordance */
+const AFF = [
+  ["Chữ đậm màu xanh nhưng không phải link", "Trông giống link (màu xanh) nhưng bấm không làm gì: <b>signifier sai</b> gây hiểu nhầm. Màu link chỉ dùng cho link."],
+  ["Nút thật", "Có nền, bo góc, con trỏ bàn tay, đổi màu khi hover: affordance rõ ràng."],
+  ["Link thật", "Màu link + gạch chân: người dùng nhận ra ngay."],
+  ["Nhãn trạng thái, không bấm được", "Giống nút xám (disabled) nhưng thật ra chỉ là nhãn. Nên làm khác hình dạng nút, ví dụ thẻ tag nhỏ."],
+  ["div giả ô nhập", "Trông như ô nhập nhưng không gõ được. Dùng <code>&lt;input&gt;</code> thật."],
+];
+$("#aff").addEventListener("click", (e) => { const el = e.target.closest("[data-a]"); if (!el) return; e.preventDefault(); const [t, d] = AFF[+el.dataset.a]; $("#affInfo").innerHTML = `<b class="t">${t}</b>${d}`; });
+
+/* loading */
+$("#stLoad").addEventListener("click", function () { const b = this; b.classList.add("loading"); b.disabled = true; b.textContent = "Đang gửi…"; setTimeout(() => { b.classList.remove("loading"); b.disabled = false; b.textContent = "Gửi"; }, 1500); });
+
+/* spot errors */
+const ERR = ["Quá nhiều màu và kiểu chữ (3 font, màu chói)", "Mọi thứ đều “nổi bật”: không còn gì nổi bật", "Chữ quá nhỏ (10px) cho nội dung quan trọng", "Button không giống button", "Khoảng cách thiếu hệ thống (3px, 27px, 9px, 41px)", "Nội dung tràn ngang màn hình"];
+$("#errs").addEventListener("click", (e) => {
+  const s = e.target.closest(".spot"); if (!s) return;
+  s.classList.add("found"); s.title = ERR[+s.dataset.e];
+  const n = $$("#errs .found").length;
+  $("#errMsg").innerHTML = `Đã tìm ${n}/6. Vừa tìm: <b>${ERR[+s.dataset.e]}</b>.${n === 6 ? " Xong! Thêm một lỗi trong slide: popup che toàn bộ nội dung ngay khi mở trang." : ""}`;
+});
+})();
+</script>
+</body>
+</html>

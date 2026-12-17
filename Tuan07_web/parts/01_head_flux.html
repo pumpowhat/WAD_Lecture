@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReactJS phần 3</title>
+<meta name="description" content="Trang tự học Tuần 07 – ReactJS (part 3): Flux, Context, useReducer, UI Library (shadcn/ui), Forms (react-hook-form, Formik, Zod) và hướng dẫn làm bài tập.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Mở mục lục">☰</button>
+  <div class="brand">Tuần 07 · ReactJS <small>(part 3)</small></div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối">◐ <span class="hide-sm">Giao diện</span></button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Mục lục"></nav>
+
+<main id="main">
+
+<div class="hero">
+  <h1>ReactJS (part 3) — Quản lý dữ liệu, UI Library &amp; Forms</h1>
+  <p>Trang học bám sát 48 slide của <b>Tuan07_ReactJS - p3.pdf</b>. Mỗi mục có diễn giải chi tiết, sơ đồ, ví dụ code và <b>demo chạy được ngay trên trang</b>. Phần cuối hướng dẫn từng bước làm bài tập: <i>register, login, logout, profile và product showcase có phân trang</i>.</p>
+  <div class="chips">
+    <span class="chip">① Flux</span><span class="chip">② Context</span><span class="chip">③ useReducer</span>
+    <span class="chip">④ UI Library · shadcn/ui</span><span class="chip">⑤ Forms · RHF · Formik · Zod</span><span class="chip">⑥ Bài tập</span><span class="chip">⑦ Tự kiểm tra</span>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<section class="part" id="mo-dau" data-short="Mở đầu">
+  <div class="part-head"><div class="num" style="background:var(--violet)">0</div><div><h2>Mở đầu: vì sao cần bài này?</h2><p>Slide 1 — Nghiệp vụ thực tế và các mối quan tâm xử lý</p></div></div>
+
+  <p>Khi ứng dụng nhỏ, ta chỉ cần <code>useState</code> và props. Nhưng với một ứng dụng thật như cửa hàng online, sẽ xuất hiện 5 vấn đề kinh điển mà slide đầu tiên nêu ra. Toàn bộ bài học là để giải quyết 5 vấn đề này:</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 900 300" role="img" aria-label="Năm vấn đề nghiệp vụ thực tế và giải pháp tương ứng">
+      <defs><marker id="ar0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+      <g font-size="14">
+        <rect class="n-bad" x="20" y="14" width="330" height="44" rx="10"/><text x="36" y="41">#1 Ai đã sửa giỏ hàng?</text>
+        <rect class="n-bad" x="20" y="70" width="330" height="44" rx="10"/><text x="36" y="97">#2 user, theme phải truyền qua 4–5 tầng</text>
+        <rect class="n-bad" x="20" y="126" width="330" height="44" rx="10"/><text x="36" y="153">#3 Logic giỏ hàng rải rác khắp nơi</text>
+        <rect class="n-bad" x="20" y="182" width="330" height="44" rx="10"/><text x="36" y="209">#4 Dữ liệu lệch giữa trang, tab, server</text>
+        <rect class="n-bad" x="20" y="238" width="330" height="44" rx="10"/><text x="36" y="265">#5 Validation trùng lặp, UI mỗi nơi một kiểu</text>
+        <path class="edge" d="M355 36 H540" marker-end="url(#ar0)"/>
+        <path class="edge" d="M355 92 H540" marker-end="url(#ar0)"/>
+        <path class="edge" d="M355 148 H540" marker-end="url(#ar0)"/>
+        <path class="edge" d="M355 204 H540" marker-end="url(#ar0)"/>
+        <path class="edge" d="M355 260 H540" marker-end="url(#ar0)"/>
+        <rect class="n-ok" x="548" y="14" width="332" height="44" rx="10"/><text x="564" y="41">Flux: một luồng, có nhật ký action</text>
+        <rect class="n-ok" x="548" y="70" width="332" height="44" rx="10"/><text x="564" y="97">Context: “kênh phát” dữ liệu toàn cục</text>
+        <rect class="n-ok" x="548" y="126" width="332" height="44" rx="10"/><text x="564" y="153">useReducer: gom logic vào reducer</text>
+        <rect class="n-ok" x="548" y="182" width="332" height="44" rx="10"/><text x="564" y="209">Một nguồn sự thật (store) + bất biến</text>
+        <rect class="n-ok" x="548" y="238" width="332" height="44" rx="10"/><text x="564" y="265">UI Library + thư viện Form + Zod</text>
+      </g>
+    </svg>
+    <figcaption>“Độ phức tạp đến từ dữ liệu dùng chung ở nhiều nơi, không phải số dòng code.”</figcaption>
+  </figure>
+
+  <h3 id="on-tap">Ôn nhanh: Tuần 07 xây trên nền Tuần 05 &amp; 06</h3>
+  <p>Mọi kiến thức tuần này đều là bước nâng cấp từ những gì bạn đã học. Sơ đồ dưới cho thấy “mảnh ghép cũ” nào dẫn tới “mảnh ghép mới” nào (bấm vào các khung <span class="wk w5">T05</span><span class="wk w6">T06</span> trong bài để mở lại đúng mục của tuần trước):</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 400" role="img" aria-label="Liên hệ kiến thức Tuần 05, 06 với Tuần 07">
+      <defs><marker id="arW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+      <g font-size="13">
+        <text x="120" y="22" text-anchor="middle" class="bold" style="fill:#d9822b">TUẦN 05</text>
+        <text x="450" y="22" text-anchor="middle" class="bold" style="fill:#7a4fd6">TUẦN 06</text>
+        <text x="780" y="22" text-anchor="middle" class="bold" style="fill:var(--primary)">TUẦN 07 (bài này)</text>
+        <g>
+          <rect x="15" y="40" width="210" height="40" rx="9" style="fill:var(--warn-soft);stroke:#d9822b;stroke-width:1.5"/><text x="28" y="65">UI = f(data), Components</text>
+          <rect x="15" y="100" width="210" height="40" rx="9" style="fill:var(--warn-soft);stroke:#d9822b;stroke-width:1.5"/><text x="28" y="125">Props · children · callback</text>
+          <rect x="15" y="160" width="210" height="40" rx="9" style="fill:var(--warn-soft);stroke:#d9822b;stroke-width:1.5"/><text x="28" y="185">useState &amp; Bất biến</text>
+          <rect x="15" y="220" width="210" height="40" rx="9" style="fill:var(--warn-soft);stroke:#d9822b;stroke-width:1.5"/><text x="28" y="245">TailwindCSS</text>
+          <rect x="15" y="280" width="210" height="40" rx="9" style="fill:var(--warn-soft);stroke:#d9822b;stroke-width:1.5"/><text x="28" y="305">BT FakeStore (data.js)</text>
+        </g>
+        <g>
+          <rect x="345" y="40" width="210" height="40" rx="9" style="fill:var(--violet-soft);stroke:#7a4fd6;stroke-width:1.5"/><text x="358" y="65">Re-render, identity, key</text>
+          <rect x="345" y="100" width="210" height="40" rx="9" style="fill:var(--violet-soft);stroke:#7a4fd6;stroke-width:1.5"/><text x="358" y="125">Hooks · custom hook · memo</text>
+          <rect x="345" y="160" width="210" height="40" rx="9" style="fill:var(--violet-soft);stroke:#7a4fd6;stroke-width:1.5"/><text x="358" y="185">useReducer (giới thiệu)</text>
+          <rect x="345" y="220" width="210" height="40" rx="9" style="fill:var(--violet-soft);stroke:#7a4fd6;stroke-width:1.5"/><text x="358" y="245">Pure function · StrictMode</text>
+          <rect x="345" y="280" width="210" height="40" rx="9" style="fill:var(--violet-soft);stroke:#7a4fd6;stroke-width:1.5"/><text x="358" y="305">useEffect · fetch · localStorage</text>
+          <rect x="345" y="340" width="210" height="40" rx="9" style="fill:var(--violet-soft);stroke:#7a4fd6;stroke-width:1.5"/><text x="358" y="365">BT ReqRes (phân trang)</text>
+        </g>
+        <g>
+          <rect class="n-blue" x="675" y="40" width="210" height="40" rx="9"/><text x="688" y="65" class="bold">① Flux (luồng 1 chiều)</text>
+          <rect class="n-blue" x="675" y="100" width="210" height="40" rx="9"/><text x="688" y="125" class="bold">② Context</text>
+          <rect class="n-blue" x="675" y="160" width="210" height="40" rx="9"/><text x="688" y="185" class="bold">③ useReducer chuyên sâu</text>
+          <rect class="n-blue" x="675" y="220" width="210" height="40" rx="9"/><text x="688" y="245" class="bold">④ UI Library · shadcn/ui</text>
+          <rect class="n-blue" x="675" y="280" width="210" height="40" rx="9"/><text x="688" y="305" class="bold">⑤ Forms · RHF · Zod</text>
+          <rect class="n-ok" x="675" y="340" width="210" height="40" rx="9"/><text x="688" y="365" class="bold">⑥ BT Auth + Showcase</text>
+        </g>
+      </g>
+      <g class="edge" style="opacity:.75">
+        <path class="edge" d="M227 60 C 450 20, 560 40, 671 58" marker-end="url(#arW)"/>
+        <path class="edge" d="M227 180 C 290 150, 600 70, 671 64" marker-end="url(#arW)"/>
+        <path class="edge" d="M227 120 C 450 90, 560 110, 671 118" marker-end="url(#arW)"/>
+        <path class="edge" d="M557 60 C 610 70, 630 110, 671 122" marker-end="url(#arW)"/>
+        <path class="edge" d="M557 120 C 610 120, 630 120, 671 124" marker-end="url(#arW)"/>
+        <path class="edge" d="M557 180 H671" marker-end="url(#arW)"/>
+        <path class="edge" d="M557 240 C 610 230, 630 200, 671 184" marker-end="url(#arW)"/>
+        <path class="edge" d="M227 240 C 450 200, 560 230, 671 240" marker-end="url(#arW)"/>
+        <path class="edge" d="M557 120 C 620 200, 630 280, 671 298" marker-end="url(#arW)"/>
+        <path class="edge" d="M227 300 C 450 380, 560 380, 671 362" marker-end="url(#arW)"/>
+        <path class="edge" d="M557 360 H671" marker-end="url(#arW)"/>
+        <path class="edge" d="M557 300 C 610 310, 630 340, 671 352" marker-end="url(#arW)"/>
+      </g>
+    </svg>
+    <figcaption>Bài tập Tuần 07 = sản phẩm FakeStore (T05) + phân trang (T06 ReqRes) + đăng nhập/đăng ký (mới: Context, useReducer, Form, Zod, shadcn/ui).</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <tr><th>Bạn đã biết (T05/T06)</th><th>Hạn chế khi app lớn lên</th><th>Tuần 07 nâng cấp thành</th></tr>
+    <tr><td><span class="wk w5">T05</span> Props truyền cha → con</td><td>Phải “khoan” qua nhiều tầng</td><td><b>Context</b> + custom hook (<code>useAuth</code>)</td></tr>
+    <tr><td><span class="wk w5">T05</span> <code>useState</code> + bất biến</td><td>Nhiều state rời rạc, dễ lệch nhau</td><td><b>useReducer</b> + state dạng enum</td></tr>
+    <tr><td><span class="wk w6">T06</span> useReducer (khái niệm)</td><td>Chưa biết tổ chức action, chia sẻ toàn app</td><td><b>Flux</b>: Action → Dispatcher → Store → View</td></tr>
+    <tr><td><span class="wk w6">T06</span> memo / useMemo / useCallback</td><td>Chưa áp dụng cho value của Provider</td><td>Tối ưu Context: memo hóa value, tách context</td></tr>
+    <tr><td><span class="wk w5">T05</span> Tailwind tự viết class</td><td>Tự code modal, dropdown, a11y rất tốn công</td><td><b>shadcn/ui</b> (Radix + Tailwind)</td></tr>
+    <tr><td><span class="wk w5">T05</span> Input + <code>useState</code></td><td>Form nhiều trường: boilerplate, validate rối</td><td><b>react-hook-form</b> + <b>Zod</b></td></tr>
+    <tr><td><span class="wk w6">T06</span> useEffect fetch, localStorage</td><td>—</td><td>Dùng lại để lưu phiên đăng nhập, tải data.json</td></tr>
+  </table></div>
+
+  <div class="callout violet"><b>Lộ trình học đề xuất</b>
+    Đọc lần lượt ① → ⑤, chạy thử từng demo, rồi làm phần ⑥ <a href="#bai-tap">Bài tập</a>. Bấm “Đã học xong mục này” cuối mỗi phần để theo dõi tiến độ (lưu trên trình duyệt của bạn).</div>
+</section>
+
+<!-- ======================================================= -->
+<section class="part" id="flux" data-short="Flux">
+  <div class="part-head"><div class="num">1</div><div><h2>Mẫu thiết kế kiến trúc Flux</h2><p>Slide 3 – 12</p></div></div>
+
+  <h3 id="flux-van-de">1.1 Vấn đề của luồng dữ liệu hai chiều <span class="slide-ref">Slide 3</span></h3>
+  <p>Trong ứng dụng lớn, việc tổ chức dữ liệu gặp ba khó khăn:</p>
+  <ul>
+    <li><b>Dữ liệu bị thay đổi ở nhiều nơi</b> — component A, B, C đều có thể sửa giỏ hàng.</li>
+    <li><b>Khó biết hành động nào đã làm dữ liệu đổi</b> — khi số lượng sai, không biết “ai” làm.</li>
+    <li><b>UI không đồng bộ với dữ liệu</b> — badge giỏ hàng hiện 3, trang giỏ hiện 2.</li>
+  </ul>
+  <p>Nguyên nhân thường gặp là <b>two-way data binding</b> (ràng buộc hai chiều): Model sửa View, View sửa ngược Model, và Model này lại kích hoạt Model khác. Kết quả là <i>cập nhật dây chuyền</i>.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 900 330" role="img" aria-label="So sánh luồng hai chiều rối rắm và luồng một chiều của Flux">
+      <defs>
+        <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" style="fill:var(--bad)"/></marker>
+        <marker id="ar1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--primary)"/></marker>
+      </defs>
+      <text x="200" y="24" text-anchor="middle" class="bold" font-size="16">❌ Hai chiều: ai cũng ghi</text>
+      <g font-size="14" text-anchor="middle">
+        <rect class="n-warn" x="40" y="60" width="110" height="40" rx="8"/><text x="95" y="85">Model A</text>
+        <rect class="n-warn" x="250" y="60" width="110" height="40" rx="8"/><text x="305" y="85">Model B</text>
+        <rect class="n-warn" x="145" y="140" width="110" height="40" rx="8"/><text x="200" y="165">Model C</text>
+        <rect class="n-box" x="20" y="240" width="100" height="40" rx="8"/><text x="70" y="265">View 1</text>
+        <rect class="n-box" x="150" y="240" width="100" height="40" rx="8"/><text x="200" y="265">View 2</text>
+        <rect class="n-box" x="280" y="240" width="100" height="40" rx="8"/><text x="330" y="265">View 3</text>
+      </g>
+      <g>
+        <path class="edge-bad" d="M70 238 L90 104" marker-start="url(#ar1)" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M190 238 L110 104" marker-start="url(#ar1)" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M210 238 L290 104" marker-start="url(#ar1)" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M330 238 L315 104" marker-start="url(#ar1)" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M200 238 L200 184" marker-start="url(#ar1)" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M150 80 H246" marker-start="url(#ar1)" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M120 104 L170 138" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M280 104 L230 138" marker-end="url(#ar1)"/>
+        <path class="edge-bad" d="M100 240 L170 182" marker-end="url(#ar1)"/>
+      </g>
+      <text x="200" y="312" text-anchor="middle" class="muted" font-size="13">Lỗi “ngẫu nhiên”, thứ tự phụ thuộc thời điểm</text>
+
+      <line x1="450" y1="20" x2="450" y2="310" class="edge dash"/>
+
+      <text x="680" y="24" text-anchor="middle" class="bold" font-size="16">✅ Flux: một chiều, một cửa vào</text>
+      <g font-size="14" text-anchor="middle">
+        <rect class="n-violet" x="500" y="60" width="140" height="44" rx="10"/><text x="570" y="87">Action</text>
+        <rect class="n-teal" x="720" y="60" width="140" height="44" rx="10"/><text x="790" y="87">Dispatcher</text>
+        <rect class="n-ok" x="720" y="200" width="140" height="44" rx="10"/><text x="790" y="227">Store</text>
+        <rect class="n-blue" x="500" y="200" width="140" height="44" rx="10"/><text x="570" y="227">View</text>
+      </g>
+      <path class="edge-blue" d="M642 82 H716" marker-end="url(#ar1b)"/>
+      <path class="edge-blue" d="M790 106 V196" marker-end="url(#ar1b)"/>
+      <path class="edge-blue" d="M718 222 H644" marker-end="url(#ar1b)"/>
+      <path class="edge-blue" d="M570 198 V108" marker-end="url(#ar1b)"/>
+      <text x="680" y="76" text-anchor="middle" class="muted" font-size="12">1</text>
+      <text x="804" y="156" class="muted" font-size="12">2</text>
+      <text x="680" y="240" text-anchor="middle" class="muted" font-size="12">3</text>
+      <text x="548" y="156" class="muted" font-size="12">4</text>
+      <text x="680" y="312" text-anchor="middle" class="muted" font-size="13">Mọi thay đổi đi qua <tspan class="bold">một con đường, theo một chiều</tspan></text>
+    </svg>
+    <figcaption>Ví dụ thật: Facebook từng gặp lỗi bộ đếm tin nhắn chưa đọc — sửa xong lại tái xuất hiện — vì nhiều nơi cùng ghi vào dữ liệu.</figcaption>
+  </figure>
+
+  <div class="grid3">
+    <div class="card"><h4>Nhiều nơi cùng ghi</h4>Dữ liệu lệch nhau, lỗi xuất hiện “ngẫu nhiên”.</div>
+    <div class="card"><h4>Thứ tự phụ thuộc thời điểm</h4>Kết quả phụ thuộc cái nào chạy trước → khó tái hiện, khó viết test.</div>
+    <div class="card"><h4>Khó truy nguồn</h4>Không biết thay đổi bắt nguồn từ đâu → debug khó vì luồng cập nhật không rõ ràng.</div>
+  </div>
+
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <ul>
+      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part1-intro">Hạn chế của thao tác DOM thủ công &amp; UI = f(data)</a>: React đã cho ta “dữ liệu quyết định giao diện”. Flux đi tiếp một bước: quy định <b>dữ liệu được phép thay đổi theo đường nào</b>.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-1">Declarative UI</a>: trong React, dữ liệu vốn đã chảy một chiều <b>cha → con qua props</b>; con muốn đổi dữ liệu phải gọi callback của cha. Flux mở rộng nguyên tắc này cho dữ liệu dùng chung <b>toàn ứng dụng</b>.</li>
+    </ul></div>
+
+  <h3 id="flux-la-gi">1.2 Flux là gì? Kiến trúc, không phải thư viện <span class="slide-ref">Slide 4</span></h3>
+  <p><b>Flux</b> là một <b>mẫu kiến trúc</b> (architecture pattern) do Facebook đề xuất năm 2014, dựa trên <b>luồng dữ liệu một chiều</b>. Nó không phải là thư viện để <code>npm install</code> rồi gọi API — mà là <i>cách suy nghĩ</i> về dữ liệu. Redux, Zustand hay <code>useReducer</code> đều là “con cháu” của tư duy này.</p>
+  <div class="grid2">
+    <div class="card"><h4>Flux hướng đến</h4>
+      <ul>
+        <li>Luồng dữ liệu một chiều</li>
+        <li>Phân tách rõ trách nhiệm giữa các phần</li>
+        <li>Dữ liệu thay đổi theo quy trình xác định trước</li>
+        <li>Giao diện luôn nhận dữ liệu từ nguồn trạng thái rõ ràng</li>
+      </ul></div>
+    <div class="card"><h4>Flux giải quyết</h4>
+      <ul>
+        <li>Sự phức tạp của ứng dụng giao diện lớn</li>
+        <li>Dữ liệu hai chiều khó kiểm soát</li>
+        <li>Nhu cầu debug, trace (truy vết) và bảo trì tốt hơn</li>
+      </ul></div>
+  </div>
+  <div class="callout"><b>3 nguyên tắc vàng của Flux — hãy thuộc lòng</b>
+    <ol style="margin:.3em 0 0">
+      <li>Dữ liệu chảy <b>một chiều</b>.</li>
+      <li><b>Chỉ Store</b> được sửa state.</li>
+      <li><b>View chỉ dispatch Action</b> (gửi thông báo “điều đã xảy ra”), không tự sửa dữ liệu.</li>
+    </ol></div>
+
+  <h3 id="flux-thanh-phan">1.3 Bốn thành phần của Flux · Action &amp; Action Creator <span class="slide-ref">Slide 5</span></h3>
+  <div class="table-wrap"><table>
+    <tr><th>Thành phần</th><th>Vai trò</th><th>Điều KHÔNG được làm</th><th>Ví von</th></tr>
+    <tr><td><span class="tag" style="color:var(--violet)">Action</span></td><td>Mô tả <b>điều đã xảy ra</b>; chỉ chứa dữ liệu</td><td>Không chứa logic (không tính tiền, không gọi API)</td><td>Một tờ phiếu ghi “khách vừa chọn món p1”</td></tr>
+    <tr><td><span class="tag" style="color:var(--teal)">Dispatcher</span></td><td>Chuyển <b>mọi</b> action tới <b>mọi</b> store</td><td>Không giữ dữ liệu, không logic nghiệp vụ</td><td>Bưu điện trung tâm phát phiếu cho tất cả bộ phận</td></tr>
+    <tr><td><span class="tag ok">Store</span></td><td>Giữ state + logic; <b>nơi duy nhất</b> thay đổi state</td><td>Không cho bên ngoài ghi trực tiếp</td><td>Kho hàng: chỉ thủ kho được xuất/nhập</td></tr>
+    <tr><td><span class="tag blue">View</span></td><td>Đọc store để hiển thị, phát action khi người dùng thao tác</td><td>Không sửa store</td><td>Quầy bán hàng: xem kho, gửi phiếu</td></tr>
+  </table></div>
+
+  <h4>Action và Action Creator</h4>
+  <p><b>Action</b> là một <b>object thuần</b> (plain object) có dạng <code>{ type, payload }</code>. Nó mô tả <i>điều đã xảy ra</i>, không phải <i>mệnh lệnh</i>:</p>
+  <ul>
+    <li>Đặt tên theo quy ước <code>tênMiền/sựKiệnĐãXảyRa</code> và ở <b>thì quá khứ</b>: <code>cart/itemAdded</code> (không phải <code>addItem</code>). Nhờ vậy, danh sách action đọc lên giống một <b>nhật ký sự kiện</b>.</li>
+    <li><b>Action creator</b> là hàm tạo action → tránh gõ sai <code>type</code>, gom định nghĩa action về một chỗ.</li>
+  </ul>
+<script type="text/x-code" data-lang="javascript" data-title="cartActions.js">
+// Action creator: một hàm trả về object action
+export const itemAdded = (productId, qty = 1) => ({
+  type: 'cart/itemAdded',          // miền "cart", sự kiện "itemAdded" (quá khứ)
+  payload: { productId, qty },     // chỉ dữ liệu tối thiểu
+});
+
+// View chỉ cần gọi:
+dispatcher.dispatch(itemAdded('p1'));
+// → { type: 'cart/itemAdded', payload: { productId: 'p1', qty: 1 } }
+</script>
+
+  <h3 id="flux-dispatcher-store">1.4 Dispatcher và Store <span class="slide-ref">Slide 6</span></h3>
+  <div class="grid2">
+    <div class="card"><h4>Dispatcher — điểm điều phối duy nhất</h4>
+      <p>Là một “sổ đăng ký callback”: các store đăng ký hàm xử lý; khi có action, dispatcher gọi lần lượt <b>mọi</b> store.</p>
+      <ol>
+        <li><b>Một dispatcher cho cả ứng dụng</b>: một cửa vào.</li>
+        <li><b>Không dispatch lồng nhau</b>: đang phân phối action A thì không được phát action B → chặn cập nhật dây chuyền.</li>
+        <li><b>waitFor</b>: store A có thể chờ store B cập nhật xong trước.</li>
+      </ol>
+      <div class="callout warn" style="margin-bottom:0">A chờ B, B chờ A → vòng lặp phụ thuộc. Dùng waitFor quá nhiều → nên gộp store.</div>
+    </div>
+    <div class="card"><h4>Store — nơi giữ trạng thái và logic nghiệp vụ</h4>
+      <p>Mỗi store quản lý <b>một miền dữ liệu</b> (giỏ hàng, người dùng…). Chu trình: <b>nhận action → quyết định state mới → cập nhật → thông báo</b> cho các View đang lắng nghe.</p>
+      <p>Không có setter công khai; các giá trị dẫn xuất như tổng tiền, tổng số lượng tính bằng <b>getter/selector</b>.</p>
+    </div>
+  </div>
+<script type="text/x-code" data-lang="javascript" data-title="Sai và đúng khi thay đổi store">
+// ❌ Sai: ghi trực tiếp từ bên ngoài — không ai biết ai đã sửa
+cartStore.items.push({ productId: 'p1', qty: 1 });
+
+// ✅ Đúng: chỉ thay đổi qua action — có dấu vết, có một cửa vào
+dispatcher.dispatch(itemAdded('p1'));
+</script>
+
+  <h3 id="flux-vong-doi">1.5 Vòng đời một tương tác: thêm sản phẩm vào giỏ <span class="slide-ref">Slide 7</span></h3>
+  <p>Hãy bấm <b>“Bước tiếp”</b> để đi qua từng bước khi người dùng bấm nút “Thêm vào giỏ”:</p>
+  <div class="demo" id="lifecycleDemo">
+    <figure class="diagram" style="margin-top:0;box-shadow:none">
+      <svg viewBox="0 0 900 210" role="img" aria-label="Vòng đời một tương tác Flux">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <g class="lc-node" data-i="0"><rect class="n-blue" x="10" y="40" width="150" height="70" rx="12"/><text x="85" y="70" class="bold">① View dispatch</text><text x="85" y="92">bấm “Thêm vào giỏ”</text></g>
+          <g class="lc-node" data-i="1"><rect class="n-violet" x="190" y="40" width="150" height="70" rx="12"/><text x="265" y="70" class="bold">② Action creator</text><text x="265" y="92">itemAdded('p1')</text></g>
+          <g class="lc-node" data-i="2"><rect class="n-teal" x="370" y="40" width="150" height="70" rx="12"/><text x="445" y="70" class="bold">③ Dispatcher</text><text x="445" y="92">gọi mọi store</text></g>
+          <g class="lc-node" data-i="3"><rect class="n-ok" x="550" y="40" width="150" height="70" rx="12"/><text x="625" y="70" class="bold">④ Store cập nhật</text><text x="625" y="92">state mới + emit()</text></g>
+          <g class="lc-node" data-i="4"><rect class="n-blue" x="730" y="40" width="160" height="70" rx="12"/><text x="810" y="70" class="bold">⑤ View render lại</text><text x="810" y="92">đọc dữ liệu mới</text></g>
+        </g>
+        <path class="edge lc-edge" data-i="1" d="M162 75 H186" marker-end="url(#ar2)"/>
+        <path class="edge lc-edge" data-i="2" d="M342 75 H366" marker-end="url(#ar2)"/>
+        <path class="edge lc-edge" data-i="3" d="M522 75 H546" marker-end="url(#ar2)"/>
+        <path class="edge lc-edge" data-i="4" d="M702 75 H726" marker-end="url(#ar2)"/>
+        <path class="edge dash" d="M810 112 V170 H85 V114" marker-end="url(#ar2)"/>
+        <text x="450" y="192" text-anchor="middle" class="muted" font-size="13">Một sự kiện → một vòng xử lý → trạng thái ổn định → giao diện mới (rồi chờ tương tác tiếp theo)</text>
+      </svg>
+    </figure>
+    <div class="stepper-ctrl">
+      <button class="btn" data-lc="prev">◀ Lùi</button>
+      <button class="btn primary" data-lc="next">Bước tiếp ▶</button>
+      <button class="btn" data-lc="reset">Làm lại</button>
+      <span class="muted" id="lcCounter" style="color:var(--muted)"></span>
+    </div>
+    <div class="step-desc" id="lcDesc">Bấm “Bước tiếp” để bắt đầu.</div>
+  </div>
+
+  <h4>View và Controller-View trong React</h4>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>Controller-View</th><th>View thuần</th></tr>
+    <tr><td>Nhiệm vụ</td><td>Đăng ký store, truyền props xuống, phát action</td><td>Chỉ nhận props, render, gọi callback</td></tr>
+    <tr><td>Ví dụ</td><td><code>CartPage</code></td><td><code>CartItemRow</code>, <code>QuantityInput</code></td></tr>
+  </table></div>
+  <p>View thuần dễ tái sử dụng, dễ test và ít nơi “biết” về store. Với hook, component nào cũng có thể đăng ký store — <b>nhưng không sửa store trực tiếp</b>.</p>
+
+  <h3 id="flux-js-thuan">1.6 Ví dụ: Flux tối giản bằng JavaScript thuần <span class="slide-ref">Slide 8</span></h3>
+  <p>Đây là toàn bộ Flux chỉ trong khoảng 40 dòng. Đọc kỹ từng dòng — code này <b>đang chạy thật</b> trong demo bên dưới.</p>
+  <div class="grid2">
+<script type="text/x-code" data-lang="javascript" data-title="dispatcher.js">
+const callbacks = [];          // danh sách callback của các store
+let isDispatching = false;     // cờ chống dispatch lồng nhau
+
+export const dispatcher = {
+  register: (cb) => callbacks.push(cb),
+  dispatch(action) {
+    if (isDispatching) throw new Error(
+      'Không được dispatch lồng nhau');
+    isDispatching = true;
+    try {
+      callbacks.forEach((cb) => cb(action)); // gọi MỌI store
+    } finally {
+      isDispatching = false;  // luôn mở khóa, kể cả khi lỗi
+    }
+  },
+};
+</script>
+<script type="text/x-code" data-lang="javascript" data-title="cartStore.js">
+// CartStore: dữ liệu + luật cập nhật + thông báo
+let items = [];                 // [{ productId, qty }] — riêng tư
+const listeners = new Set();
+const emit = () => listeners.forEach((l) => l());
+
+dispatcher.register((action) => {
+  if (action.type === 'cart/itemAdded') {
+    const { productId, qty } = action.payload;
+    const exists = items.some((i) => i.productId === productId);
+    items = exists                       // tạo MẢNG MỚI, không push
+      ? items.map((i) => i.productId === productId
+          ? { ...i, qty: i.qty + qty } : i)
+      : [...items, { productId, qty }];
+    emit();
+  } // 'cart/cleared': items = []; emit();
+});
+
+export const cartStore = {
+  getItems: () => items,
+  subscribe(l) {
+    listeners.add(l);
+    return () => listeners.delete(l);   // trả về hàm hủy
+  },
+};
+</script>
+  </div>
+  <div class="callout"><b>Một vòng dispatch có kiểm soát</b>
+    Dispatcher bắt đầu một vòng phân phối → các store xử lý action trong vòng đó → store <b>không</b> phát action mới giữa lúc đang phân phối → View được cập nhật sau khi state ổn định → một tương tác không tạo chuỗi cập nhật đệ quy khó dự đoán.</div>
+
+  <div class="demo" id="fluxDemo">
+    <h4>Chạy thử Flux tối giản</h4>
+    <div class="grid2" style="margin:0">
+      <div>
+        <div class="compbox consumer"><b>View: CartBadge</b> <span class="rc" id="fxRender">render: 0</span><br>
+          🛒 Số món trong giỏ: <span class="badge-count" id="fxBadge">0</span></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" data-fx="p1">+ Thêm p1 (Áo)</button>
+          <button class="btn primary" data-fx="p2">+ Thêm p2 (Quần)</button>
+          <button class="btn" data-fx="clear">Xóa giỏ</button>
+        </div>
+        <div class="row">
+          <button class="btn danger" data-fx="nested">Thử dispatch lồng nhau</button>
+          <button class="btn danger" data-fx="direct">Thử ghi trực tiếp items.push</button>
+        </div>
+        <p style="font-size:.85rem;color:var(--muted)">Nút đỏ mô phỏng các việc <b>bị cấm</b> trong Flux để bạn thấy hậu quả.</p>
+      </div>
+      <div>
+        <b style="font-size:.85rem">State trong CartStore</b>
+        <div class="statebox" id="fxState">[]</div>
+        <b style="font-size:.85rem">Nhật ký action (Dispatcher)</b>
+        <div class="log" id="fxLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="flux-usesync">1.7 Kết nối store bên ngoài với React: <code>useSyncExternalStore</code> · Bất biến <span class="slide-ref">Slide 9</span></h3>
+  <p>Store trong ví dụ trên nằm <b>ngoài React</b>. Nếu tự viết <code>useState + useEffect</code> để đăng ký, rất dễ quên hủy đăng ký hoặc lỡ mất thay đổi. React cung cấp hook chuyên dụng:</p>
+<script type="text/x-code" data-lang="jsx" data-title="CartBadge.jsx">
+import { useSyncExternalStore } from 'react';
+
+export function CartBadge() {
+  const items = useSyncExternalStore(
+    cartStore.subscribe,   // 1. đăng ký, trả về hàm hủy; hàm phải ổn định
+    cartStore.getItems     // 2. getSnapshot: snapshot hiện tại
+    // 3. getServerSnapshot (tùy chọn): dùng khi render server + hydrate
+  );
+  const count = items.reduce((sum, i) => sum + i.qty, 0);
+  return <span aria-label="Số món trong giỏ">{count}</span>;
+}
+</script>
+  <div class="callout warn"><b>Điểm mấu chốt: so sánh snapshot bằng <code>Object.is</code></b>
+    React phát hiện thay đổi bằng cách so sánh <b>tham chiếu</b> (địa chỉ ô nhớ) của snapshot cũ và mới. Nếu bạn <b>mutate</b> (sửa trực tiếp) mảng, tham chiếu không đổi → React nghĩ “không có gì thay đổi” → <b>UI không cập nhật</b>. Vì vậy snapshot phải <b>bất biến</b> (immutable), và <code>getSnapshot</code> phải trả về cùng tham chiếu nếu store chưa đổi.</div>
+
+  <div class="grid2">
+<script type="text/x-code" data-lang="javascript" data-title="❌ Mutate" data-variant="bad">
+// Cùng một mảng → Object.is(cũ, mới) === true
+// → React KHÔNG thấy thay đổi
+items.find((i) => i.productId === 'p1').qty += 1;
+items.push({ productId: 'p3', qty: 1 });
+</script>
+<script type="text/x-code" data-lang="javascript" data-title="✅ Bất biến" data-variant="good">
+// Tạo dữ liệu mới, giữ phần không đổi
+items = items.map((i) => i.productId === 'p1'
+  ? { ...i, qty: i.qty + 1 } : i);
+// Xóa phần tử
+items = items.filter((i) => i.productId !== 'p1');
+</script>
+  </div>
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <ul>
+      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part6-state">3 quy tắc vàng của useState &amp; Tính bất biến</a>: <code>setItems(items)</code> sau khi <code>push</code> cũng không re-render — <b>cùng một lý do</b> <code>Object.is</code> như ở đây.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-4">Lỗi mutation biến toàn cục &amp; xử lý Date/random</a>: “cập nhật thuần” chính là khái niệm pure function đã học, áp dụng cho store.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">Hàm cleanup của useEffect</a>: <code>subscribe</code> trả về hàm hủy đúng như cleanup — <code>useSyncExternalStore</code> tự gọi hộ bạn, nên không bao giờ quên hủy đăng ký.</li>
+    </ul></div>
+  <p><b>Cập nhật thuần</b> (pure update): state mới chỉ phụ thuộc <i>state cũ + action</i>. Không gọi API, không dùng <code>Date.now()</code>, <code>Math.random()</code> trong đó — vì chúng làm kết quả thay đổi mỗi lần chạy.</p>
+
+  <div class="demo" id="objisDemo">
+    <h4>Thí nghiệm Object.is: vì sao mutate làm UI “đứng hình”?</h4>
+    <p style="margin-top:0">Mô phỏng React: chỉ render lại khi <code>Object.is(snapshotCũ, snapshotMới) === false</code>.</p>
+    <div class="row">
+      <button class="btn danger" id="oiMutate">qty += 1 (mutate)</button>
+      <button class="btn ok" id="oiImmut">qty + 1 (tạo mảng mới)</button>
+      <button class="btn" id="oiReset">Reset</button>
+    </div>
+    <div class="grid2" style="margin:8px 0 0">
+      <div><b style="font-size:.85rem">Dữ liệu thật trong store</b><div class="statebox" id="oiReal"></div></div>
+      <div><b style="font-size:.85rem">Những gì UI đang hiển thị</b><div class="statebox" id="oiUi"></div></div>
+    </div>
+    <div class="log" id="oiLog" style="margin-top:8px"></div>
+  </div>
+
+  <h3 id="flux-usereducer">1.8 Flux và useReducer · Nhiều store <span class="slide-ref">Slide 10</span></h3>
+  <p>React đã “mang” tư duy Flux vào bên trong component qua hook <code>useReducer</code>. Bảng ánh xạ:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Flux</th><th>useReducer</th></tr>
+    <tr><td>Action</td><td>Action truyền vào <code>dispatch</code></td></tr>
+    <tr><td>Dispatcher</td><td>Một phần được React quản lý qua <code>dispatch</code></td></tr>
+    <tr><td>Store logic</td><td>Hàm <b>reducer</b></td></tr>
+    <tr><td>Store state</td><td>State của Hook</td></tr>
+    <tr><td>View</td><td>React component</td></tr>
+  </table></div>
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">useReducer &amp; useRef: Khi nào nên dùng?</a> — tuần trước bạn mới biết <code>useReducer</code> là “useState cho logic phức tạp”. Tuần này bạn hiểu <b>vì sao</b> nó có dạng <code>(state, action)</code>: nó là Store của Flux thu nhỏ. Mục <a href="#usereducer">③</a> sẽ đi sâu.</div>
+  <div class="callout warn"><b>Nhiều Store và quan hệ phụ thuộc</b>
+    Flux truyền thống điều phối thứ tự giữa các store bằng <code>waitFor</code>. Nhưng: quá nhiều store phụ thuộc làm quan hệ khó quan sát; store mất tính độc lập; state bị chia nhỏ quá mức; một action tác động tới quá nhiều miền.</div>
+
+  <h3 id="flux-ap-dung">1.9 Khi nào và áp dụng Flux thế nào? <span class="slide-ref">Slide 11 – 12</span></h3>
+  <div class="grid2">
+    <div class="card"><h4>Nên cân nhắc Flux khi</h4><ul>
+      <li>Ứng dụng có nhiều component dùng chung dữ liệu</li>
+      <li>Một thay đổi ảnh hưởng nhiều vùng giao diện</li>
+      <li>Dự án quy mô vừa đến lớn</li></ul></div>
+    <div class="card"><h4>Vận dụng tư duy Flux bằng cách</h4><ul>
+      <li>Xác định các state quan trọng</li>
+      <li>Xác định các sự kiện làm state thay đổi</li>
+      <li>Chuẩn hóa action</li>
+      <li>Tập trung logic cập nhật vào nơi rõ ràng</li>
+      <li>Để view chủ yếu tập trung hiển thị</li></ul></div>
+  </div>
+
+  <h4>Cây quyết định: chọn công cụ nào?</h4>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 300" role="img" aria-label="Cây quyết định chọn useState, useReducer, Context hay store ngoài">
+      <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+      <g font-size="13" text-anchor="middle">
+        <rect class="n-box" x="330" y="10" width="240" height="44" rx="10"/><text x="450" y="37" class="bold">State của bạn thuộc loại nào?</text>
+        <rect class="n-blue" x="10" y="120" width="200" height="60" rx="10"/><text x="110" y="145" class="bold">useState</text><text x="110" y="166">chỉ dùng trong 1 component</text>
+        <rect class="n-violet" x="235" y="120" width="200" height="60" rx="10"/><text x="335" y="145" class="bold">useReducer</text><text x="335" y="166">logic cập nhật phức tạp</text>
+        <rect class="n-teal" x="460" y="120" width="200" height="60" rx="10"/><text x="560" y="145" class="bold">Context</text><text x="560" y="166">nhiều component ở xa dùng chung</text>
+        <rect class="n-ok" x="685" y="120" width="205" height="60" rx="10"/><text x="787" y="145" class="bold">Store ngoài</text><text x="787" y="166">cần log, undo, phát lại; nhóm đông</text>
+        <rect class="n-warn" x="300" y="230" width="300" height="50" rx="10"/><text x="450" y="252" class="bold">Chủ yếu là dữ liệu server?</text><text x="450" y="271">→ chưa cần Flux, dùng cache (TanStack Query – P4)</text>
+      </g>
+      <path class="edge" d="M380 56 L120 116" marker-end="url(#ar3)"/>
+      <path class="edge" d="M420 56 L340 116" marker-end="url(#ar3)"/>
+      <path class="edge" d="M480 56 L555 116" marker-end="url(#ar3)"/>
+      <path class="edge" d="M520 56 L780 116" marker-end="url(#ar3)"/>
+      <text x="230" y="80" font-size="12" class="muted">cục bộ</text>
+      <text x="345" y="92" font-size="12" class="muted">phức tạp</text>
+      <text x="530" y="92" font-size="12" class="muted">chia sẻ cây con</text>
+      <text x="660" y="80" font-size="12" class="muted">toàn cục</text>
+    </svg>
+    <figcaption>Bắt đầu đơn giản, nâng cấp khi gặp vấn đề cụ thể.</figcaption>
+  </figure>
+
+  <h4>6 bước áp dụng Flux vào thực chiến</h4>
+  <ol class="steps">
+    <li><b>Xác định nghiệp vụ chính</b> — ví dụ: đăng ký, đăng nhập, xem sản phẩm.</li>
+    <li><b>Liệt kê state toàn cục</b> — ví dụ: người dùng đang đăng nhập (<code>user</code>), giỏ hàng.</li>
+    <li><b>Liệt kê các action</b> — <code>auth/loggedIn</code>, <code>auth/loggedOut</code>, <code>cart/itemAdded</code>…</li>
+    <li><b>Thiết kế store</b> — reducer cho từng miền.</li>
+    <li><b>Kết nối view với store</b> — qua Context + custom hook.</li>
+    <li><b>Kiểm thử luồng dữ liệu</b> — test reducer như hàm thuần.</li>
+  </ol>
+  <div class="callout ok">Bạn sẽ áp dụng chính xác 6 bước này trong phần <a href="#bai-tap">Bài tập</a>.</div>
+
+  <div class="mark-done"><button data-done="flux">☐ Đã học xong mục Flux</button></div>
+</section>

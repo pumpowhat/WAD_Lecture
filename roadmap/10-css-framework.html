@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Framework</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.g12{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:8px;position:relative;margin:0 auto}
+.g12 .guide{grid-row:1;height:100%;background:#e2e8f0;border-radius:3px;min-height:110px}
+.g12 .card{grid-row:auto;background:#bfe3ff;border:1.5px solid #2455c3;border-radius:7px;min-height:50px;display:grid;place-items:center;font:700 12px var(--mono);color:#123;z-index:1}
+.g12 .card.b{background:#fde9dd;border-color:#c2410c}.g12 .card.c{background:#d9f0d4;border-color:#2c7a3b}
+.spans{display:grid;grid-template-columns:80px repeat(3,1fr);gap:6px;align-items:center;font:12.5px var(--mono)}
+.spans select{width:100%}
+.bp-strip{display:flex;font:11px var(--mono);border-radius:8px;overflow:hidden;border:1px solid var(--border);margin:6px 0}
+.bp-strip span{flex:1;text-align:center;padding:3px 0;background:var(--surface);color:var(--muted)}
+.bp-strip span.on{background:var(--pc);color:var(--on-strong);font-weight:700}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tri .h{font:700 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pc);margin-bottom:4px}
+.sim-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px;overflow:hidden}
+.sim-frame{transform-origin:0 0;border:8px solid #1f2937;border-radius:14px;background:#fff;overflow:hidden}
+.sim-frame iframe{display:block;border:0;background:#fff}
+@media (max-width:760px){.tri{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="p2" data-topic="10">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 2 · Thiết kế &amp; CSS Layout · Tuần 02</div>
+  <h1>CSS Framework</h1>
+  <p class="lead">CSS Framework là hệ thống làm sẵn: quy tắc CSS, quy ước, lớp tiện ích (utility class), khung layout và component. Mục tiêu là <b>làm nhanh hơn, nhất quán hơn, bớt CSS lặp lại</b>. Hai đại diện trong slide: Bootstrap (component-based) và Tailwind CSS (utility-first).</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 02 · tr. 63–72</span><span class="chip">7 mục</span><span class="chip">có bài tập</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Phân biệt component-based và utility-first.</li>
+    <li>Dùng lưới 12 cột với class responsive theo breakpoint.</li>
+    <li>Dịch cùng một ý tưởng sang CSS thuần, Bootstrap và Tailwind.</li>
+    <li>Làm được Ví dụ 1 và Ví dụ 2 của bài tập Tuần 02 theo 3 cách.</li>
+  </ol>
+</header>
+
+<section class="sec" id="framework-la-gi" data-title="Component-based vs utility-first">
+  <h2>Framework là gì: component-based vs utility-first</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Tính năng</th><th>Ý nghĩa</th></tr>
+    <tr><td>Grid system</td><td>Hệ thống lưới dựng sẵn</td></tr>
+    <tr><td>Responsive utilities</td><td>Class thay đổi theo breakpoint</td></tr>
+    <tr><td>Spacing system</td><td>Quy ước khoảng cách nhất quán (4, 8, 16px…)</td></tr>
+    <tr><td>Typography</td><td>Hệ thống cỡ chữ, độ đậm</td></tr>
+    <tr><td>Components</td><td>Nút, thẻ, menu, modal… dựng sẵn</td></tr>
+    <tr><td>Design tokens</td><td>Giá trị thiết kế dùng lại: spacing, color, radius</td></tr>
+  </table></div>
+  <div class="grid2">
+    <div class="card"><h4>Component-based (Bootstrap)</h4><textarea class="code-src" data-lang="html"><button class="btn btn-primary">Save</button></textarea>Một class mang cả “bộ trang phục” của component. Nhanh, giống nhau, nhưng muốn khác kiểu thì phải ghi đè CSS.</div>
+    <div class="card"><h4>Utility-first (Tailwind)</h4><textarea class="code-src" data-lang="html"><button class="px-4 py-2 font-medium bg-blue-600 text-white rounded">Save</button></textarea>Mỗi class làm <b>một việc</b>. Lắp ghép trực tiếp trong HTML, tùy biến tối đa, nhưng HTML dài hơn.</div>
+  </div>
+  <div class="grid2">
+    <div class="callout good"><b class="t">Lợi ích</b>Làm nhanh, nhất quán, có sẵn responsive và (một phần) accessibility, tài liệu tốt, cộng đồng lớn.</div>
+    <div class="callout bad"><b class="t">Đánh đổi</b>Phải học quy ước; giao diện dễ “na ná” nhau; tải thêm CSS/JS không dùng; khó làm thiết kế đặc thù; phụ thuộc phiên bản khi nâng cấp.</div>
+  </div>
+</section>
+
+<section class="sec" id="luoi-12-cot" data-title="Container & lưới 12 cột">
+  <h2>Container &amp; lưới 12 cột</h2>
+  <p>Grid của framework thường gồm: <b>container</b> (căn giữa, padding ngang, max-width theo breakpoint), <b>row</b>, <b>column</b>, <b>gutter</b> (khoảng giữa cột) và breakpoint.</p>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="css" data-title="Container tự viết (slide 66)">
+      .container {
+        width: 100%;
+        margin-inline: auto;
+        padding-inline: 1rem;
+        max-width: 1140px;
+      }
+    </textarea>
+    <div class="callout key"><b class="t">Vì sao 12?</b>12 chia hết cho 1, 2, 3, 4, 6 nên dễ chia: 6+6 hai cột bằng nhau · 4+8 sidebar + nội dung · 3+3+3+3 bốn cột. Đây là <b>quy ước của framework</b>, không phải giới hạn của CSS.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Bộ dựng lưới 12 cột theo breakpoint</div>
+    <p class="widget-sub">Chọn số cột (trên 12) mỗi thẻ chiếm ở từng breakpoint, rồi kéo bề ngang. Mặc định: 12/12 trên mobile (1 thẻ/hàng), 6/12 từ md (2 thẻ), 4/12 từ lg (3 thẻ), như slide 67.</p>
+    <div class="spans" id="spans"></div>
+    <div class="ctl" style="margin-top:8px"><label for="gW">bề ngang</label><input type="range" id="gW" min="320" max="1200" value="1000"><output id="gWo"></output></div>
+    <div class="bp-strip" id="gBp"><span>xs &lt;576</span><span>sm ≥576</span><span>md ≥768</span><span>lg ≥992</span><span>xl ≥1200</span></div>
+    <div style="overflow:auto"><div class="g12" id="g12"></div></div>
+    <div class="tri" style="margin-top:10px">
+      <div><div class="h">Bootstrap</div><div class="out" id="gBs"></div></div>
+      <div><div class="h">Tailwind</div><div class="out" id="gTw"></div></div>
+      <div><div class="h">CSS thuần</div><div class="out" id="gCss"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="utility-component" data-title="Utility, component & custom CSS">
+  <h2>Utility class, component &amp; custom CSS</h2>
+  <div class="grid2">
+    <div><h4>Utility class</h4><p>Mỗi class đại diện <b>một nhiệm vụ</b>: display, spacing, alignment, width/height, typography, color, visibility.</p>
+      <textarea class="code-src" data-lang="html"><div class="flex gap-4 items-center">…</div>
+<!-- = display:flex; gap:1rem; align-items:center --></textarea></div>
+    <div><h4>Component dựng sẵn</h4><p>Buttons, alerts, cards, navigation, modal, forms: nhanh và nhất quán. Cần kiểm tra: accessibility, khả năng tùy biến, và có <b>phụ thuộc JavaScript</b> không (modal, dropdown của Bootstrap cần file JS).</p></div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Framework xử lý</th><th>Custom CSS xử lý</th></tr>
+    <tr><td>Reset/base, layout primitives, utilities, component phổ biến</td><td>Nhận diện thương hiệu, component đặc thù của nghiệp vụ, tương tác đặc biệt, chỗ framework diễn đạt không tốt</td></tr>
+  </table></div>
+  <p><b>Tiêu chí chọn framework:</b> nhu cầu dự án · kỹ năng đội · mức tùy biến · design system hiện có · accessibility · tài liệu · hệ sinh thái · bảo trì · chi phí chuyển đổi.</p>
+</section>
+
+<section class="sec" id="bootstrap-tailwind" data-title="Responsive trong Bootstrap & Tailwind">
+  <h2>Responsive trong Bootstrap &amp; Tailwind</h2>
+  <div class="grid2">
+    <div class="tablewrap" style="margin:0"><table>
+      <tr><th>Bootstrap</th><th>từ</th></tr>
+      <tr><td><code>sm</code></td><td>576px</td></tr><tr><td><code>md</code></td><td>768px</td></tr><tr><td><code>lg</code></td><td>992px</td></tr><tr><td><code>xl</code></td><td>1200px</td></tr><tr><td><code>xxl</code></td><td>1400px</td></tr>
+    </table></div>
+    <div class="tablewrap" style="margin:0"><table>
+      <tr><th>Tailwind</th><th>từ</th></tr>
+      <tr><td><code>sm:</code></td><td>640px</td></tr><tr><td><code>md:</code></td><td>768px</td></tr><tr><td><code>lg:</code></td><td>1024px</td></tr><tr><td><code>xl:</code></td><td>1280px</td></tr><tr><td><code>2xl:</code></td><td>1536px</td></tr>
+    </table></div>
+  </div>
+  <div class="callout key"><b class="t">Cả hai đều mobile-first</b>Class không có tiền tố áp dụng từ màn hình nhỏ nhất. <code>md:flex</code> (Tailwind) hay <code>d-md-flex</code> (Bootstrap) nghĩa là “<b>từ</b> md trở lên thì flex”, giống <code>@media (min-width: 768px)</code>. Tailwind dùng cú pháp <code>{breakpoint}:{utility}</code> cho mọi thứ.</div>
+  <div class="widget">
+    <div class="widget-title">Phiên dịch: một ý tưởng, ba cách viết</div>
+    <p class="widget-sub">Chọn một yêu cầu thường gặp.</p>
+    <div class="seg" id="trSeg" style="margin-bottom:10px"></div>
+    <div class="tri"><div><div class="h">CSS thuần</div><div class="out" id="trCss"></div></div><div><div class="h">Bootstrap 5</div><div class="out" id="trBs"></div></div><div><div class="h">Tailwind</div><div class="out" id="trTw"></div></div></div>
+  </div>
+</section>
+
+<section class="sec" id="thuc-chien" data-title="Nhu cầu nào dùng công cụ nào">
+  <h2>Thực chiến: nhu cầu nào dùng công cụ nào</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Nhu cầu</th><th>Công cụ</th></tr>
+    <tr><td>Căn item theo một trục, navbar, toolbar</td><td>Flexbox</td></tr>
+    <tr><td>Hàng + cột có quan hệ, page layout, gallery tự đổi số cột</td><td>Grid</td></tr>
+    <tr><td>Thay đổi theo viewport</td><td>Media query</td></tr>
+    <tr><td>Thay đổi theo vùng chứa</td><td>Container query</td></tr>
+    <tr><td>Giá trị co giãn</td><td><code>%</code>, <code>fr</code>, <code>minmax()</code>, <code>clamp()</code></td></tr>
+    <tr><td>Quy ước dựng sẵn, làm nhanh</td><td>CSS Framework</td></tr>
+  </table></div>
+  <div class="callout bad"><b class="t">Cần tránh khi làm responsive (slide 63)</b>Fixed width toàn trang · quá nhiều breakpoint · breakpoint theo từng thiết bị cụ thể · ẩn nội dung quan trọng trên mobile · thu nhỏ chữ để “vừa màn hình” · dùng <code>!important</code> vá breakpoint liên tục · chỉ thử desktop và mobile cực trị.</div>
+</section>
+
+<section class="sec" id="bai-tap" data-title="Bài tập Tuần 02: Ví dụ 1 & 2" data-kind="ex">
+  <h2>Bài tập Tuần 02: Ví dụ 1 &amp; Ví dụ 2</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 72)</b>Làm <b>Ví dụ 1</b> và <b>Ví dụ 2</b> (slide 52–53) đáp ứng responsive theo 3 cách: CSS thuần, Bootstrap, Tailwind CSS. Tổng cộng 6 phiên bản.</div>
+  <div class="grid2">
+    <div class="card"><h4>Ví dụ 1</h4>Màn hình hẹp: HEADER, SIDE, CONTENT, FOOTER xếp chồng một cột. Màn hình rộng: HEADER trên cùng, SIDE (trái) và CONTENT (phải) cạnh nhau, FOOTER dưới cùng.</div>
+    <div class="card"><h4>Ví dụ 2</h4><b>&lt;576px</b>: Brand + nút ☰, menu dọc, “Section 1 2 3” nằm ngang, ảnh 200×200 trên tiêu đề. <b>576–767px</b>: menu ngang bên phải, sidebar Section 1–3 bên trái. <b>≥768px</b>: ảnh nằm cạnh tiêu đề và đoạn văn.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Lời giải CSS thuần chạy thử</div>
+    <div class="seg" id="exSeg" style="margin-bottom:8px"><button class="on" data-x="1">Ví dụ 1</button><button data-x="2">Ví dụ 2</button></div>
+    <div class="ctl"><label for="exW">bề ngang</label><input type="range" id="exW" min="320" max="1100" value="700"><output id="exWo"></output></div>
+    <div class="sim-box"><div id="exSim"></div></div>
+  </div>
+  <div class="tabset">
+    <div data-tab="Ví dụ 1 · CSS"><textarea class="code-src" data-lang="css" id="ex1css"></textarea></div>
+    <div data-tab="Ví dụ 1 · Bootstrap"><textarea class="code-src" data-lang="html">
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+      <div class="container-fluid min-vh-100 d-flex flex-column p-0">
+        <header class="bg-primary text-white p-3">HEADER</header>
+        <div class="row g-0 flex-grow-1">
+          <aside class="col-12 col-md-3 bg-warning p-3">SIDE</aside>     <!-- 12/12 → 3/12 từ md -->
+          <main  class="col-12 col-md-9 bg-success-subtle p-3">CONTENT</main>
+        </div>
+        <footer class="bg-warning-subtle p-3">FOOTER</footer>
+      </div>
+    </textarea></div>
+    <div data-tab="Ví dụ 1 · Tailwind"><textarea class="code-src" data-lang="html">
+      <script src="https://cdn.tailwindcss.com"></script>
+      <div class="min-h-screen grid grid-rows-[auto_auto_1fr_auto] md:grid-cols-[220px_1fr] md:grid-rows-[auto_1fr_auto]">
+        <header class="bg-blue-400 p-3 md:col-span-2">HEADER</header>
+        <aside  class="bg-amber-300 p-3">SIDE</aside>
+        <main   class="bg-lime-200 p-3">CONTENT</main>
+        <footer class="bg-orange-200 p-3 md:col-span-2">FOOTER</footer>
+      </div>
+    </textarea></div>
+    <div data-tab="Ví dụ 2 · CSS"><textarea class="code-src" data-lang="css" id="ex2css"></textarea></div>
+    <div data-tab="Ví dụ 2 · Bootstrap"><textarea class="code-src" data-lang="html">
+      <nav class="navbar navbar-expand-sm bg-light px-3">
+        <a class="navbar-brand fw-bold" href="#">Brand</a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">☰</button>
+        <div class="collapse navbar-collapse justify-content-end" id="menu">
+          <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="#">Home</a></li> … </ul>
+        </div>
+      </nav>
+      <div class="container-fluid"><div class="row">
+        <aside class="col-sm-3 d-flex flex-row flex-sm-column gap-2 py-2">     <!-- ngang <576, dọc từ sm -->
+          <a href="#s1">Section 1</a><a href="#s2">Section 2</a><a href="#s3">Section 3</a>
+        </aside>
+        <main class="col-sm-9 bg-warning-subtle py-3">
+          <div class="d-md-flex gap-3">                                     <!-- ảnh cạnh chữ từ md -->
+            <img src="https://placehold.co/200x200" class="img-fluid mb-2" alt="Ảnh minh họa">
+            <div><h2>Main Content Heading</h2><p>…</p></div>
+          </div>
+          <h3 id="s1">Section 1</h3><p>Details about Section 1 go here.</p> …
+        </main>
+      </div></div>
+      <footer class="text-center py-2 bg-light">Footer content goes here</footer>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </textarea></div>
+    <div data-tab="Ví dụ 2 · Tailwind"><textarea class="code-src" data-lang="html">
+      <nav class="flex flex-wrap items-center justify-between bg-gray-100 px-4 py-2">
+        <b>Brand</b>
+        <button class="sm:hidden" onclick="menu.classList.toggle('hidden')">☰</button>
+        <ul id="menu" class="hidden w-full sm:flex sm:w-auto sm:gap-4">            <!-- dọc <640, ngang từ sm -->
+          <li>Home</li><li>About</li><li>Services</li><li>Contact</li>
+        </ul>
+      </nav>
+      <div class="sm:grid sm:grid-cols-[1fr_3fr]">
+        <aside class="flex gap-3 p-2 sm:flex-col">Section 1 · Section 2 · Section 3</aside>
+        <main class="bg-yellow-100 p-4">
+          <div class="md:flex md:gap-4">
+            <img src="https://placehold.co/200x200" class="max-w-full h-auto" alt="Ảnh minh họa">
+            <div><h2 class="text-2xl font-bold">Main Content Heading</h2><p>…</p></div>
+          </div>
+        </main>
+      </div>
+      <footer class="text-center bg-gray-100 py-2">Footer content goes here</footer>
+    </textarea></div>
+  </div>
+  <div class="callout key"><b class="t">Checklist tự chấm</b>Có meta viewport · không cuộn ngang ở 320px · ảnh không tràn (<code>max-width:100%</code>) · chữ ≥ 16px trên mobile · nút/link ≥ 44px · đã kéo thử mọi độ rộng từ 320 đến 1440 · dùng phím Tab đi được qua menu.</div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>col-12 col-md-6 col-lg-4</code> (Bootstrap) ở màn hình 800px, mỗi thẻ chiếm?","o":["12/12 (1 thẻ/hàng)","6/12 (2 thẻ/hàng)","4/12 (3 thẻ/hàng)","3/12"],"a":1,"why":"800px ≥ md (768) nhưng &lt; lg (992) → áp col-md-6."},
+    {"q":"Trong Tailwind, <code>md:flex</code> nghĩa là?","o":["Chỉ flex trên màn hình md","flex từ 768px trở lên","flex dưới 768px","Không hợp lệ"],"a":1,"why":"Mobile-first: tiền tố = từ breakpoint đó trở lên."},
+    {"q":"Đâu là đặc điểm của utility-first?","o":["Một class cho cả component","Mỗi class làm một việc, lắp ghép trong HTML","Không có breakpoint","Bắt buộc dùng JavaScript"],"a":1,"why":"Ví dụ px-4 py-2 font-medium."},
+    {"q":"Vì sao lưới phổ biến là 12 cột?","o":["CSS chỉ hỗ trợ 12 cột","12 chia hết cho 2, 3, 4, 6 nên dễ chia bố cục","Màn hình có 12 vùng","Do Tailwind quy định"],"a":1,"why":"Đây là quy ước tiện chia, không phải giới hạn CSS."},
+    {"q":"Điều nào nên <b>tránh</b> khi làm responsive?","o":["Dùng max-width: 100% cho ảnh","Đặt breakpoint theo từng mẫu điện thoại cụ thể","Dùng mobile-first","Kiểm tra nhiều độ rộng"],"a":1,"why":"Breakpoint nên xuất phát từ nội dung."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl } = T;
+/* 12-col builder */
+const BPS = [["xs", 0], ["sm", 576], ["md", 768], ["lg", 992], ["xl", 1200]];
+const cards = [["A", { xs: 12, md: 6, lg: 4 }], ["B", { xs: 12, md: 6, lg: 4 }], ["C", { xs: 12, md: 12, lg: 4 }]];
+const OPTS = ["—", 1, 2, 3, 4, 6, 8, 9, 12];
+$("#spans").innerHTML = `<span></span>${cards.map(([n]) => `<b style="text-align:center">Thẻ ${n}</b>`).join("")}` + ["xs", "sm", "md", "lg"].map((bp) => `<span>${bp}${bp === "xs" ? "" : " ≥" + BPS.find((x) => x[0] === bp)[1]}</span>${cards.map(([n, s], i) => `<select data-i="${i}" data-bp="${bp}" aria-label="${n} ${bp}">${OPTS.map((o) => `<option ${String(s[bp] ?? "—") === String(o) ? "selected" : ""}>${o}</option>`).join("")}</select>`).join("")}`).join("");
+function g12() {
+  const W = +$("#gW").value; $("#gWo").textContent = W + "px";
+  $$("#spans select").forEach((s) => { const v = s.value; if (v === "—") delete cards[+s.dataset.i][1][s.dataset.bp]; else cards[+s.dataset.i][1][s.dataset.bp] = +v; });
+  const act = BPS.filter((b) => W >= b[1]).pop()[0];
+  $$("#gBp span").forEach((s, i) => s.classList.toggle("on", BPS[i][0] === act));
+  const spanAt = (s) => { let v = 12; for (const [bp, min] of BPS) if (W >= min && s[bp] != null) v = s[bp]; return v; };
+  const g = $("#g12"); g.style.width = Math.min(W, 1100) + "px";
+  g.innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="guide" style="grid-column:${i + 1}"></div>`).join("")
+    + cards.map(([n, s], i) => `<div class="card ${["", "b", "c"][i]}" style="grid-column:span ${spanAt(s)}">${n} · ${spanAt(s)}/12</div>`).join("");
+  const bs = cards.map(([n, s]) => `<div class="${Object.entries(s).map(([bp, v]) => (bp === "xs" ? `col-${v}` : `col-${bp}-${v}`)).join(" ")}">${n}</div>`);
+  $("#gBs").textContent = `<div class="container">\n  <div class="row">\n${bs.map((x) => "    " + x).join("\n")}\n  </div>\n</div>`;
+  const tw = cards.map(([n, s]) => `<div class="${Object.entries(s).map(([bp, v]) => (bp === "xs" ? `col-span-${v}` : `${bp}:col-span-${v}`)).join(" ")}">${n}</div>`);
+  $("#gTw").textContent = `<div class="grid grid-cols-12 gap-4">\n${tw.map((x) => "  " + x).join("\n")}\n</div>\n<!-- lưu ý: sm Tailwind = 640px -->`;
+  const used = ["xs", "sm", "md", "lg"].filter((bp) => cards.some(([, s]) => s[bp] != null));
+  $("#gCss").textContent = `.row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; }\n` + used.map((bp) => {
+    const rules = cards.filter(([, s]) => s[bp] != null).map(([n, s]) => `.${n} { grid-column: span ${s[bp]}; }`).join("\n");
+    const min = BPS.find((b) => b[0] === bp)[1];
+    return min ? `@media (min-width: ${min}px) {\n${rules.split("\n").map((r) => "  " + r).join("\n")}\n}` : rules;
+  }).join("\n");
+}
+$("#spans").addEventListener("change", g12); $("#gW").addEventListener("input", g12); g12();
+
+/* translator */
+const TR = [
+  ["2 cột từ md", ".wrap { display: grid; gap: 1rem; }\n@media (min-width: 768px) {\n  .wrap { grid-template-columns: 1fr 1fr; }\n}", '<div class="row">\n  <div class="col-md-6">A</div>\n  <div class="col-md-6">B</div>\n</div>', '<div class="grid gap-4 md:grid-cols-2">\n  <div>A</div><div>B</div>\n</div>'],
+  ["Ẩn trên mobile", ".promo { display: none; }\n@media (min-width: 768px) {\n  .promo { display: block; }\n}", '<div class="d-none d-md-block">Quảng cáo</div>', '<div class="hidden md:block">Quảng cáo</div>'],
+  ["Căn giữa flex", ".box {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}", '<div class="d-flex justify-content-center align-items-center">…</div>', '<div class="flex justify-center items-center">…</div>'],
+  ["Khoảng cách & bo góc", ".card {\n  padding: 1rem;\n  margin-bottom: 1.5rem;\n  border-radius: .5rem;\n}", '<div class="p-3 mb-4 rounded">…</div>', '<div class="p-4 mb-6 rounded-lg">…</div>'],
+  ["Nút chính", ".btn-main {\n  padding: .5rem 1rem;\n  background: #2563eb;\n  color: white;\n  border-radius: .375rem;\n}", '<button class="btn btn-primary">Lưu</button>', '<button class="px-4 py-2 bg-blue-600 text-white rounded-md">Lưu</button>'],
+  ["Menu dọc → ngang từ sm", ".menu { display: flex; flex-direction: column; }\n@media (min-width: 576px) {\n  .menu { flex-direction: row; gap: 1rem; }\n}", '<ul class="nav flex-column flex-sm-row">…</ul>', '<ul class="flex flex-col sm:flex-row sm:gap-4">…</ul>'],
+];
+$("#trSeg").innerHTML = TR.map((t, i) => `<button data-i="${i}" class="${i ? "" : "on"}">${t[0]}</button>`).join("");
+function tr(i) { const [, c, b, w] = TR[i]; $("#trCss").innerHTML = hl(c, "css"); $("#trBs").innerHTML = hl(b, "html"); $("#trTw").innerHTML = hl(w, "html"); }
+$("#trSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#trSeg button").forEach((x) => x.classList.toggle("on", x === b)); tr(+b.dataset.i); });
+tr(0);
+
+/* exercise simulator */
+const EX1_CSS = `* { box-sizing: border-box; }
+body { margin: 0; font: 14px system-ui, sans-serif; }
+.layout {
+  display: grid;
+  min-height: 100vh;
+  grid-template-areas: "header" "side" "content" "footer";   /* mobile: 1 cột */
+  grid-template-rows: auto 1fr 2fr auto;
+}
+header { grid-area: header; background: #7aa7e8; }
+aside  { grid-area: side;    background: #f2c75c; }
+main   { grid-area: content; background: #b7d98b; }
+footer { grid-area: footer;  background: #f6c88e; }
+header, aside, main, footer { padding: 8px; font: bold 11px monospace; }
+@media (min-width: 600px) {          /* chỗ layout 1 cột bắt đầu quá thưa */
+  .layout {
+    grid-template-columns: 200px 1fr;
+    grid-template-areas: "header header" "side content" "footer footer";
+    grid-template-rows: auto 1fr auto;
+  }
+}`;
+const EX1_HTML = `<div class="layout"><header>HEADER</header><aside>SIDE</aside><main>CONTENT</main><footer>FOOTER</footer></div>`;
+const EX2_CSS = `* { box-sizing: border-box; }
+body { margin: 0; font: 14px system-ui, sans-serif; color: #222; }
+nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 8px 12px; background: #f1f3f6; }
+nav ul { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; }  /* <576: menu dọc */
+.burger { border: 1px solid #999; background: #fff; border-radius: 4px; }
+.sections { display: flex; gap: 10px; padding: 6px 12px; }                                           /* <576: ngang */
+main { background: #fff7c2; padding: 12px; }
+.hero img { width: 200px; max-width: 100%; height: auto; display: block; background: #ccc; }
+footer { text-align: center; padding: 8px; background: #f1f3f6; }
+@media (min-width: 576px) {
+  nav ul { width: auto; flex-direction: row; gap: 14px; }
+  .burger { display: none; }
+  .page { display: grid; grid-template-columns: 1fr 3fr; }
+  .sections { flex-direction: column; }                                                            /* sidebar dọc */
+}
+@media (min-width: 768px) {
+  .hero { display: flex; gap: 16px; align-items: flex-start; }                                       /* ảnh cạnh chữ */
+}`;
+const EX2_HTML = `<nav><b>Brand</b><button class="burger">☰</button><ul><li>Home</li><li>About</li><li>Services</li><li>Contact</li></ul></nav>
+<div class="page"><div class="sections"><a>Section 1</a><a>Section 2</a><a>Section 3</a></div>
+<main><div class="hero"><img alt="200 × 200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%23d4d4d4'/%3E%3Ctext x='100' y='105' text-anchor='middle' fill='%23777' font-size='20'%3E200 × 200%3C/text%3E%3C/svg%3E"><div><h2>Main Content Heading</h2><p>This is a paragraph of text in the main content area. It provides information about the topic discussed in this section.</p></div></div>
+<h3>Section 1</h3><p>Details about Section 1 go here.</p><h3>Section 2</h3><p>Details about Section 2 go here.</p></main></div>
+<footer>Footer content goes here</footer>`;
+$("#ex1css").replaceWith(T.codeBlock(EX1_CSS, "css", "style.css (Ví dụ 1)"));
+$("#ex2css").replaceWith(T.codeBlock(EX2_CSS, "css", "style.css (Ví dụ 2)"));
+let ex = 1;
+function exSim() {
+  const W = +$("#exW").value; $("#exWo").textContent = W + "px";
+  const host = $("#exSim"), H = 420, avail = host.parentElement.clientWidth - 4, scale = Math.min(1, avail / (W + 16));
+  host.style.height = (H + 16) * scale + "px";
+  let f = $(".sim-frame", host);
+  if (!f) { host.innerHTML = `<div class="sim-frame"><iframe sandbox="" title="Lời giải"></iframe></div>`; f = $(".sim-frame", host); }
+  const ifr = $("iframe", f); ifr.style.width = W + "px"; ifr.style.height = H + "px";
+  f.style.width = W + 16 + "px"; f.style.height = H + 16 + "px"; f.style.transform = `scale(${scale})`;
+  const html = `<!doctype html><meta name="viewport" content="width=device-width"><style>${ex === 1 ? EX1_CSS : EX2_CSS}</style>${ex === 1 ? EX1_HTML : EX2_HTML}`;
+  if (ifr.dataset.k !== html) { ifr.srcdoc = html; ifr.dataset.k = html; }
+}
+$("#exSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; ex = +b.dataset.x; $$("#exSeg button").forEach((x) => x.classList.toggle("on", x === b)); exSim(); });
+$("#exW").addEventListener("input", exSim); addEventListener("resize", exSim); exSim();
+})();
+</script>
+</body>
+</html>

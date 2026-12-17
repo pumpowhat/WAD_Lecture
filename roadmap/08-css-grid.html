@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Grid</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.gstage{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;overflow:auto;color:#111}
+.g-cell{background:#bfe3ff;border:1.5px solid #2455c3;border-radius:6px;font:700 12px var(--mono);display:grid;place-items:center;min-height:40px;color:#123}
+.terms-grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:70px 70px;gap:14px;padding:22px;background:#f8fafc;border-radius:12px}
+.terms-grid .c{background:#e2e8f0;border-radius:6px;transition:.2s}
+.terms-grid .c.hl{background:#c2410c;box-shadow:0 0 0 3px #fde9dd}
+.terms-grid .ln{position:absolute;background:#2455c3;opacity:0;transition:.2s}
+.terms-grid .ln.hl{opacity:1}
+.terms-grid .num{position:absolute;font:700 11px var(--mono);color:#2455c3}
+.terms-grid .gap{position:absolute;background:repeating-linear-gradient(45deg,#f59e0b66,#f59e0b66 3px,transparent 3px,transparent 6px);opacity:0;transition:.2s}
+.terms-grid .gap.hl{opacity:1}
+.colw{display:flex;gap:6px;margin-top:6px;font:11px var(--mono);color:var(--muted)}
+.place-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,56px);gap:6px;padding:20px 20px 8px 26px;background:#f8fafc;border-radius:12px}
+.place-grid .bg{background:#e2e8f0;border-radius:5px}
+.place-grid .x{background:#c2410ccc;color:#fff;border-radius:8px;display:grid;place-items:center;font:700 14px var(--mono);z-index:2}
+.place-grid .lnum{position:absolute;font:700 11px var(--mono);color:#2455c3}
+.areas-out{display:grid;gap:6px;min-height:220px}
+.areas-out div{border-radius:8px;display:grid;place-items:center;font:700 13px var(--mono);color:#111}
+.fitfill{display:grid;gap:8px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:8px;margin:4px 0 12px}
+.fitfill div{background:#bfe3ff;border:1.5px solid #2455c3;border-radius:6px;height:46px;display:grid;place-items:center;font:700 12px var(--mono);color:#123}
+.trackviz{display:flex;gap:0;height:16px;margin-top:4px}
+.trackviz span{border:1px dashed #94a3b8;border-radius:3px;background:#94a3b822}
+</style>
+</head>
+<body class="p2" data-topic="08">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 2 · Thiết kế &amp; CSS Layout · Tuần 02</div>
+  <h1>CSS Grid</h1>
+  <p class="lead">CSS Grid là hệ thống bố cục <b>hai chiều</b>: bạn kiểm soát cả hàng lẫn cột cùng lúc, đặt item theo vùng, dựng layout trang, gallery, dashboard mà không cần thêm thẻ bọc. Flexbox xếp theo một đường; Grid xếp theo một mạng lưới.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 02 · tr. 38–50</span><span class="chip">9 mục</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Gọi đúng tên line, track, cell, area, gap.</li>
+    <li>Viết grid-template-columns với fr, repeat(), minmax().</li>
+    <li>Đặt item bằng line number, span và template areas.</li>
+    <li>Làm gallery responsive không cần media query; biết khi nào dùng Grid hay Flexbox.</li>
+  </ol>
+</header>
+
+<section class="sec" id="thuat-ngu" data-title="Thuật ngữ Grid">
+  <h2>Thuật ngữ Grid</h2>
+  <div class="grid2">
+    <div>
+      <textarea class="code-src" data-lang="css">
+        .container {
+          display: grid;   /* grid container */
+          grid-template-columns: 1fr 1fr 1fr;
+          grid-template-rows: 70px 70px;
+          gap: 14px;
+        }
+        /* con trực tiếp = grid items */
+      </textarea>
+      <p class="small">Khác Flexbox, chỉ <code>display: grid</code> thì chưa thấy gì khác: phải khai báo <b>cấu trúc track</b> (hàng, cột) mới khai thác được Grid.</p>
+    </div>
+    <div class="widget" style="margin:0">
+      <div class="widget-title">Bấm thuật ngữ để tô sáng</div>
+      <div class="seg" id="tgSeg" style="margin:8px 0"><button data-t="line" class="on">Grid line</button><button data-t="track">Track</button><button data-t="cell">Cell</button><button data-t="area">Area</button><button data-t="gap">Gap</button></div>
+      <div class="terms-grid" id="tg"></div>
+      <p class="small" id="tgInfo"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="explicit" data-title="fr, repeat(), minmax()">
+  <h2>Explicit grid: fr, gap, repeat(), minmax()</h2>
+  <p class="lead2"><b>Explicit grid</b> (lưới tường minh) là lưới bạn khai báo bằng <code>grid-template-columns</code> và <code>grid-template-rows</code>. Ví dụ <code>200px 1fr 1fr</code> + <code>auto 1fr</code> là 3 cột, 2 hàng.</p>
+  <dl class="terms">
+    <dt>fr</dt><dd>“fraction” = một phần của <b>chỗ còn lại</b> sau khi trừ các track cố định và gap. <code>150px 1.5fr 1fr</code>: cột 1 lấy 150px, chỗ còn lại chia 1.5 : 1.</dd>
+    <dt>repeat(n, x)</dt><dd><code>repeat(4, 1fr)</code> = <code>1fr 1fr 1fr 1fr</code>.</dd>
+    <dt>minmax(a, b)</dt><dd>Track không nhỏ hơn a, không lớn hơn b. <code>repeat(3, minmax(200px, 1fr))</code>.</dd>
+    <dt>gap</dt><dd>Khoảng cách giữa các track (tên cũ: <code>grid-gap</code>).</dd>
+  </dl>
+  <div class="widget">
+    <div class="widget-title">Máy dựng track</div>
+    <p class="widget-sub">Gõ giá trị grid-template-columns, kéo bề ngang container. Dòng dưới cùng là bề ngang thật mà trình duyệt tính cho từng cột.</p>
+    <input id="tkIn" value="150px 1.5fr 1fr" style="width:100%;font:14px var(--mono)" aria-label="grid-template-columns">
+    <div class="row" style="margin:8px 0" id="tkQuick"></div>
+    <div class="ctl"><label for="tkW">bề ngang container</label><input type="range" id="tkW" min="240" max="760" value="620"><output id="tkWo"></output></div>
+    <div class="ctl"><label for="tkG">gap</label><input type="range" id="tkG" min="0" max="32" value="8"><output id="tkGo"></output></div>
+    <div class="gstage"><div id="tkGrid" style="display:grid"></div></div>
+    <div class="out" id="tkOut" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="sec" id="dat-item" data-title="Đặt item: start/end, span">
+  <h2>Đặt item: start / end, span, named lines</h2>
+  <p class="lead2">Đặt item bằng <b>số thứ tự line</b> (line đánh số từ 1, ở cả hai mép). <code>grid-column: 2 / 4</code> = bắt đầu ở line 2, kết thúc ở line 4 (chiếm 2 cột). <code>span 2</code> = kéo dài 2 track.</p>
+  <div class="widget">
+    <div class="widget-title">Đặt ô X lên lưới 4×3</div>
+    <p class="widget-sub">Số xanh là số line. Thử <code>1 / 3</code>, <code>2 / span 2</code>, <code>1 / -1</code> (từ line đầu tới line cuối).</p>
+    <div class="grid2">
+      <div>
+        <div class="ctl"><label for="pC">grid-column</label><input id="pC" value="2 / 4" style="font:14px var(--mono)"><output></output></div>
+        <div class="ctl"><label for="pR">grid-row</label><input id="pR" value="1 / span 2" style="font:14px var(--mono)"><output></output></div>
+        <div class="row" id="pQuick"></div>
+        <div class="out" id="pOut" style="margin-top:8px"></div>
+      </div>
+      <div class="place-grid" id="pg"></div>
+    </div>
+  </div>
+  <textarea class="code-src" data-lang="css" data-title="Named grid lines (slide 44): đặt tên cho line">
+    .container {
+      display: grid;
+      grid-template-columns: [column-1] 150px [column-2] 1.5fr [column-3] 1fr;
+    }
+    .item { grid-column: column-2 / column-3; grid-row: 1 / 3; }
+  </textarea>
+</section>
+
+<section class="sec" id="template-areas" data-title="Template areas">
+  <h2>Template areas: vẽ layout bằng chữ</h2>
+  <p class="lead2"><code>grid-template-areas</code> cho phép “vẽ” bố cục bằng các chuỗi, mỗi chuỗi là một hàng, mỗi từ là một ô. Item gán tên bằng <code>grid-area</code>. Dấu <code>.</code> là ô trống.</p>
+  <div class="widget">
+    <div class="widget-title">Sửa bản vẽ, layout đổi theo</div>
+    <p class="widget-sub">Mỗi tên phải tạo thành một <b>hình chữ nhật</b>; mỗi hàng phải có cùng số ô.</p>
+    <div class="grid2">
+      <div><textarea id="arIn" spellcheck="false" style="width:100%;min-height:120px;font:14px/1.6 var(--mono)">"header header header"
+"nav    main   aside"
+"nav    main   ."
+"footer footer footer"</textarea>
+        <div class="row" id="arQuick"></div>
+        <div class="out" id="arCode" style="margin-top:8px"></div></div>
+      <div><div class="gstage"><div class="areas-out" id="arOut"></div></div><p class="small" id="arMsg"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="auto-fit" data-title="auto-fit vs auto-fill">
+  <h2>auto-fit vs auto-fill: responsive không cần media query</h2>
+  <p class="lead2"><code>repeat(auto-fit, minmax(150px, 1fr))</code>: “tạo bao nhiêu cột cũng được, miễn mỗi cột ≥ 150px”. Số cột tự đổi theo bề ngang container. Đây là công thức gallery trong slide 49.</p>
+  <div class="widget">
+    <div class="widget-title">So sánh khi có ít item</div>
+    <p class="widget-sub">Khác biệt chỉ lộ ra khi <b>item ít hơn số cột có thể chứa</b>: auto-fill giữ các cột trống (đường đứt), auto-fit gộp cột trống lại để item giãn hết hàng.</p>
+    <div class="ctl"><label for="ffW">bề ngang</label><input type="range" id="ffW" min="200" max="760" value="700"><output id="ffWo"></output></div>
+    <div class="ctl"><label for="ffN">số item</label><input type="range" id="ffN" min="1" max="10" value="2"><output id="ffNo"></output></div>
+    <div class="small"><b>auto-fill</b></div><div class="fitfill" id="ff1"></div><div class="trackviz" id="ff1t"></div>
+    <div class="small" style="margin-top:12px"><b>auto-fit</b></div><div class="fitfill" id="ff2"></div>
+  </div>
+</section>
+
+<section class="sec" id="implicit" data-title="Implicit grid & auto-placement">
+  <h2>Implicit grid &amp; auto-placement</h2>
+  <p>Khi có <b>nhiều item hơn số ô khai báo</b>, Grid tự tạo thêm track: phần đó là <b>implicit grid</b>. Kích thước của chúng lấy từ <code>grid-auto-rows</code> / <code>grid-auto-columns</code>. Thuật toán <b>auto-placement</b> tự đặt item vào ô trống theo <code>grid-auto-flow</code> (row mặc định, column, hoặc thêm <code>dense</code> để lấp lỗ).</p>
+  <div class="play" data-title="Khai báo 2 hàng nhưng có 9 item; ô 3 chiếm 2 cột. Thử grid-auto-flow: row dense" data-h="320">
+    <textarea data-part="html">
+      <div class="g">
+        <div>1</div><div>2</div><div class="wide">3 (span 2)</div><div>4</div><div>5</div>
+        <div>6</div><div>7</div><div>8</div><div>9</div>
+      </div>
+    </textarea>
+    <textarea data-part="css">
+      .g {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: 50px 50px;   /* explicit: 2 hàng */
+        grid-auto-rows: 80px;            /* hàng tự sinh cao 80px */
+        grid-auto-flow: row;             /* thử: row dense, column */
+        gap: 6px;
+      }
+      .g div { background: #bfe3ff; border: 1px solid #2455c3; border-radius: 6px; display: grid; place-items: center; font: bold 14px monospace; }
+      .wide { grid-column: span 2; background: #fde9dd !important; }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="alignment-overlap" data-title="Alignment & overlap">
+  <h2>Alignment &amp; overlap trong Grid</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Thuộc tính</th><th>Căn cái gì</th></tr>
+    <tr><td><code>justify-items</code> / <code>align-items</code> / <code>place-items</code></td><td>Item <b>bên trong ô</b> của nó (ngang / dọc / cả hai)</td></tr>
+    <tr><td><code>justify-content</code> / <code>align-content</code> / <code>place-content</code></td><td><b>Toàn bộ lưới</b> trong container khi còn dư chỗ</td></tr>
+    <tr><td><code>justify-self</code> / <code>align-self</code></td><td>Một item riêng</td></tr>
+  </table></div>
+  <p>Thử trực tiếp ở <a href="06-css-layout-nen-tang.html#box-alignment">sân chơi Box Alignment</a> (chủ đề trước).</p>
+  <h3>Overlap: nhiều item cùng một vùng</h3>
+  <p>Hai item có thể đặt vào cùng grid area và chồng lên nhau; <code>z-index</code> quyết định lớp trên. Ứng dụng: chữ trên ảnh hero, badge trên card, lớp trang trí. Không cần <code>position: absolute</code>.</p>
+  <div class="play" data-title="Chữ trên ảnh hero và badge góc thẻ bằng Grid overlap" data-h="240">
+    <textarea data-part="html">
+      <div class="hero">
+        <div class="img"></div>
+        <h2 class="text">Khóa học Web 2026</h2>
+        <span class="badge">MỚI</span>
+      </div>
+    </textarea>
+    <textarea data-part="css">
+      .hero { display: grid; height: 200px; border-radius: 12px; overflow: hidden; }
+      .hero > * { grid-area: 1 / 1; }               /* cả ba cùng ô 1,1 → chồng nhau */
+      .img  { background: linear-gradient(135deg, #1e3a8a, #0e7490); }
+      .text { place-self: center; color: white; z-index: 1; margin: 0; }
+      .badge { place-self: start end; margin: 10px; background: #f59e0b; padding: 2px 10px; border-radius: 99px; font-weight: bold; z-index: 2; }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="flex-vs-grid" data-title="Flexbox hay Grid?">
+  <h2>Flexbox hay Grid? Kết hợp cả hai</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Flexbox</th><th>Grid</th></tr>
+    <tr><td>Chủ yếu <b>một chiều</b></td><td><b>Hai chiều</b></td></tr>
+    <tr><td><b>Content-driven</b>: kích thước theo nội dung</td><td><b>Layout-driven</b>: định khung trước, nội dung vào sau</td></tr>
+    <tr><td>Navbar, toolbar, button group</td><td>Page layout, dashboard, gallery</td></tr>
+    <tr><td>Căn theo trục</td><td>Hàng và cột có quan hệ với nhau</td></tr>
+  </table></div>
+  <div class="callout key"><b class="t">Không phải chọn một</b>Grid cho <b>cấu trúc lớn</b> của trang, Flexbox cho <b>thành phần bên trong</b> (navbar trong header, hàng nút trong card). Luyện thêm: flexboxfroggy.com và cssgridgarden.com (slide 50).</div>
+  <div class="play" data-title="Layout trang: Grid cho khung, Flexbox cho header và card" data-h="300">
+    <textarea data-part="html">
+      <div class="page">
+        <header><b>ShopMini</b><nav><a>Trang chủ</a><a>Sản phẩm</a></nav></header>
+        <aside>Danh mục</aside>
+        <main>
+          <div class="card"><span>Áo thun</span><button>Mua</button></div>
+          <div class="card"><span>Giày</span><button>Mua</button></div>
+        </main>
+        <footer>© 2026</footer>
+      </div>
+    </textarea>
+    <textarea data-part="css">
+      .page {                                  /* GRID: khung 2 chiều */
+        display: grid; gap: 8px; min-height: 260px;
+        grid-template-columns: 160px 1fr;
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas: "h h" "a m" "f f";
+      }
+      header { grid-area: h; display: flex; justify-content: space-between; }  /* FLEX bên trong */
+      nav { display: flex; gap: 12px; }
+      aside { grid-area: a; } main { grid-area: m; } footer { grid-area: f; }
+      .card { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+      header, aside, main, footer { background: #f1f5f9; padding: 8px; border-radius: 6px; }
+      .card { background: white; padding: 6px 10px; border-radius: 6px; }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Container 700px, <code>grid-template-columns: 100px 1fr 2fr</code>, gap 0. Cột 3 rộng?","o":["400px","300px","200px","466px"],"a":0,"why":"Còn lại 700 − 100 = 600px, chia 1:2 → cột 2 = 200, cột 3 = 400."},
+    {"q":"Lưới 4 cột. <code>grid-column: 1 / -1</code> nghĩa là?","o":["Chỉ cột 1","Từ line đầu tới line cuối: chiếm cả 4 cột","Cột cuối","Lỗi cú pháp"],"a":1,"why":"-1 là line cuối cùng (đếm ngược)."},
+    {"q":"<code>grid-column: 2 / span 3</code> kết thúc ở line nào?","o":["3","4","5","6"],"a":2,"why":"Bắt đầu line 2, kéo 3 track → kết thúc line 5."},
+    {"q":"Có 2 item, container đủ chỗ cho 4 cột 150px. Khác biệt auto-fill và auto-fit?","o":["Không khác","auto-fill giữ 2 cột trống; auto-fit gộp cột trống để 2 item giãn","auto-fit giữ cột trống","auto-fill báo lỗi"],"a":1,"why":"auto-fit thu gọn track rỗng về 0 nên các item 1fr giãn hết hàng."},
+    {"q":"Template areas nào <b>không hợp lệ</b>?","o":["\"a a\" \"b b\"","\"a b\" \"a b\"","\"a b\" \"b a\"","\"a .\" \"a b\""],"a":2,"why":"Vùng a và b không còn là hình chữ nhật."},
+    {"q":"Nên dùng gì cho thanh menu ngang và dashboard nhiều ô?","o":["Grid cho menu, Flex cho dashboard","Flex cho menu, Grid cho dashboard","Chỉ Grid","Chỉ float"],"a":1,"why":"Menu là một chiều (Flex); dashboard có hàng và cột liên quan (Grid)."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+/* terms */
+const tg = $("#tg");
+tg.innerHTML = Array.from({ length: 6 }, (_, i) => `<div class="c" data-i="${i}"></div>`).join("");
+function tgDraw(t) {
+  $$(".ln,.num,.gap", tg).forEach((x) => x.remove());
+  $$(".c", tg).forEach((c) => c.classList.remove("hl"));
+  const cs = $$(".c", tg).map((c) => ({ l: c.offsetLeft, t: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }));
+  const xs = [cs[0].l - 7, cs[1].l - 7, cs[2].l - 7, cs[2].l + cs[2].w + 7], ys = [cs[0].t - 7, cs[3].t - 7, cs[3].t + cs[3].h + 7];
+  const H = tg.offsetHeight, W = tg.offsetWidth;
+  let info = "";
+  if (t === "line") {
+    xs.forEach((x, i) => tg.insertAdjacentHTML("beforeend", `<div class="ln hl" style="left:${x - 1}px;top:6px;width:2px;height:${H - 12}px"></div><span class="num" style="left:${x - 4}px;top:2px">${i + 1}</span>`));
+    ys.forEach((y, i) => tg.insertAdjacentHTML("beforeend", `<div class="ln hl" style="top:${y - 1}px;left:6px;height:2px;width:${W - 12}px;opacity:.4"></div><span class="num" style="top:${y - 6}px;left:4px">${i + 1}</span>`));
+    info = "<b>Grid line</b>: các đường kẻ chia lưới, đánh số từ 1. 3 cột → 4 line dọc; 2 hàng → 3 line ngang. Đặt item bằng số line.";
+  } else if (t === "track") { [0, 1, 2].forEach((i) => $$(".c", tg)[3 + i]?.classList.remove("hl")); [1, 4].forEach((i) => $$(".c", tg)[i].classList.add("hl")); info = "<b>Track</b>: một hàng hoặc một cột trọn vẹn (khoảng giữa 2 line liền nhau). Ở đây tô cột 2."; }
+  else if (t === "cell") { $$(".c", tg)[4].classList.add("hl"); info = "<b>Cell</b>: một ô, giao của một hàng và một cột."; }
+  else if (t === "area") { [0, 1, 3, 4].forEach((i) => $$(".c", tg)[i].classList.add("hl")); info = "<b>Area</b>: vùng hình chữ nhật gồm nhiều ô liền nhau (ở đây 2×2), dùng với grid-area / template areas."; }
+  else if (t === "gap") {
+    [1, 2].forEach((i) => tg.insertAdjacentHTML("beforeend", `<div class="gap hl" style="left:${cs[i].l - 14}px;top:${cs[0].t}px;width:14px;height:${cs[3].t + cs[3].h - cs[0].t}px"></div>`));
+    tg.insertAdjacentHTML("beforeend", `<div class="gap hl" style="left:${cs[0].l}px;top:${cs[3].t - 14}px;width:${cs[2].l + cs[2].w - cs[0].l}px;height:14px"></div>`);
+    info = "<b>Gap</b>: khoảng cách giữa các track (vùng sọc cam). Item không bao giờ nằm trong gap.";
+  }
+  $("#tgInfo").innerHTML = info;
+}
+$("#tgSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#tgSeg button").forEach((x) => x.classList.toggle("on", x === b)); tgDraw(b.dataset.t); });
+requestAnimationFrame(() => tgDraw("line")); addEventListener("resize", () => tgDraw($("#tgSeg .on").dataset.t));
+
+/* track builder */
+const TQ = ["200px 1fr 1fr", "150px 1.5fr 1fr", "repeat(4, 1fr)", "repeat(3, minmax(200px, 1fr))", "1fr 2fr", "100px auto 100px", "repeat(auto-fit, minmax(150px, 1fr))"];
+$("#tkQuick").innerHTML = TQ.map((x) => `<button class="btn sm" data-v="${x}">${x}</button>`).join("");
+function tk() {
+  const W = +$("#tkW").value, G = +$("#tkG").value; $("#tkWo").textContent = W + "px"; $("#tkGo").textContent = G + "px";
+  const g = $("#tkGrid"); g.style.width = W + "px"; g.style.gap = G + "px"; g.style.gridTemplateColumns = ""; g.style.gridTemplateColumns = $("#tkIn").value;
+  const valid = g.style.gridTemplateColumns !== "";
+  if (!valid) { $("#tkOut").textContent = "Giá trị chưa hợp lệ."; g.innerHTML = ""; return; }
+  g.innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="g-cell">${i + 1}</div>`).join("");
+  const cols = getComputedStyle(g).gridTemplateColumns.split(" ").map(parseFloat);
+  const fixed = cols.length;
+  $("#tkOut").textContent = `Trình duyệt tính ra ${fixed} cột:\n` + cols.map((w, i) => `  cột ${i + 1}: ${w.toFixed(1)}px`).join("\n") + `\nTổng = ${cols.reduce((a, b) => a + b, 0).toFixed(0)}px + gap ${G}×${fixed - 1} = ${(cols.reduce((a, b) => a + b, 0) + G * (fixed - 1)).toFixed(0)}px`
+    + (W < cols.reduce((a, b) => a + b, 0) + G * (fixed - 1) - 1 ? "\n⚠ Tràn: minmax(200px…) không cho cột nhỏ hơn 200px." : "");
+}
+$("#tkQuick").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { $("#tkIn").value = b.dataset.v; tk(); } });
+["tkIn", "tkW", "tkG"].forEach((id) => $("#" + id).addEventListener("input", tk)); tk();
+
+/* placement */
+const pg = $("#pg");
+function pgDraw() {
+  pg.innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="bg" style="grid-area:${Math.floor(i / 4) + 1} / ${(i % 4) + 1}"></div>`).join("") + `<div class="x" id="pX">X</div>`;
+  const x = $("#pX"); x.style.gridColumn = $("#pC").value; x.style.gridRow = $("#pR").value;
+  const ok = x.style.gridColumn !== "" || $("#pC").value.trim() === "";
+  requestAnimationFrame(() => {
+    const cells = $$(".bg", pg).map((c) => ({ l: c.offsetLeft, t: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }));
+    for (let i = 0; i <= 4; i++) { const xx = i < 4 ? cells[i].l - 3 : cells[3].l + cells[3].w + 3; pg.insertAdjacentHTML("beforeend", `<span class="lnum" style="left:${xx - 3}px;top:3px">${i + 1}</span>`); }
+    for (let j = 0; j <= 3; j++) { const yy = j < 3 ? cells[j * 4].t - 3 : cells[8].t + cells[8].h + 3; pg.insertAdjacentHTML("beforeend", `<span class="lnum" style="left:8px;top:${yy - 7}px">${j + 1}</span>`); }
+    const cs = getComputedStyle(x);
+    $("#pOut").textContent = ok ? `.x {\n  grid-column: ${$("#pC").value};\n  grid-row: ${$("#pR").value};\n}\n→ trình duyệt hiểu: cột ${cs.gridColumnStart} / ${cs.gridColumnEnd}, hàng ${cs.gridRowStart} / ${cs.gridRowEnd}` : "grid-column chưa hợp lệ";
+  });
+}
+const PQ = [["1 / 3", "1"], ["2 / span 2", "1 / span 2"], ["1 / -1", "2"], ["3 / 5", "2 / 4"], ["span 2", "3"]];
+$("#pQuick").innerHTML = PQ.map(([c, r]) => `<button class="btn sm" data-c="${c}" data-r="${r}">${c} · ${r}</button>`).join("");
+$("#pQuick").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("#pC").value = b.dataset.c; $("#pR").value = b.dataset.r; pgDraw(); });
+["pC", "pR"].forEach((id) => $("#" + id).addEventListener("input", pgDraw)); pgDraw();
+
+/* areas */
+const COLORS = ["#bfe3ff", "#fde9dd", "#d9f0d4", "#fbefc8", "#e9e3fb", "#dcf1ee", "#f8d7e1"];
+const AQ = [["Blog 3 cột", `"header header header"\n"nav    main   aside"\n"nav    main   ."\n"footer footer footer"`], ["Slide 44", `"top      top"\n"middle-1 middle-2"\n"bottom   bottom"`], ["Sidebar phải", `"h h"\n"m s"\n"f f"`], ["Sai (không chữ nhật)", `"a b"\n"b a"`]];
+$("#arQuick").innerHTML = AQ.map(([t], i) => `<button class="btn sm" data-i="${i}">${t}</button>`).join("");
+function ar() {
+  const raw = $("#arIn").value.trim();
+  const rows = (raw.match(/"[^"]*"/g) || []).map((r) => r.slice(1, -1).trim().split(/\s+/));
+  const o = $("#arOut");
+  o.style.gridTemplateAreas = ""; o.style.gridTemplateAreas = rows.map((r) => `"${r.join(" ")}"`).join(" ");
+  const names = [...new Set(rows.flat().filter((n) => n !== "." && !/^\.+$/.test(n)))];
+  if (!rows.length || o.style.gridTemplateAreas === "") {
+    o.innerHTML = ""; $("#arMsg").innerHTML = `<span style="color:var(--red)">Không hợp lệ: mỗi hàng phải cùng số ô và mỗi tên phải là một hình chữ nhật liền.</span>`;
+    $("#arCode").textContent = ""; return;
+  }
+  o.style.gridTemplateColumns = `repeat(${rows[0].length}, 1fr)`;
+  o.innerHTML = names.map((n, i) => `<div style="grid-area:${n};background:${COLORS[i % COLORS.length]}">${esc(n)}</div>`).join("");
+  $("#arMsg").textContent = `${rows.length} hàng × ${rows[0].length} cột, ${names.length} vùng.`;
+  $("#arCode").textContent = `.container {\n  display: grid;\n  grid-template-areas:\n${rows.map((r) => `    "${r.join(" ")}"`).join("\n")};\n}\n${names.map((n) => `.${n} { grid-area: ${n}; }`).join("\n")}`;
+}
+$("#arQuick").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $("#arIn").value = AQ[+b.dataset.i][1]; ar(); });
+$("#arIn").addEventListener("input", ar); ar();
+
+/* auto-fit / auto-fill */
+function ff() {
+  const W = +$("#ffW").value, N = +$("#ffN").value; $("#ffWo").textContent = W + "px"; $("#ffNo").textContent = N;
+  [["#ff1", "auto-fill"], ["#ff2", "auto-fit"]].forEach(([id, k]) => {
+    const g = $(id); g.style.width = W + "px"; g.style.gridTemplateColumns = `repeat(${k}, minmax(120px, 1fr))`;
+    g.innerHTML = Array.from({ length: N }, (_, i) => `<div>${i + 1}</div>`).join("");
+  });
+  const cols = getComputedStyle($("#ff1")).gridTemplateColumns.split(" ").map(parseFloat);
+  $("#ff1t").style.width = W + "px";
+  $("#ff1t").innerHTML = cols.map((w) => `<span style="width:${w}px;margin-right:8px"></span>`).join("");
+}
+["ffW", "ffN"].forEach((id) => $("#" + id).addEventListener("input", ff)); ff();
+})();
+</script>
+</body>
+</html>

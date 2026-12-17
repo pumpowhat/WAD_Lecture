@@ -1,0 +1,429 @@
+
+<!-- ======================================================= -->
+<section class="part" id="usereducer" data-short="useReducer">
+  <div class="part-head"><div class="num" style="background:var(--violet)">3</div><div><h2>ReactJS – useReducer</h2><p>Slide 22 – 29</p></div></div>
+
+  <h3 id="red-van-de">3.1 Khi useState bắt đầu rối <span class="slide-ref">Slide 22</span></h3>
+  <p>Xét component tải danh sách sản phẩm dùng hai boolean <code>isLoading</code> và <code>isError</code>:</p>
+<script type="text/x-code" data-lang="jsx" data-title="ProductList.jsx — phiên bản có lỗi" data-variant="bad">
+function ProductList() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [products, setProducts] = useState([]);
+
+  async function load() {
+    setIsLoading(true);
+    // quên setIsError(false)!
+    try {
+      const res = await fetch('/api/products');
+      setProducts(await res.json());
+    } catch {
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+}
+</script>
+  <div class="grid2">
+    <div class="table-wrap" style="margin:0"><table>
+      <tr><th>isLoading</th><th>isError</th><th>Ý nghĩa</th></tr>
+      <tr><td>false</td><td>false</td><td>chưa tải / đã xong</td></tr>
+      <tr><td>true</td><td>false</td><td>đang tải</td></tr>
+      <tr><td>false</td><td>true</td><td>lỗi</td></tr>
+      <tr style="background:var(--bad-soft)"><td><b>true</b></td><td><b>true</b></td><td><b>vô nghĩa: vừa tải vừa lỗi</b></td></tr>
+    </table></div>
+    <div class="callout bad" style="margin:0"><b>Lỗi xảy ra thế nào?</b>
+      Lần đầu tải thất bại → <code>isError = true</code>. Người dùng bấm <b>Thử lại</b> → <code>setIsLoading(true)</code> nhưng quên đặt lại <code>isError</code> → <b>cả hai cùng true</b>: màn hình hiện spinner lẫn thông báo lỗi.<br><br>
+      2 boolean = 4 tổ hợp, nhưng chỉ 3 có nghĩa. Càng nhiều state rời rạc, càng nhiều tổ hợp vô nghĩa có thể xảy ra.</div>
+  </div>
+
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">6.5 Công thức fetch dữ liệu chuẩn (loading · error · data)</a>: công thức đó dùng 3 <code>useState</code> riêng — vẫn chạy tốt nếu bạn cẩn thận đặt lại cả 3 ở mỗi nhánh. Ở đây ta thấy nó dễ hỏng thế nào khi quên một dòng, và <code>useReducer</code> chữa tận gốc ra sao.</div>
+
+  <h3 id="red-la-gi">3.2 Reducer là gì? Hàm thuần (state, action) → state mới <span class="slide-ref">Slide 23</span></h3>
+  <p>Tên “reducer” đến từ <code>Array.prototype.reduce</code>. Hàm reduce “gộp” một danh sách thành một giá trị bằng cách lặp lại: <code>(tích lũy, phần tử) → tích lũy mới</code>.</p>
+<script type="text/x-code" data-lang="javascript" data-title="Từ Array.reduce đến reducer">
+[1, 2, 3].reduce((sum, n) => sum + n, 0);   // 6
+
+// Reducer: (state, action) => nextState
+function counterReducer(state, action) {
+  switch (action.type) {
+    case 'incremented': return { count: state.count + 1 };
+    case 'reset':       return { count: 0 };
+    default: throw new Error(`Unknown action: ${action.type}`);
+  }
+}
+
+// "Phát lại" một danh sách action = reduce!
+const actions = [
+  { type: 'incremented' }, { type: 'incremented' },
+  { type: 'reset' }, { type: 'incremented' },
+];
+actions.reduce(counterReducer, { count: 0 });  // { count: 1 }
+</script>
+  <div class="callout"><b>Reducer phải THUẦN (pure):</b> cùng đầu vào → luôn cùng đầu ra. Không gọi API, không ghi localStorage, không sửa state cũ — luôn trả về object mới.</div>
+
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <ul>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-4">Pure function trong React</a>: component phải thuần với props/state; reducer phải thuần với state/action. Cùng một luật.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">useReducer &amp; useRef</a>: đã giới thiệu cú pháp; tuần này thêm thiết kế action, state enum, bất biến lồng sâu, lazy init, test và kết hợp Context.</li>
+    </ul></div>
+  <div class="demo" id="counterDemo">
+    <h4>Reducer playground: mỗi nút = một action</h4>
+    <div class="row">
+      <button class="btn primary" data-ct="incremented">dispatch({ type: 'incremented' })</button>
+      <button class="btn" data-ct="decremented">dispatch({ type: 'decremented' })</button>
+      <button class="btn" data-ct="reset">dispatch({ type: 'reset' })</button>
+      <button class="btn danger" data-ct="unknown">dispatch({ type: 'gõ_sai' })</button>
+    </div>
+    <div class="grid2" style="margin:8px 0 0">
+      <div><b style="font-size:.85rem">State hiện tại</b><div class="statebox" id="ctState" style="font-size:1.4rem;text-align:center">{ count: 0 }</div>
+        <div class="row"><button class="btn ok" id="ctReplay">▶ Phát lại: actions.reduce(reducer, { count: 0 })</button></div>
+        <div class="statebox" id="ctReplayOut" style="min-height:2.2em"></div></div>
+      <div><b style="font-size:.85rem">Danh sách action đã dispatch (nhật ký)</b><div class="log" id="ctLog"></div></div>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:0">Nhận xét: vì reducer thuần, phát lại đúng danh sách action luôn ra đúng state hiện tại → đây là nền tảng cho log, undo, time-travel debug.</p>
+  </div>
+
+  <h4>Cú pháp useReducer và dispatch</h4>
+<script type="text/x-code" data-lang="jsx">
+const [state, dispatch] = useReducer(reducer, initialArg, init?);
+
+dispatch({ type: 'incremented', payload: { step: 1 } });
+</script>
+  <div class="table-wrap"><table>
+    <tr><th>Flux</th><th>useReducer</th><th>Lưu ý quan trọng</th></tr>
+    <tr><td>Action</td><td><code>{ type, payload }</code></td><td>—</td></tr>
+    <tr><td>Dispatcher</td><td>Hàm <code>dispatch</code></td><td>① <b>Tham chiếu ổn định</b> → an toàn truyền xuống con, đặt trong deps. ② <b>Không trả về giá trị</b>.</td></tr>
+    <tr><td>Store</td><td>State + hàm reducer</td><td>③ <b>Đổi ở render sau</b>: dispatch chỉ xếp hàng cập nhật → đọc <code>state</code> ngay sau <code>dispatch</code> vẫn là giá trị cũ. ④ <b>Bỏ qua render</b> nếu state mới giống cũ theo <code>Object.is</code>.</td></tr>
+    <tr><td>View đăng ký</td><td>Component tự render lại</td><td>—</td></tr>
+  </table></div>
+
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-2">Automatic batching &amp; hàng đợi cập nhật</a>: <code>dispatch</code> hoạt động y như <code>setState</code> — chỉ xếp action vào hàng đợi; React gộp lại và áp dụng ở render kế tiếp. Vì vậy <code>console.log(state)</code> ngay sau <code>dispatch</code> vẫn in giá trị cũ.</div>
+
+  <h3 id="red-thiet-ke">3.3 Thiết kế action và state <span class="slide-ref">Slide 24</span></h3>
+  <div class="grid2">
+    <div class="card"><h4>Thiết kế action: mô tả “điều đã xảy ra”</h4>
+      <ol>
+        <li>Một tương tác → <b>một</b> action.</li>
+        <li>Tên ở thì quá khứ: <code>itemAdded</code>, không phải <code>addItem</code>.</li>
+        <li>Payload <b>tối thiểu</b>, tuần tự hóa được (JSON).</li>
+        <li>Đọc log action là kể lại được người dùng đã làm gì.</li>
+      </ol>
+<script type="text/x-code" data-lang="javascript">
+{ type: 'cart/itemAdded',             // miền/sựKiệnĐãXảyRa
+  payload: { productId: 'p42' } }     // dữ liệu tối thiểu
+</script>
+    </div>
+    <div class="card"><h4>Thiết kế state: nguyên tắc</h4>
+      <ul>
+        <li><b>Nhóm dữ liệu</b> đổi cùng nhau: <code>status</code>, <code>products</code>, <code>error</code>.</li>
+        <li><b>Không lồng sâu</b>: state phẳng → cập nhật bất biến dễ.</li>
+        <li><b>Không trùng lặp</b>: lưu <code>productId</code>, không chép cả sản phẩm.</li>
+        <li><b>Tối thiểu</b>: không lưu dữ liệu dẫn xuất (tổng tiền → tính khi render).</li>
+      </ul></div>
+  </div>
+  <h4>Enum trạng thái thay cho nhiều boolean</h4>
+  <div class="grid2">
+    <div class="card" style="border-top:4px solid var(--bad)"><b>Cách cũ: dễ lệch</b><br><code>isLoading, isError, isSuccess</code> → 2³ = <b>8 tổ hợp</b>, nhiều tổ hợp vô nghĩa.</div>
+    <div class="card" style="border-top:4px solid var(--ok)"><b>Cách mới: một nguồn sự thật</b><br><code>status: 'idle' | 'loading' | 'success' | 'error'</code> → đúng <b>4 giá trị</b>, đều có nghĩa.</div>
+  </div>
+<script type="text/x-code" data-lang="javascript">
+const initialState = {
+  status: 'idle',   // 1 trong 4 giá trị
+  products: [],
+  error: null,      // chỉ dùng khi status === 'error'
+};
+</script>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 220" role="img" aria-label="Máy trạng thái tải dữ liệu">
+      <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--muted)"/></marker></defs>
+      <g font-size="15" text-anchor="middle" class="bold">
+        <rect class="n-box" x="20" y="85" width="130" height="50" rx="25"/><text x="85" y="115">idle</text>
+        <rect class="n-blue" x="300" y="85" width="140" height="50" rx="25"/><text x="370" y="115">loading</text>
+        <rect class="n-ok" x="640" y="20" width="140" height="50" rx="25"/><text x="710" y="50">success</text>
+        <rect class="n-bad" x="640" y="150" width="140" height="50" rx="25"/><text x="710" y="180">error</text>
+      </g>
+      <g font-size="12" class="muted">
+        <path class="edge" d="M152 110 H296" marker-end="url(#ar5)"/><text x="224" y="102" text-anchor="middle" class="muted">fetchStarted</text>
+        <path class="edge" d="M442 100 L636 50" marker-end="url(#ar5)"/><text x="530" y="62" text-anchor="middle" class="muted">fetchSucceeded</text>
+        <path class="edge" d="M442 122 L636 172" marker-end="url(#ar5)"/><text x="530" y="168" text-anchor="middle" class="muted">fetchFailed</text>
+        <path class="edge dash" d="M640 186 C 520 215, 400 200, 375 140" marker-end="url(#ar5)"/><text x="470" y="214" text-anchor="middle" class="muted">Thử lại → fetchStarted (xóa error)</text>
+        <path class="edge dash" d="M780 45 C 860 45, 860 110, 445 106" marker-end="url(#ar5)"/><text x="840" y="100" text-anchor="middle" class="muted">Làm mới</text>
+      </g>
+    </svg>
+    <figcaption>Máy trạng thái: chỉ có các chuyển trạng thái hợp lệ — không thể “vừa tải vừa lỗi”.</figcaption>
+  </figure>
+
+  <div class="demo" id="fetchDemo">
+    <h4>So sánh: 2 boolean vs. status enum</h4>
+    <p style="margin-top:0">Kịch bản: Tải → <b>lỗi</b> → bấm <b>Thử lại</b>. Quan sát màn hình bên trái.</p>
+    <div class="row">
+      <button class="btn primary" id="fdLoad">1. Tải (sẽ lỗi)</button>
+      <button class="btn" id="fdRetry">2. Thử lại</button>
+      <button class="btn ok" id="fdOk">3. Server trả về thành công</button>
+      <button class="btn" id="fdReset">Reset</button>
+    </div>
+    <div class="grid2" style="margin:8px 0 0">
+      <div class="card"><b>useState × 2 boolean</b><div class="statebox" id="fdBoolState"></div><div id="fdBoolUi" style="margin-top:8px"></div></div>
+      <div class="card"><b>useReducer + status</b><div class="statebox" id="fdRedState"></div><div id="fdRedUi" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+
+  <h3 id="red-bat-bien">3.4 Cập nhật bất biến: mảng và object lồng nhau <span class="slide-ref">Slide 25</span></h3>
+  <div class="table-wrap"><table>
+    <tr><th>Thao tác</th><th>❌ Mutate</th><th>✅ Bất biến</th></tr>
+    <tr><td>Thêm</td><td><code>arr.push(x)</code></td><td><code>[...arr, x]</code></td></tr>
+    <tr><td>Xóa</td><td><code>arr.splice(i, 1)</code></td><td><code>arr.filter((x) =&gt; x.id !== id)</code></td></tr>
+    <tr><td>Sửa</td><td><code>arr[i].qty = 2</code></td><td><code>arr.map((x) =&gt; x.id === id ? { ...x, qty: 2 } : x)</code></td></tr>
+    <tr><td>Sắp xếp</td><td><code>arr.sort(cmp)</code></td><td><code>arr.toSorted(cmp)</code> hoặc <code>[...arr].sort(cmp)</code></td></tr>
+    <tr><td>Object lồng</td><td><code>state.shipping.city = 'Huế'</code></td><td><code>{ ...state, shipping: { ...state.shipping, city: 'Huế' } }</code></td></tr>
+  </table></div>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 250" role="img" aria-label="Chia sẻ cấu trúc khi cập nhật bất biến">
+      <g font-size="13" text-anchor="middle">
+        <text x="210" y="20" class="bold">state cũ</text>
+        <rect class="n-box" x="150" y="35" width="120" height="36" rx="8"/><text x="210" y="58">state</text>
+        <rect class="n-box" x="40" y="120" width="120" height="36" rx="8"/><text x="100" y="143">items</text>
+        <rect class="n-box" x="260" y="120" width="120" height="36" rx="8"/><text x="320" y="143">shipping</text>
+        <rect class="n-box" x="260" y="200" width="120" height="36" rx="8"/><text x="320" y="223">city: 'Hà Nội'</text>
+        <path class="edge" d="M190 72 L110 118"/><path class="edge" d="M230 72 L310 118"/><path class="edge" d="M320 157 V198"/>
+
+        <text x="690" y="20" class="bold">state mới (sửa city)</text>
+        <rect class="n-ok" x="630" y="35" width="120" height="36" rx="8"/><text x="690" y="58">state'</text>
+        <rect class="n-ok" x="740" y="120" width="120" height="36" rx="8"/><text x="800" y="143">shipping'</text>
+        <rect class="n-ok" x="740" y="200" width="120" height="36" rx="8"/><text x="800" y="223">city: 'Huế'</text>
+        <path class="edge-ok" d="M710 72 L790 118"/><path class="edge-ok" d="M800 157 V198"/>
+        <path class="edge-blue dash" d="M650 72 C 560 110, 300 100, 162 132"/>
+        <text x="470" y="96" style="fill:var(--primary)" font-size="12">dùng lại items (cùng tham chiếu)</text>
+      </g>
+    </svg>
+    <figcaption>Chỉ tạo mới các nút trên đường dẫn tới chỗ sửa (xanh lá); nhánh khác dùng lại (xanh dương). Nhờ vậy React so tham chiếu rất nhanh.</figcaption>
+  </figure>
+  <div class="callout bad"><b>Nếu mutate rồi return state?</b> <code>Object.is(cũ, mới)</code> bằng nhau → React <b>bỏ qua render</b>. Hơn nữa, Strict Mode gọi reducer 2 lần (để phát hiện code không thuần) → <code>push</code> sẽ thêm <b>đôi</b> phần tử.</div>
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-4">React.StrictMode: kính hiển vi phát hiện bug sớm</a>: StrictMode cố ý gọi component (và reducer) hai lần trong môi trường dev. Code thuần thì gọi mấy lần cũng ra cùng kết quả; code mutate sẽ lộ lỗi ngay.</div>
+  <p>Mẹo: thư viện <b>Immer</b> (<code>useImmerReducer</code>) cho phép viết code kiểu “sửa bản nháp”, kết quả vẫn bất biến.</p>
+
+  <h4>Ví dụ: cartReducer hoàn chỉnh</h4>
+<script type="text/x-code" data-lang="javascript" data-title="cartReducer.js">
+export const initialCart = { items: [] };
+
+export function cartReducer(state, action) {
+  switch (action.type) {
+    case 'cart/itemAdded': {                        // nút Thêm
+      const { productId } = action.payload;
+      const exists = state.items.some((i) => i.productId === productId);
+      return { ...state, items: exists
+        ? state.items.map((i) =>
+            (i.productId === productId ? { ...i, qty: i.qty + 1 } : i))
+        : [...state.items, { productId, qty: 1 }] };
+    }
+    case 'cart/itemRemoved':                         // nút Xóa
+      return { ...state, items: state.items.filter(
+        (i) => i.productId !== action.payload.productId) };
+    case 'cart/quantityChanged': {                   // ô số lượng
+      const { productId, qty } = action.payload;
+      if (qty <= 0) return cartReducer(state,        // tái sử dụng luật xóa
+        { type: 'cart/itemRemoved', payload: { productId } });
+      return { ...state, items: state.items.map(
+        (i) => (i.productId === productId ? { ...i, qty } : i)) };
+    }
+    case 'cart/cleared': return initialCart;         // nút Xóa giỏ
+    default: throw new Error(`Unknown action: ${action.type}`);
+  }
+}
+</script>
+  <p>Component chỉ <b>báo sự kiện</b>; quy tắc nằm <b>một chỗ</b>; mọi nhánh trả <b>object mới</b>. Hãy thử reducer này ngay:</p>
+  <div class="demo" id="cartDemo">
+    <h4>Giỏ hàng chạy bằng cartReducer (code y như trên)</h4>
+    <div class="grid2" style="margin:0">
+      <div>
+        <div id="cdProducts"></div>
+        <b style="font-size:.85rem;display:block;margin-top:10px">Giỏ hàng</b>
+        <div id="cdCart"></div>
+        <div class="row"><button class="btn" id="cdClear">Xóa giỏ</button><span id="cdTotal" style="margin-left:auto;font-weight:700"></span></div>
+      </div>
+      <div>
+        <b style="font-size:.85rem">state</b><div class="statebox" id="cdState"></div>
+        <b style="font-size:.85rem">Nhật ký action · so sánh tham chiếu</b><div class="log" id="cdLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="red-lazy">3.5 Khởi tạo lười, reset state và side effect <span class="slide-ref">Slide 26</span></h3>
+<script type="text/x-code" data-lang="jsx" data-title="Khởi tạo lười (lazy init)">
+// ❌ createInitialCart(userId) được GỌI ở mọi lần render (kết quả bị bỏ đi sau lần đầu)
+const [cart, dispatch] = useReducer(cartReducer, createInitialCart(userId));
+
+// ✅ Truyền HÀM và đối số: React chỉ gọi init(initialArg) MỘT lần khi khởi tạo
+const [cart, dispatch] = useReducer(cartReducer, userId, createInitialCart);
+</script>
+  <div class="grid2">
+    <div class="card"><h4>Reset bằng action</h4><code>dispatch({ type: 'cart/cleared' })</code> — khi bấm Xóa, khi đặt hàng xong.</div>
+    <div class="card"><h4>Reset bằng đổi key</h4><code>&lt;Cart key={userId} /&gt;</code> — đổi user → React hủy component cũ, tạo mới hoàn toàn (state về ban đầu).</div>
+  </div>
+  <h4>Reducer phải thuần: vậy đặt side effect ở đâu?</h4>
+  <p><b>Reducer</b> = quyết định state mới. <b>Event handler</b> và <b>Effect</b> = tương tác với bên ngoài (mạng, localStorage, random, thời gian).</p>
+  <div class="callout bad" style="margin-top:0">❌ Gọi <code>fetch(...)</code>, <code>crypto.randomUUID()</code> trong reducer: gọi mạng, không tất định.</div>
+  <div class="grid2">
+<script type="text/x-code" data-lang="jsx" data-title="Side effect trong handler" data-variant="good">
+async function handleCheckout() {
+  const orderId = crypto.randomUUID(); // tạo ở handler
+  dispatch({ type: 'checkout/submitted',
+             payload: { orderId } });
+  try {
+    await api.placeOrder(orderId, cart.items);
+    dispatch({ type: 'checkout/succeeded' });
+  } catch (err) {
+    dispatch({ type: 'checkout/failed',
+      payload: { message: err.message } });
+  }
+}
+</script>
+<script type="text/x-code" data-lang="jsx" data-title="Đồng bộ ra ngoài trong Effect" data-variant="good">
+useEffect(() => {
+  // đồng bộ ra ngoài
+  localStorage.setItem(
+    `cart:${userId}`,
+    JSON.stringify(cart)
+  );
+}, [userId, cart]);
+</script>
+  </div>
+
+  <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
+    <ul>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">6.7 Logic nên đặt ở đâu? &amp; 6.8 Tự lưu state vào localStorage bằng effect</a>: đúng mẫu effect ở trên — bạn sẽ dùng lại để lưu phiên đăng nhập trong bài tập.</li>
+      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-1">Prop key &amp; component identity</a>: đổi <code>key</code> = React coi là component khác → hủy state cũ. Đó là lý do <code>&lt;Cart key={userId}/&gt;</code> reset được giỏ.</li>
+    </ul></div>
+
+  <h3 id="red-fetch-test">3.6 Ví dụ tải dữ liệu với máy trạng thái · Kiểm thử reducer <span class="slide-ref">Slide 27</span></h3>
+<script type="text/x-code" data-lang="javascript" data-title="productsReducer.js">
+function productsReducer(state, action) {
+  switch (action.type) {
+    case 'products/fetchStarted':
+      return { ...state, status: 'loading', error: null }; // luôn xóa error
+    case 'products/fetchSucceeded':
+      return { status: 'success', products: action.payload, error: null };
+    case 'products/fetchFailed':
+      return { ...state, status: 'error', error: action.payload };
+    default: throw new Error(`Unknown action: ${action.type}`);
+  }
+}
+</script>
+  <ul>
+    <li><code>fetchStarted</code> luôn xóa error → hết “vừa tải vừa lỗi”.</li>
+    <li>UI rẽ nhánh theo <b>một</b> biến <code>status</code>.</li>
+    <li><code>fetch</code> + <code>AbortController</code> nằm trong Effect; reducer vẫn thuần.</li>
+    <li>Server state thật (cache, làm mới…) → TanStack Query (Phần 4).</li>
+  </ul>
+  <h4>Kiểm thử reducer như một hàm thuần: Cho trước → Khi → Thì</h4>
+<script type="text/x-code" data-lang="javascript" data-title="cartReducer.test.js">
+it('thêm lại sản phẩm đã có thì tăng qty', () => {
+  // Cho trước: state đầu vào
+  const prev = { items: [{ productId: 'p1', qty: 1 }] };
+  // Khi: gửi một action
+  const next = cartReducer(prev,
+    { type: 'cart/itemAdded', payload: { productId: 'p1' } });
+  // Thì: so state mong đợi
+  expect(next.items[0].qty).toBe(2);
+  expect(prev.items[0].qty).toBe(1);  // bất biến: state cũ không đổi
+  expect(next).not.toBe(prev);        // tham chiếu mới
+});
+</script>
+  <p>Không cần DOM, React hay mạng: chỉ gọi hàm. Mẹo: <code>Object.freeze</code> state đầu vào để phát hiện mutate; dùng <code>actions.reduce(reducer, initial)</code> để test cả một kịch bản.</p>
+
+  <h3 id="red-chon">3.7 useState hay useReducer? · TypeScript discriminated union <span class="slide-ref">Slide 28</span></h3>
+  <div class="table-wrap"><table>
+    <tr><th>Tiêu chí</th><th>useState</th><th>useReducer</th></tr>
+    <tr><td>Lượng code</td><td>Ít</td><td>Nhiều hơn: reducer + action</td></tr>
+    <tr><td>Gỡ lỗi</td><td>Khó biết state sai ở đâu, vì sao</td><td>Log thấy action gây ra cập nhật</td></tr>
+    <tr><td>Kiểm thử</td><td>Qua component</td><td>Reducer độc lập, hàm thuần</td></tr>
+    <tr><td>Ràng buộc</td><td>Dễ lệch nhau</td><td>Quy tắc tập trung</td></tr>
+    <tr><td>Chia sẻ logic</td><td>Truyền nhiều setter</td><td>Một <code>dispatch</code> ổn định</td></tr>
+  </table></div>
+  <p>Hai Hook tương đương khả năng; dùng cả hai trong một component được.</p>
+<script type="text/x-code" data-lang="typescript" data-title="cartReducer.ts">
+type CartAction =
+  | { type: 'cart/itemAdded'; payload: { productId: string } }
+  | { type: 'cart/itemRemoved'; payload: { productId: string } }
+  | { type: 'cart/quantityChanged'; payload: { productId: string; qty: number } }
+  | { type: 'cart/cleared' };
+
+function cartReducer(state: CartState, action: CartAction): CartState {
+  switch (action.type) {
+    // ...mỗi case: TS biết đúng kiểu payload
+    default: {
+      const unhandled: never = action;   // quên một case → lỗi biên dịch
+      throw new Error(`Unknown action: ${JSON.stringify(unhandled)}`);
+    }
+  }
+}
+</script>
+  <div class="table-wrap"><table>
+    <tr><th>Lỗi</th><th>Bị bắt khi</th></tr>
+    <tr><td>Gõ sai <code>type</code></td><td>lúc viết code</td></tr>
+    <tr><td>Thiếu <code>qty</code> trong payload</td><td>lúc viết code</td></tr>
+    <tr><td>Quên một case</td><td>biên dịch (<code>never</code>)</td></tr>
+  </table></div>
+  <p style="font-size:.9rem;color:var(--muted)">React 19: viết <code>useReducer(cartReducer, { items: [] })</code>, không truyền type argument, để TS tự suy luận.</p>
+
+  <h3 id="red-ket-hop">3.8 Kết hợp useReducer + Context = Flux trong React <span class="slide-ref">Slide 29</span></h3>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 250" role="img" aria-label="useReducer cộng Context tương ứng với Flux">
+      <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" style="fill:var(--primary)"/></marker></defs>
+      <g font-size="13" text-anchor="middle">
+        <rect class="n-ok" x="330" y="14" width="240" height="64" rx="12"/><text x="450" y="40" class="bold">useReducer = Store</text><text x="450" y="61">giữ state và quy tắc thay đổi</text>
+        <rect class="n-teal" x="620" y="96" width="260" height="64" rx="12"/><text x="750" y="122" class="bold">Context</text><text x="750" y="143">đưa state, dispatch xuống cây</text>
+        <rect class="n-blue" x="330" y="176" width="240" height="64" rx="12"/><text x="450" y="202" class="bold">Component = View</text><text x="450" y="223">đọc state, gọi dispatch khi có sự kiện</text>
+        <rect class="n-violet" x="20" y="96" width="260" height="64" rx="12"/><text x="150" y="122" class="bold">dispatch = Dispatcher</text><text x="150" y="143">gửi action “điều đã xảy ra”</text>
+      </g>
+      <path class="edge-blue" d="M572 50 C 680 50, 740 60, 748 92" marker-end="url(#ar6)"/>
+      <path class="edge-blue" d="M748 162 C 740 200, 680 208, 574 208" marker-end="url(#ar6)"/>
+      <path class="edge-blue" d="M328 208 C 220 208, 160 200, 152 164" marker-end="url(#ar6)"/>
+      <path class="edge-blue" d="M152 94 C 160 60, 220 50, 326 50" marker-end="url(#ar6)"/>
+    </svg>
+    <figcaption>Tách hai context: dispatch có tham chiếu ổn định → nút “Thêm vào giỏ” không re-render khi giỏ đổi.</figcaption>
+  </figure>
+<script type="text/x-code" data-lang="jsx" data-title="CartContext.jsx — mẫu hoàn chỉnh bạn sẽ tái sử dụng">
+import { createContext, useContext, useReducer } from 'react';
+import { cartReducer, initialCart } from './cartReducer';
+
+const CartStateContext = createContext(null);
+const CartDispatchContext = createContext(null);
+
+export function CartProvider({ children }) {
+  const [state, dispatch] = useReducer(cartReducer, initialCart);
+  return (
+    <CartStateContext value={state}>
+      <CartDispatchContext value={dispatch}>
+        {children}
+      </CartDispatchContext>
+    </CartStateContext>
+  );
+}
+
+export function useCartState() {
+  const ctx = useContext(CartStateContext);
+  if (ctx === null) throw new Error('useCartState phải nằm trong <CartProvider>');
+  return ctx;
+}
+export function useCartDispatch() {
+  const ctx = useContext(CartDispatchContext);
+  if (ctx === null) throw new Error('useCartDispatch phải nằm trong <CartProvider>');
+  return ctx;
+}
+
+// Sử dụng:
+function AddToCartButton({ productId }) {
+  const dispatch = useCartDispatch();   // không re-render khi giỏ đổi
+  return <button onClick={() =>
+    dispatch({ type: 'cart/itemAdded', payload: { productId } })}>Thêm vào giỏ</button>;
+}
+</script>
+
+  <div class="mark-done"><button data-done="usereducer">☐ Đã học xong mục useReducer</button></div>
+</section>

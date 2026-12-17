@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flexbox</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.fx-wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+.fx-ctl .ctl{grid-template-columns:118px 1fr 34px}
+.fx-ctl select{width:100%}
+.fx-stage{position:relative;background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 6px,#fff 6px,#fff 12px);border:2px dashed #94a3b8;border-radius:12px;padding:8px;min-height:300px;overflow:auto}
+.fx-box{display:flex;min-height:100%;height:var(--h,280px);border-radius:8px;transition:none}
+.fx-box .it{background:#bfe3ff;border:1.5px solid #2455c3;color:#123;border-radius:7px;font:700 15px var(--mono);display:grid;place-items:center;min-width:48px;min-height:40px;padding:6px 10px;cursor:pointer;user-select:none}
+.fx-box .it.sel{background:#fde9dd;border-color:#c2410c}
+.fx-box .it.tall{min-height:72px}
+.axis-tag{position:absolute;font:700 11px var(--mono);padding:1px 6px;border-radius:5px;pointer-events:none;z-index:3}
+.axis-main{background:#c2410c;color:#fff}.axis-cross{background:#2455c3;color:#fff}
+.calc-row{display:grid;grid-template-columns:40px 1fr 1fr 1fr;gap:8px;align-items:center;font:12.5px var(--mono);margin:4px 0}
+.calc-row input{width:100%}
+.calc-bar{display:flex;height:54px;border:2px solid #334;border-radius:8px;overflow:hidden;background:#fff;margin:10px 0 4px;position:relative}
+.calc-bar div{display:grid;place-items:center;font:700 12px var(--mono);color:#111;border-right:2px solid #fff;overflow:hidden;white-space:nowrap}
+.calc-bar .over{position:absolute;inset:0 auto 0 100%;width:2px;background:red}
+.lvl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.lvl-stage{position:relative;height:220px;border-radius:12px;border:2px solid #334;background:#e8f2e6;overflow:hidden}
+.lvl-stage .layer{position:absolute;inset:0;display:flex;padding:8px;gap:8px}
+.lvl-stage .ghost .g{width:60px;height:46px;border:3px dashed #2c7a3b;border-radius:10px;background:#2c7a3b18}
+.lvl-stage .real .r{width:60px;height:46px;border-radius:10px;background:#c2410c;color:#fff;font:700 14px var(--mono);display:grid;place-items:center;transition:all .35s}
+.lvl-stage.win{border-color:#2c7a3b;box-shadow:0 0 0 4px #2c7a3b33}
+</style>
+</head>
+<body class="p2" data-topic="07">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 2 · Thiết kế &amp; CSS Layout · Tuần 02</div>
+  <h1>Flexbox</h1>
+  <p class="lead">Flexible Box Layout xếp các phần tử <b>theo một trục</b> (hàng hoặc cột), tự chia khoảng trống, căn giữa, co giãn theo màn hình. Thích hợp nhất cho các thành phần một chiều: thanh menu, hàng nút, thẻ có nội dung căn giữa.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 02 · tr. 26–37</span><span class="chip">5 mục</span><span class="chip">có mini game</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Xác định main axis / cross axis theo flex-direction.</li>
+    <li>Dùng đúng justify-content, align-items, align-content, gap, wrap.</li>
+    <li>Tính được kích thước item từ flex-grow, flex-shrink, flex-basis.</li>
+    <li>Dựng navbar và căn giữa một component bằng Flexbox.</li>
+  </ol>
+</header>
+
+<section class="sec" id="flex-model" data-title="Kích hoạt Flexbox & flex model">
+  <h2>Kích hoạt Flexbox &amp; flex model</h2>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="css" data-title="Chỉ cần một dòng">
+      .container {
+        display: flex;   /* .container là flex container */
+      }
+      /* các con TRỰC TIẾP của nó là flex items */
+    </textarea>
+    <div>
+      <ul>
+        <li><b>Flex container</b>: phần tử có <code>display: flex</code>.</li>
+        <li><b>Flex items</b>: chỉ các <b>con trực tiếp</b>. Cháu không bị ảnh hưởng.</li>
+        <li><b>Main axis</b> (trục chính): hướng các item xếp nối nhau.</li>
+        <li><b>Cross axis</b> (trục phụ): vuông góc với main axis.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout key"><b class="t">Quy tắc vàng của Flexbox</b><code>justify-content</code> luôn căn theo <b style="color:var(--p1)">main axis</b>; <code>align-items</code> luôn căn theo <b style="color:var(--blue)">cross axis</b>. Đổi <code>flex-direction</code> sang <code>column</code> thì hai trục đổi chỗ, nên “justify” trở thành căn dọc.</div>
+</section>
+
+<section class="sec" id="flex-container" data-title="Flex container">
+  <h2>Thuộc tính của flex container</h2>
+  <div class="widget">
+    <div class="widget-title">Sân chơi Flexbox</div>
+    <p class="widget-sub">Đổi từng thuộc tính và quan sát. Nhãn cam là main axis, xanh là cross axis. Bấm vào một item để chọn nó cho phần “item” bên dưới.</p>
+    <div class="fx-wrap">
+      <div class="fx-ctl" id="fxCtl"></div>
+      <div><div class="fx-stage" id="fxStage"><div class="fx-box" id="fxBox"></div></div><div class="out" id="fxCode" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Thuộc tính</th><th>Giá trị</th><th>Làm gì</th></tr>
+    <tr><td><code>flex-direction</code></td><td>row · row-reverse · column · column-reverse</td><td>Hướng main axis</td></tr>
+    <tr><td><code>flex-wrap</code></td><td>nowrap (mặc định) · wrap · wrap-reverse</td><td>Cho phép xuống dòng khi hết chỗ</td></tr>
+    <tr><td><code>flex-flow</code></td><td><code>row wrap</code></td><td>Viết gộp direction + wrap</td></tr>
+    <tr><td><code>justify-content</code></td><td>flex-start · flex-end · center · space-between · space-around · space-evenly</td><td>Căn/chia chỗ theo <b>main axis</b></td></tr>
+    <tr><td><code>align-items</code></td><td>stretch (mặc định) · flex-start · flex-end · center · baseline</td><td>Căn item trong một dòng theo <b>cross axis</b></td></tr>
+    <tr><td><code>align-content</code></td><td>như justify-content + stretch</td><td>Căn <b>các dòng</b> khi có wrap nhiều dòng</td></tr>
+    <tr><td><code>gap</code></td><td><code>1rem</code></td><td>Khoảng cách <b>giữa</b> các item, không cần xử lý margin item đầu/cuối</td></tr>
+  </table></div>
+  <div class="grid3">
+    <div class="card"><h4>space-between</h4>Item đầu sát mép đầu, cuối sát mép cuối, khoảng giữa bằng nhau.</div>
+    <div class="card"><h4>space-around</h4>Mỗi item có lề hai bên bằng nhau, nên khoảng ở mép bằng <b>một nửa</b> khoảng giữa.</div>
+    <div class="card"><h4>space-evenly</h4>Mọi khoảng (kể cả mép) đều bằng nhau.</div>
+  </div>
+  <div class="callout"><b class="t">align-items vs align-content</b><code>align-items</code> căn các item <b>bên trong một dòng</b>; <code>align-content</code> căn <b>các dòng với nhau</b>, chỉ có tác dụng khi <code>flex-wrap: wrap</code> và có từ 2 dòng trở lên.</div>
+</section>
+
+<section class="sec" id="flex-item" data-title="Flex item: grow, shrink, basis">
+  <h2>Flex item: grow, shrink, basis, order, align-self</h2>
+  <dl class="terms">
+    <dt>flex-basis</dt><dd>Kích thước <b>xuất phát</b> trên main axis, trước khi co giãn (mặc định <code>auto</code> = dùng width).</dd>
+    <dt>flex-grow</dt><dd>Khi container <b>dư</b> chỗ: item nhận phần dư theo <b>tỷ lệ</b> (không phải pixel). Mặc định 0 = không giãn.</dd>
+    <dt>flex-shrink</dt><dd>Khi container <b>thiếu</b> chỗ: item co lại theo tỷ lệ (có tính cả basis). Mặc định 1; <code>0</code> = không bao giờ co.</dd>
+    <dt>flex</dt><dd>Viết gộp <code>flex: grow shrink basis</code>, ví dụ <code>flex: 2 0 100px</code>. <code>flex: 1</code> = <code>1 1 0%</code>: các item chia đều.</dd>
+    <dt>order</dt><dd>Đổi thứ tự <b>hiển thị</b> (mặc định 0, số nhỏ đứng trước). Không đổi thứ tự DOM nên bàn phím/trình đọc màn hình vẫn đi theo thứ tự cũ.</dd>
+    <dt>align-self</dt><dd>Ghi đè <code>align-items</code> cho riêng một item.</dd>
+  </dl>
+  <div class="widget">
+    <div class="widget-title">Máy tính flex: kích thước cuối cùng của từng item</div>
+    <p class="widget-sub">Ba item A, B, C trong container. Chỉnh basis/grow/shrink và bề ngang container, xem phép tính từng bước.</p>
+    <div class="ctl"><label for="cW">bề ngang container</label><input type="range" id="cW" min="150" max="700" value="600"><output id="cWo"></output></div>
+    <div class="calc-row" style="color:var(--muted)"><span></span><span>basis (px)</span><span>grow</span><span>shrink</span></div>
+    <div id="calcRows"></div>
+    <div class="calc-bar" id="calcBar"></div>
+    <div class="out" id="calcOut"></div>
+  </div>
+  <textarea class="code-src" data-lang="css" data-title="Ba cách viết thường gặp">
+    .sidebar { flex: 0 0 240px; }   /* cố định 240px: không giãn, không co */
+    .content { flex: 1; }           /* lấy hết phần còn lại */
+    .col     { flex: 1 1 200px; }   /* ưu tiên 200px, giãn/co theo màn hình */
+  </textarea>
+</section>
+
+<section class="sec" id="flex-patterns" data-title="Navbar & căn giữa component">
+  <h2>Ví dụ thực tế: navbar &amp; căn giữa</h2>
+  <p>Flexbox phù hợp khi các phần tử chủ yếu tổ chức <b>trên một trục</b>. Hai mẫu trong slide 37:</p>
+  <div class="play" data-title="Navigation bar: logo bên trái, menu bị đẩy sang phải bằng margin-left: auto" data-h="150">
+    <textarea data-part="html">
+      <nav class="navbar">
+        <strong class="logo">ShopMini</strong>
+        <div class="nav-links">
+          <a href="/">Trang chủ</a><a href="/products">Sản phẩm</a><a href="/cart">Giỏ hàng</a>
+        </div>
+      </nav>
+    </textarea>
+    <textarea data-part="css">
+      .navbar {
+        display: flex;
+        align-items: center;   /* căn giữa theo chiều dọc */
+        gap: 1rem;
+        padding: 12px 16px; background: #1e293b; color: white; border-radius: 8px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 1rem;
+        margin-left: auto;     /* chiếm hết chỗ trống bên trái → đẩy sang phải */
+      }
+      .nav-links a { color: #cbd5e1; }
+    </textarea>
+  </div>
+  <div class="play" data-title="Căn giữa một component cả hai chiều" data-h="230">
+    <textarea data-part="html">
+      <div class="page">
+        <div class="card">Đăng nhập</div>
+      </div>
+    </textarea>
+    <textarea data-part="css">
+      .page {
+        min-height: 200px;      /* slide dùng 100vh = cao bằng màn hình */
+        display: flex;
+        justify-content: center; /* main axis: ngang */
+        align-items: center;     /* cross axis: dọc */
+        background: #f1f5f9;
+      }
+      .card { padding: 24px 40px; background: white; border-radius: 10px; box-shadow: 0 4px 16px #0002; }
+    </textarea>
+  </div>
+  <div class="play" data-title="Hàng thẻ cao bằng nhau, nút luôn nằm đáy (mẹo margin-top: auto)" data-h="250">
+    <textarea data-part="html">
+      <div class="row">
+        <div class="card"><h4>Gói Cơ bản</h4><p>Mô tả ngắn.</p><button>Chọn</button></div>
+        <div class="card"><h4>Gói Pro</h4><p>Mô tả dài hơn rất nhiều, có nhiều dòng để thấy các thẻ vẫn cao bằng nhau.</p><button>Chọn</button></div>
+        <div class="card"><h4>Gói Team</h4><p>Vừa.</p><button>Chọn</button></div>
+      </div>
+    </textarea>
+    <textarea data-part="css">
+      .row  { display: flex; gap: 12px; }          /* align-items: stretch mặc định → cao bằng nhau */
+      .card { flex: 1; display: flex; flex-direction: column; border: 1px solid #ccc; border-radius: 8px; padding: 10px; }
+      .card h4 { margin: 0; }
+      .card button { margin-top: auto; }           /* đẩy nút xuống đáy */
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Thử thách & tự kiểm tra" data-kind="qz">
+  <h2>Thử thách &amp; tự kiểm tra</h2>
+  <div class="widget">
+    <div class="widget-title">Đưa khối cam vào ô xanh</div>
+    <p class="widget-sub">Chọn giá trị cho các thuộc tính để các khối cam trùng khít ô viền xanh. Không cần đúng y đáp án, chỉ cần trùng vị trí.</p>
+    <div class="row" style="margin-bottom:10px"><span class="small" id="lvlTitle"></span><span style="margin-left:auto" class="row"><button class="btn sm" id="lvlPrev">← Màn trước</button><button class="btn sm" id="lvlNext">Màn sau →</button></span></div>
+    <div class="lvl">
+      <div><div id="lvlCtl"></div><div class="out" id="lvlCode" style="margin-top:8px"></div><p class="small" id="lvlMsg"></p></div>
+      <div class="lvl-stage" id="lvlStage"><div class="layer ghost" id="lvlGhost"></div><div class="layer real" id="lvlReal"></div></div>
+    </div>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>flex-direction: column</code>. Muốn căn các item vào <b>giữa theo chiều dọc</b>, dùng?","o":["align-items: center","justify-content: center","align-content: center","text-align: center"],"a":1,"why":"Với column, main axis là dọc; justify-content căn theo main axis."},
+    {"q":"Container 600px, A basis 100 grow 1, B basis 100 grow 2, C basis 100 grow 0. B rộng bao nhiêu?","o":["200px","300px","100px","400px"],"a":1,"why":"Dư 600 − 300 = 300px, chia theo tỷ lệ 1:2:0 → B nhận 200. B = 100 + 200 = 300px."},
+    {"q":"<code>flex: 1</code> tương đương?","o":["flex-grow:1 flex-shrink:0 flex-basis:auto","flex-grow:1 flex-shrink:1 flex-basis:0%","width:100%","flex-basis:1px"],"a":1,"why":"flex: 1 → 1 1 0%, nên các item chia đều toàn bộ chỗ."},
+    {"q":"Muốn một item không bao giờ bị co khi thiếu chỗ?","o":["flex-grow: 0","flex-shrink: 0","order: 0","align-self: stretch"],"a":1,"why":"flex-shrink: 0 ngăn item co."},
+    {"q":"<code>align-content</code> chỉ có tác dụng khi?","o":["Có flex-wrap: wrap và từ 2 dòng","Có 1 item","flex-direction: row-reverse","Luôn có tác dụng"],"a":0,"why":"align-content căn các dòng; một dòng thì không có gì để căn."},
+    {"q":"Rủi ro khi dùng <code>order</code> để đổi thứ tự?","o":["Làm chậm trang","Thứ tự đọc của bàn phím/trình đọc màn hình khác thứ tự nhìn thấy","Không chạy trên Chrome","Xóa phần tử khỏi DOM"],"a":1,"why":"order chỉ đổi thứ tự hiển thị, DOM vẫn giữ nguyên."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+/* playground */
+const CTL = [
+  ["flex-direction", ["row", "row-reverse", "column", "column-reverse"]],
+  ["flex-wrap", ["nowrap", "wrap", "wrap-reverse"]],
+  ["justify-content", ["flex-start", "flex-end", "center", "space-between", "space-around", "space-evenly"]],
+  ["align-items", ["stretch", "flex-start", "flex-end", "center", "baseline"]],
+  ["align-content", ["normal", "flex-start", "flex-end", "center", "space-between", "space-around", "stretch"]],
+  ["gap", ["0", "8px", "16px", "32px"]],
+];
+let nItems = 4, sel = -1;
+const itemProps = {};
+$("#fxCtl").innerHTML = CTL.map(([p, v]) => `<div class="ctl"><label for="fx-${p}">${p}</label><select id="fx-${p}">${v.map((x) => `<option>${x}</option>`).join("")}</select><output></output></div>`).join("")
+  + `<div class="ctl"><label for="fxN">số item</label><input type="range" id="fxN" min="1" max="12" value="4"><output id="fxNo">4</output></div>
+     <div class="ctl"><label for="fxH">cao container</label><input type="range" id="fxH" min="120" max="360" value="280"><output id="fxHo">280</output></div>
+     <div id="fxItem" class="callout pc small" style="margin:8px 0 0">Bấm một item trong khung để chỉnh <code>flex-grow</code>, <code>order</code>, <code>align-self</code> của riêng nó.</div>`;
+function fx() {
+  const box = $("#fxBox"), v = {};
+  CTL.forEach(([p]) => (v[p] = $("#fx-" + p).value));
+  nItems = +$("#fxN").value; $("#fxNo").textContent = nItems;
+  const h = +$("#fxH").value; $("#fxHo").textContent = h; box.style.setProperty("--h", h + "px");
+  Object.entries(v).forEach(([p, x]) => box.style.setProperty(p, x));
+  box.innerHTML = Array.from({ length: nItems }, (_, i) => {
+    const ip = itemProps[i] || {};
+    const st = `${ip.grow ? `flex-grow:${ip.grow};` : ""}${ip.order ? `order:${ip.order};` : ""}${ip.self && ip.self !== "auto" ? `align-self:${ip.self};` : ""}`;
+    return `<div class="it ${i === 1 ? "tall" : ""} ${i === sel ? "sel" : ""}" data-i="${i}" style="${st}">${String.fromCharCode(65 + i)}</div>`;
+  }).join("");
+  const isCol = v["flex-direction"].startsWith("column");
+  const stage = $("#fxStage");
+  $$(".axis-tag", stage).forEach((x) => x.remove());
+  stage.insertAdjacentHTML("beforeend", isCol
+    ? `<span class="axis-tag axis-main" style="left:12px;top:12px">main ↓</span><span class="axis-tag axis-cross" style="right:12px;top:12px">cross →</span>`
+    : `<span class="axis-tag axis-main" style="right:12px;top:12px">main →</span><span class="axis-tag axis-cross" style="right:12px;bottom:12px">cross ↓</span>`);
+  let items = Object.entries(itemProps).filter(([i]) => +i < nItems).map(([i, ip]) => {
+    const r = [ip.grow ? `  flex-grow: ${ip.grow};` : "", ip.order ? `  order: ${ip.order};` : "", ip.self && ip.self !== "auto" ? `  align-self: ${ip.self};` : ""].filter(Boolean);
+    return r.length ? `.item-${String.fromCharCode(65 + +i)} {\n${r.join("\n")}\n}` : "";
+  }).filter(Boolean).join("\n");
+  $("#fxCode").textContent = `.container {\n  display: flex;\n${CTL.map(([p]) => `  ${p}: ${v[p]};`).join("\n")}\n}${items ? "\n" + items : ""}`;
+}
+function fxItemUI() {
+  if (sel < 0) return;
+  const ip = itemProps[sel] || (itemProps[sel] = {});
+  $("#fxItem").innerHTML = `<b class="t">Item ${String.fromCharCode(65 + sel)}</b>
+    <div class="ctl"><label>flex-grow</label><input type="range" min="0" max="4" value="${ip.grow || 0}" data-p="grow"><output>${ip.grow || 0}</output></div>
+    <div class="ctl"><label>order</label><input type="range" min="-3" max="3" value="${ip.order || 0}" data-p="order"><output>${ip.order || 0}</output></div>
+    <div class="ctl"><label>align-self</label><select data-p="self">${["auto", "flex-start", "center", "flex-end", "stretch"].map((x) => `<option ${ip.self === x ? "selected" : ""}>${x}</option>`).join("")}</select><output></output></div>`;
+}
+$("#fxCtl").addEventListener("input", (e) => {
+  const p = e.target.dataset.p;
+  if (p && sel >= 0) { itemProps[sel][p] = p === "self" ? e.target.value : +e.target.value; if (e.target.nextElementSibling && p !== "self") e.target.nextElementSibling.textContent = e.target.value; }
+  fx();
+});
+$("#fxCtl").addEventListener("change", fx);
+$("#fxBox").addEventListener("click", (e) => { const it = e.target.closest(".it"); if (!it) return; sel = +it.dataset.i; fxItemUI(); fx(); });
+fx();
+
+/* flex calculator */
+const CI = [["A", 100, 1, 1, "#bfe3ff"], ["B", 100, 2, 1, "#fde9dd"], ["C", 200, 0, 1, "#d9f0d4"]];
+$("#calcRows").innerHTML = CI.map(([n, b, g, s], i) => `<div class="calc-row"><b>${n}</b><input type="number" min="0" max="500" step="10" value="${b}" data-i="${i}" data-k="1" aria-label="basis ${n}"><input type="number" min="0" max="5" value="${g}" data-i="${i}" data-k="2" aria-label="grow ${n}"><input type="number" min="0" max="5" value="${s}" data-i="${i}" data-k="3" aria-label="shrink ${n}"></div>`).join("");
+function calc() {
+  const W = +$("#cW").value; $("#cWo").textContent = W + "px";
+  $$("#calcRows input").forEach((inp) => (CI[+inp.dataset.i][+inp.dataset.k] = Math.max(0, +inp.value || 0)));
+  const sumB = CI.reduce((a, c) => a + c[1], 0), free = W - sumB;
+  let widths, lines = [`Tổng basis = ${CI.map((c) => c[1]).join(" + ")} = ${sumB}px`, `Chỗ còn lại = ${W} − ${sumB} = ${free}px`];
+  if (free >= 0) {
+    const sumG = CI.reduce((a, c) => a + c[2], 0);
+    if (!sumG) { widths = CI.map((c) => c[1]); lines.push("Tổng grow = 0 → không item nào giãn, phần dư bỏ trống."); }
+    else {
+      lines.push(`DƯ chỗ → chia theo grow, tổng grow = ${sumG}`);
+      widths = CI.map((c) => { const add = (free * c[2]) / sumG; lines.push(`  ${c[0]} = ${c[1]} + ${free} × ${c[2]}/${sumG} = ${(c[1] + add).toFixed(1)}px`); return c[1] + add; });
+    }
+  } else {
+    const sumSB = CI.reduce((a, c) => a + c[3] * c[1], 0);
+    if (!sumSB) { widths = CI.map((c) => c[1]); lines.push("Thiếu chỗ nhưng mọi shrink = 0 → item tràn ra ngoài container."); }
+    else {
+      lines.push(`THIẾU ${-free}px → co theo shrink × basis, tổng = ${sumSB}`);
+      widths = CI.map((c) => { const cut = (-free * c[3] * c[1]) / sumSB; lines.push(`  ${c[0]} = ${c[1]} − ${-free} × (${c[3]}×${c[1]})/${sumSB} = ${(c[1] - cut).toFixed(1)}px`); return Math.max(0, c[1] - cut); });
+    }
+  }
+  const tot = widths.reduce((a, b) => a + b, 0), scale = Math.max(W, tot);
+  $("#calcBar").style.width = Math.min(100, (W / 700) * 100) + "%";
+  $("#calcBar").innerHTML = CI.map((c, i) => `<div style="width:${(widths[i] / W) * 100}%;flex:none;background:${c[4]}">${c[0]} ${Math.round(widths[i])}</div>`).join("");
+  $("#calcOut").textContent = lines.join("\n") + (tot > W + 0.5 ? `\n⚠ Tổng ${Math.round(tot)}px > container ${W}px: tràn.` : "");
+}
+$("#cW").addEventListener("input", calc); $("#calcRows").addEventListener("input", calc); calc();
+
+/* levels */
+const LV = [
+  { t: "Dồn sang phải", n: 3, props: { "justify-content": ["flex-start", "flex-end", "center", "space-between"] }, sol: { "justify-content": "flex-end" } },
+  { t: "Chính giữa khung", n: 1, props: { "justify-content": ["flex-start", "center", "flex-end"], "align-items": ["stretch", "flex-start", "center", "flex-end"] }, sol: { "justify-content": "center", "align-items": "center" } },
+  { t: "Hai đầu và giữa, dưới đáy", n: 3, props: { "justify-content": ["flex-start", "center", "space-between", "space-around"], "align-items": ["flex-start", "center", "flex-end"] }, sol: { "justify-content": "space-between", "align-items": "flex-end" } },
+  { t: "Cột dọc, căn giữa ngang", n: 3, props: { "flex-direction": ["row", "column"], "align-items": ["flex-start", "center", "flex-end"], "justify-content": ["flex-start", "center", "flex-end"] }, sol: { "flex-direction": "column", "align-items": "center", "justify-content": "flex-start" } },
+  { t: "Khoảng đều kể cả mép", n: 4, props: { "justify-content": ["space-between", "space-around", "space-evenly"], "align-items": ["flex-start", "center"] }, sol: { "justify-content": "space-evenly", "align-items": "center" } },
+  { t: "Đảo ngược và xuống đáy phải", n: 3, props: { "flex-direction": ["row", "row-reverse", "column", "column-reverse"], "justify-content": ["flex-start", "flex-end"], "align-items": ["flex-start", "flex-end"] }, sol: { "flex-direction": "column-reverse", "justify-content": "flex-start", "align-items": "flex-end" } },
+];
+let lv = 0;
+function lvLoad() {
+  const L = LV[lv];
+  $("#lvlTitle").innerHTML = `<b>Màn ${lv + 1}/${LV.length}:</b> ${L.t}`;
+  $("#lvlCtl").innerHTML = Object.entries(L.props).map(([p, vals]) => `<div class="ctl"><label>${p}</label><select data-p="${p}">${vals.map((x) => `<option>${x}</option>`).join("")}</select><output></output></div>`).join("");
+  const g = $("#lvlGhost"), r = $("#lvlReal");
+  g.innerHTML = Array.from({ length: L.n }, () => `<div class="g"></div>`).join("");
+  r.innerHTML = Array.from({ length: L.n }, (_, i) => `<div class="r">${i + 1}</div>`).join("");
+  g.removeAttribute("style"); Object.entries(L.sol).forEach(([p, v]) => g.style.setProperty(p, v));
+  $("#lvlPrev").disabled = lv === 0; $("#lvlNext").disabled = lv === LV.length - 1;
+  lvApply();
+}
+function lvApply() {
+  const r = $("#lvlReal"); r.removeAttribute("style");
+  const cur = {};
+  $$("#lvlCtl select").forEach((s) => { cur[s.dataset.p] = s.value; r.style.setProperty(s.dataset.p, s.value); });
+  $("#lvlCode").textContent = `.stage {\n  display: flex;\n${Object.entries(cur).map(([p, v]) => `  ${p}: ${v};`).join("\n")}\n}`;
+  setTimeout(() => {
+    const gs = $$("#lvlGhost .g").map((x) => x.getBoundingClientRect()), rs = $$("#lvlReal .r").map((x) => x.getBoundingClientRect());
+    const win = gs.every((g) => rs.some((q) => Math.abs(q.left - g.left) < 2 && Math.abs(q.top - g.top) < 2));
+    $("#lvlStage").classList.toggle("win", win);
+    $("#lvlMsg").innerHTML = win ? `<b style="color:var(--ok)">✓ Chính xác!</b> ${lv < LV.length - 1 ? "Sang màn sau." : "Bạn đã qua hết các màn."}` : "Chưa khớp, thử giá trị khác.";
+  }, 380);
+}
+$("#lvlCtl").addEventListener("change", lvApply);
+$("#lvlPrev").addEventListener("click", () => { lv--; lvLoad(); });
+$("#lvlNext").addEventListener("click", () => { lv++; lvLoad(); });
+lvLoad();
+})();
+</script>
+</body>
+</html>

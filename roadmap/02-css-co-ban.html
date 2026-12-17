@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS cơ bản</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.pv{background:#fff;color:#1f2421;border:1px solid var(--border);border-radius:10px;padding:12px;font-family:system-ui,sans-serif;overflow:auto}
+.units{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.urow{display:grid;grid-template-columns:90px 1fr 90px;gap:10px;align-items:center;font:12.5px var(--mono)}
+.ubar{height:22px;background:var(--pc);border-radius:4px;max-width:100%}
+.utrack{background:var(--surface);border:1px dashed var(--border-strong);border-radius:6px;padding:3px;overflow:hidden}
+.prio{display:flex;flex-direction:column;gap:6px}
+.prio label{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface);cursor:pointer;font-size:.9rem}
+.prio label.win{border-color:var(--ok);background:var(--ok-soft)}
+.prio label .sw{width:22px;height:22px;border-radius:6px;border:1px solid #0002}
+.prio label code{font-size:.78rem}
+.dom{font:13px/1.9 var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;overflow-x:auto}
+.dom .el{display:inline-block;padding:0 6px;border-radius:5px;border:1.5px solid transparent}
+.dom .el.hit{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.spec{display:flex;gap:6px;margin:10px 0}
+.spec div{flex:1;text-align:center;border:1.5px solid var(--border);border-radius:10px;padding:8px 4px;background:var(--surface)}
+.spec b{display:block;font:800 1.6rem var(--mono)}
+.spec small{font-size:.72rem;color:var(--muted)}
+.boxviz{display:grid;place-items:center;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:auto}
+.bm{position:relative;text-align:center;font:11px var(--mono)}
+.bm-m{background:#f9cc9d;padding:var(--m);border:1px dashed #b07a3b}
+.bm-b{background:#fddd9b;border:var(--b) solid #222}
+.bm-p{background:#c3d08b;padding:var(--p);position:relative}
+.bm-c{background:#8cb6c0;width:var(--w);min-height:40px;display:grid;place-items:center;color:#111;box-sizing:border-box}
+.bm .lab{position:absolute;top:2px;left:6px;font:600 10px var(--mono);color:#333}
+.posdemo{position:relative;height:200px;background:var(--surface2);border:1px dashed var(--border-strong);border-radius:12px;overflow:auto;padding:10px}
+.posdemo .blk{border:1.5px solid var(--border-strong);background:var(--surface);border-radius:8px;padding:6px 10px;margin:6px 0;font:12px var(--mono)}
+.posdemo .blk.me{background:var(--pcs);border-color:var(--pc);color:var(--pc);font-weight:700;z-index:2}
+.posdemo .tall{height:320px}
+</style>
+</head>
+<body class="p1" data-topic="02">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 1 · Nền tảng HTML &amp; CSS · Tuần 01</div>
+  <h1>CSS cơ bản</h1>
+  <p class="lead">CSS (Cascading Style Sheets) mô tả <b>cách hiển thị</b> các phần tử HTML: màu, chữ, khoảng cách, bố cục. Viết một lần, dùng lại cho nhiều trang, đổi giao diện cả website bằng cách sửa một file.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 01 · tr. 32–60</span><span class="chip">9 mục</span><span class="chip">có bài tập</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Viết CSS theo 3 cách và biết cách nào thắng khi chúng xung đột.</li>
+    <li>Chọn đúng phần tử bằng selector, tính được specificity.</li>
+    <li>Đọc được box model: margin, border, padding, content.</li>
+    <li>Làm được bài tập trang “nhóm bạn thân” với image map.</li>
+  </ol>
+</header>
+
+<!-- 1 -->
+<section class="sec" id="cu-phap" data-title="Cú pháp CSS & đơn vị đo">
+  <h2>Cú pháp CSS &amp; đơn vị đo</h2>
+  <div class="grid2">
+    <div>
+      <textarea class="code-src" data-lang="css" data-title="Một rule CSS">
+        /* selector  { property: value; } */
+        p {
+          color: blue;      /* ghi chú như C++ */
+          font-size: 16px;
+        }
+      </textarea>
+    </div>
+    <dl class="terms">
+      <dt>selector</dt><dd><code>p</code>: chọn phần tử nào để định dạng.</dd>
+      <dt>declaration block</dt><dd>Phần trong <code>{ … }</code>.</dd>
+      <dt>property</dt><dd><code>color</code>, <code>font-size</code>: định dạng cái gì.</dd>
+      <dt>value</dt><dd><code>blue</code>, <code>16px</code>: định dạng thế nào. Mỗi cặp kết thúc bằng <code>;</code>.</dd>
+    </dl>
+  </div>
+  <p>Slide gọi hai cách viết là <b>Kiểu 1</b> (viết trong thuộc tính <code>style="…"</code> của thẻ) và <b>Kiểu 2</b> (đặt tên selector rồi gán bằng <code>class</code>):</p>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="html" data-title="Kiểu 1: thuộc tính style">
+      <h1 style="color: red; font-family: Arial;">DHKHTN</h1>
+    </textarea>
+    <textarea class="code-src" data-lang="css" data-title="Kiểu 2: selector + class">
+      .TieuDe1 { color: blue; font-family: Verdana, sans-serif; }
+      /* HTML: <h1 class="TieuDe1">DHKHTN</h1> */
+    </textarea>
+  </div>
+
+  <h3>Đơn vị đo độ dài</h3>
+  <div class="grid2">
+    <div class="card"><h4>Tuyệt đối (không đổi)</h4><code>px</code> pixel · <code>pt</code> = 1/72 inch · <code>cm</code> · <code>mm</code> · <code>in</code> · <code>pc</code> = 12pt. Trên màn hình gần như chỉ dùng <code>px</code>.</div>
+    <div class="card"><h4>Tương đối (theo ngữ cảnh)</h4><code>%</code> theo cha · <code>em</code> theo font-size của chính phần tử · <code>rem</code> theo font-size gốc (html) · <code>vw</code>/<code>vh</code> 1% bề ngang/cao màn hình · <code>ch</code> bề ngang chữ “0”.</div>
+  </div>
+  <div class="widget">
+    <div class="widget-title">Phòng thí nghiệm đơn vị</div>
+    <p class="widget-sub">Mỗi thanh rộng “10 đơn vị”. Kéo thanh trượt để thấy đơn vị nào thay đổi theo cái gì.</p>
+    <div class="ctl"><label for="uRoot">font-size gốc (html)</label><input type="range" id="uRoot" min="10" max="24" value="16"><output id="uRootO"></output></div>
+    <div class="ctl"><label for="uEl">font-size phần tử</label><input type="range" id="uEl" min="10" max="32" value="20"><output id="uElO"></output></div>
+    <div class="ctl"><label for="uPar">bề ngang cha</label><input type="range" id="uPar" min="200" max="600" value="400"><output id="uParO"></output></div>
+    <div class="ctl"><label for="uVw">bề ngang màn hình</label><input type="range" id="uVw" min="360" max="1920" value="1280"><output id="uVwO"></output></div>
+    <div class="units" id="units"></div>
+  </div>
+  <div class="callout key"><b class="t">Nhớ nhanh</b><code>em</code> lồng nhau sẽ nhân dồn (cha 1.2em, con 1.2em = 1.44 lần), còn <code>rem</code> luôn tính từ gốc nên dễ đoán hơn.</div>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="nhung-css" data-title="3 cách nhúng CSS & độ ưu tiên">
+  <h2>3 cách nhúng CSS &amp; độ ưu tiên</h2>
+  <div class="tabset">
+    <div data-tab="Inline">
+      <p>Viết trong thuộc tính <code>style</code> của từng thẻ (Kiểu 1). <b>Không dùng lại được</b>, khó cập nhật.</p>
+      <textarea class="code-src" data-lang="html"><h1 style="color: yellow">This is yellow</h1></textarea>
+    </div>
+    <div data-tab="Embedding (internal)">
+      <p>Đặt trong thẻ <code>&lt;style&gt;</code> ở <code>&lt;head&gt;</code>. Áp dụng cho <b>một trang</b>.</p>
+      <textarea class="code-src" data-lang="html">
+        <head>
+          <style>
+            p  { color: red; font-size: 12pt; font-family: Arial; }
+            h2 { color: green; }
+          </style>
+        </head>
+      </textarea>
+    </div>
+    <div data-tab="External">
+      <p>Lưu trong file <code>.css</code> riêng, nhiều trang cùng liên kết tới. Trình duyệt <b>cache</b> file này nên các trang sau tải nhanh hơn. Đây là cách nên dùng.</p>
+      <textarea class="code-src" data-lang="html">
+        <head>
+          <link rel="stylesheet" href="MyStyle.css">
+          <!-- hoặc trong thẻ style: @import url(MyStyle.css); -->
+        </head>
+      </textarea>
+    </div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Inline</th><th>Embedding</th><th>External</th></tr>
+    <tr><td>Phạm vi</td><td>Một thẻ</td><td>Một trang</td><td>Nhiều trang</td></tr>
+    <tr><td>Ưu điểm</td><td>Ưu tiên cao nhất, sửa nhanh một chỗ</td><td>Quản lý style theo từng trang, không tải thêm file</td><td>Một file cho cả site, được cache</td></tr>
+    <tr><td>Nhược điểm</td><td>Lặp lại, khó cập nhật</td><td>Phải chép lại cho trang khác</td><td>Lần đầu tốn thêm một lượt tải file</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Ai thắng? Bật/tắt từng nguồn style</div>
+    <p class="widget-sub">Cả bốn nguồn cùng đặt màu cho một đoạn văn. Thứ tự ưu tiên giảm dần: Inline → Embedding → External → Browser default (khi selector giống nhau).</p>
+    <div class="grid2">
+      <div class="prio" id="prio">
+        <label><input type="checkbox" data-c="#c2410c" checked><span><b>Inline</b> <code>style="color:#c2410c"</code></span><span class="sw" style="background:#c2410c"></span></label>
+        <label><input type="checkbox" data-c="#2455c3" checked><span><b>Embedding</b> <code>&lt;style&gt; p{color:#2455c3}</code></span><span class="sw" style="background:#2455c3"></span></label>
+        <label><input type="checkbox" data-c="#2c7a3b" checked><span><b>External</b> <code>main.css: p{color:#2c7a3b}</code></span><span class="sw" style="background:#2c7a3b"></span></label>
+        <label class="fixed"><input type="checkbox" checked disabled data-c="#1f2421"><span><b>Browser default</b> (luôn có)</span><span class="sw" style="background:#1f2421"></span></label>
+      </div>
+      <div><div class="pv" style="font-size:1.4rem;font-weight:700;min-height:90px;display:grid;place-items:center"><p id="prioP" style="margin:0">Đoạn văn mẫu</p></div><p class="small muted" id="prioWhy"></p></div>
+    </div>
+  </div>
+  <div class="callout"><b class="t">Lưu ý</b>“Embedding thắng External” chỉ đúng khi hai rule có <b>cùng specificity</b> và thẻ <code>&lt;style&gt;</code> đặt <b>sau</b> thẻ <code>&lt;link&gt;</code>. Bản chất là luật “cùng độ ưu tiên thì rule viết sau thắng” (mục Specificity).</div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="selector" data-title="Các loại selector">
+  <h2>Các loại selector</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Loại</th><th>Ví dụ</th><th>Chọn phần tử nào</th></tr>
+    <tr><td>Element</td><td><code>h1</code></td><td>Mọi thẻ <code>&lt;h1&gt;</code></td></tr>
+    <tr><td>ID</td><td><code>#test</code></td><td>Phần tử duy nhất có <code>id="test"</code></td></tr>
+    <tr><td>Class</td><td><code>.note</code></td><td>Mọi phần tử có <code>class="note"</code>, bất kể tag gì</td></tr>
+    <tr><td>Element.class</td><td><code>h1.note</code></td><td>Chỉ thẻ <code>h1</code> có class note</td></tr>
+    <tr><td>Grouping</td><td><code>h1, h2, h3</code></td><td>Cả ba loại thẻ (một rule dùng chung)</td></tr>
+    <tr><td>Descendant (combinator)</td><td><code>p strong</code></td><td><code>strong</code> nằm bên trong <code>p</code> (ở bất kỳ độ sâu nào)</td></tr>
+    <tr><td>Child</td><td><code>ul &gt; li</code></td><td><code>li</code> là con trực tiếp của <code>ul</code></td></tr>
+    <tr><td>Attribute</td><td><code>p[class*="test"]</code></td><td><code>p</code> có class chứa chuỗi “test” (atest, htestm…)</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Thử selector trên một cây HTML</div>
+    <p class="widget-sub">Gõ selector, các phần tử được chọn sáng màu xanh. Thử: <code>.note</code>, <code>p strong</code>, <code>h1.note</code>, <code>#intro</code>, <code>ul &gt; li</code>, <code>[href]</code>, <code>li:first-child</code>.</p>
+    <input id="selIn" value="p strong" style="width:100%;font:14px var(--mono)" aria-label="Selector">
+    <div class="row" style="margin:8px 0" id="selQuick"></div>
+    <div class="dom" id="dom"></div>
+    <p class="small" id="selMsg"></p>
+  </div>
+  <div class="callout key"><b class="t">Lời khuyên trong slide</b>Dùng <b>class</b> cho style tái sử dụng; hạn chế dùng <b>id</b> để tạo style (vì specificity quá cao, khó ghi đè); selector rõ ràng giúp dễ bảo trì.</div>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="specificity" data-title="Specificity & kế thừa">
+  <h2>Specificity &amp; kế thừa</h2>
+  <p class="lead2">Khi nhiều rule cùng nhắm vào một phần tử, CSS chọn giá trị cuối cùng theo thứ tự: <b>nguồn style</b> (và <code>!important</code>) → <b>specificity</b> → <b>thứ tự xuất hiện</b> (rule sau thắng). Nếu không rule nào đặt property đó, phần tử có thể <b>kế thừa</b> từ cha.</p>
+  <div class="flow"><div class="fnode"><b>1. !important / nguồn</b>inline &gt; trang</div><div class="fnode"><b>2. Specificity</b>id &gt; class &gt; tag</div><div class="fnode"><b>3. Thứ tự</b>rule viết sau thắng</div><div class="fnode"><b>4. Kế thừa</b>nếu không ai đặt</div></div>
+
+  <h3>Cách tính specificity</h3>
+  <p>Đếm theo 3 cột <b>(ID, CLASS, TAG)</b>, so từ trái sang phải như so số: <code>(1,0,0)</code> luôn thắng <code>(0,9,9)</code>. Cột CLASS gồm cả attribute <code>[…]</code> và pseudo-class <code>:hover</code>. Inline style đứng trên tất cả.</p>
+  <div class="widget">
+    <div class="widget-title">Máy tính specificity</div>
+    <div class="grid2">
+      <div><label class="small muted" for="spA">Rule A</label><input id="spA" value="#intro" style="width:100%;font:14px var(--mono)"><div class="spec" id="spAo"></div></div>
+      <div><label class="small muted" for="spB">Rule B</label><input id="spB" value="p.note" style="width:100%;font:14px var(--mono)"><div class="spec" id="spBo"></div></div>
+    </div>
+    <div class="callout pc" id="spWin" style="margin-bottom:0"></div>
+  </div>
+  <textarea class="code-src" data-lang="css" data-title="Ví dụ slide 44: chữ Hello màu gì?">
+    p      { color: blue;  }   /* (0,0,1) */
+    .note  { color: green; }   /* (0,1,0) */
+    #intro { color: red;   }   /* (1,0,0)  ← thắng */
+    /* <p id="intro" class="note">Hello</p>  →  màu đỏ */
+  </textarea>
+
+  <h3>Kế thừa</h3>
+  <div class="grid2">
+    <div class="card do"><span class="lbl">THƯỜNG KẾ THỪA</span><br><code>font-family</code>, <code>color</code>, <code>line-height</code>, <code>font-size</code>. Đặt một lần ở <code>body</code> là cả trang dùng.</div>
+    <div class="card dont"><span class="lbl">KHÔNG KẾ THỪA</span><br><code>margin</code>, <code>padding</code>, <code>border</code>, <code>width</code>, <code>background</code>. Nếu kế thừa, mọi phần tử con đều có viền như cha.</div>
+  </div>
+  <div class="play" data-title="Thử: đổi màu ở body, xem phần tử nào đổi theo; bỏ comment !important" data-h="220">
+    <textarea data-part="html">
+      <div class="box">
+        <p id="intro" class="note">Hello (id + class)</p>
+        <p class="note">Chỉ có class</p>
+        <p>Không có gì, <strong>kế thừa từ body</strong></p>
+      </div>
+    </textarea>
+    <textarea data-part="css">
+      body   { color: purple; font-family: Georgia, serif; }
+      .box   { border: 2px solid #999; padding: 8px; }
+      p      { color: blue; }
+      .note  { color: green; }
+      #intro { color: red; }
+      /* p { color: orange !important; } */
+    </textarea>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="pseudo" data-title="Pseudo-class & pseudo-element">
+  <h2>Pseudo-class &amp; pseudo-element</h2>
+  <div class="grid2">
+    <div class="card"><h4>Pseudo-class <code>:</code></h4>Chọn theo <b>trạng thái</b> hoặc vị trí, không có trong mã HTML: <code>a:hover</code>, <code>a:visited</code>, <code>input:focus</code>, <code>p:first-child</code>.</div>
+    <div class="card"><h4>Pseudo-element <code>::</code></h4>Chọn <b>một phần</b> của phần tử hoặc thêm nội dung ảo: <code>p::first-letter</code>, <code>p::first-line</code>, <code>p::before</code>, <code>p::after</code>.</div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Selector</th><th>Ví dụ</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>:link</code> / <code>:visited</code></td><td><code>a:visited</code></td><td>Liên kết chưa vào / đã vào</td></tr>
+    <tr><td><code>:hover</code></td><td><code>a:hover</code></td><td>Đang rê chuột lên</td></tr>
+    <tr><td><code>:active</code></td><td><code>a:active</code></td><td>Đang bấm giữ</td></tr>
+    <tr><td><code>:focus</code></td><td><code>input:focus</code></td><td>Ô nhập đang có con trỏ</td></tr>
+    <tr><td><code>:first-child</code></td><td><code>p:first-child</code></td><td><code>p</code> là con đầu tiên của cha nó</td></tr>
+    <tr><td><code>::first-letter</code> / <code>::first-line</code></td><td><code>p::first-letter</code></td><td>Ký tự / dòng đầu tiên</td></tr>
+    <tr><td><code>::before</code> / <code>::after</code></td><td><code>p::before</code></td><td>Chèn nội dung trước / sau phần tử (cần <code>content</code>)</td></tr>
+  </table></div>
+  <div class="callout key"><b class="t">Thứ tự 4 trạng thái link: LoVe HAte</b>Viết theo thứ tự <code>:link</code> → <code>:visited</code> → <code>:hover</code> → <code>:active</code>. Đặt sai thứ tự thì <code>:hover</code> có thể không bao giờ hiện vì bị rule sau ghi đè.</div>
+  <div class="play" data-title="Rê chuột, bấm vào ô nhập, xem chữ cái đầu và nội dung ::before" data-h="260">
+    <textarea data-part="html">
+      <p>Đoạn đầu tiên: chữ cái đầu to, dòng đầu màu đỏ. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
+      <p class="tip">Đoạn thứ hai có ::before.</p>
+      <a href="#">Rê chuột vào link này</a><br><br>
+      <input placeholder="Bấm vào đây để focus">
+    </textarea>
+    <textarea data-part="css">
+      p:first-child::first-letter { font-size: 2em; color: #c2410c; }
+      p:first-child::first-line   { color: crimson; }
+      .tip::before { content: "💡 Mẹo: "; font-weight: bold; }
+      a:link    { color: #2455c3; }
+      a:visited { color: purple; }
+      a:hover   { background: yellow; }
+      a:active  { color: red; }
+      input:focus { outline: 3px solid orange; }
+    </textarea>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="css-bang" data-title="CSS cho bảng">
+  <h2>CSS cho bảng</h2>
+  <p class="lead2">Các thuộc tính HTML cũ của bảng (<code>cellspacing</code>, <code>align</code>, <code>valign</code>, <code>bgcolor</code>) nay thay bằng CSS:</p>
+  <div class="tablewrap"><table>
+    <tr><th>HTML cũ</th><th>CSS thay thế</th></tr>
+    <tr><td><code>cellspacing</code></td><td><code>border-spacing</code> (chỉ có tác dụng khi <code>border-collapse: separate</code>)</td></tr>
+    <tr><td>viền đôi giữa các ô</td><td><code>border-collapse: collapse</code> gộp thành một nét</td></tr>
+    <tr><td><code>align</code></td><td><code>text-align</code> (canh ngang)</td></tr>
+    <tr><td><code>valign</code></td><td><code>vertical-align</code> (canh dọc: top / middle / bottom)</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Bảng điều khiển border</div>
+    <div class="grid2">
+      <div>
+        <div class="row" style="margin-bottom:8px"><div class="seg" id="bcSeg"><button class="on" data-v="separate">separate</button><button data-v="collapse">collapse</button></div></div>
+        <div class="ctl"><label for="bcSp">border-spacing</label><input type="range" id="bcSp" min="0" max="16" value="5"><output id="bcSpO"></output></div>
+        <div class="ctl"><label for="bcTa">text-align</label><select id="bcTa"><option>left</option><option selected>center</option><option>right</option></select><output></output></div>
+        <div class="ctl"><label for="bcVa">vertical-align</label><select id="bcVa"><option>top</option><option>middle</option><option selected>bottom</option></select><output></output></div>
+        <div class="out" id="bcCode"></div>
+      </div>
+      <div class="pv"><table id="bcT" style="width:100%"><tr><th>0.1</th><th>0.2</th></tr><tr><td>1.1</td><td>1.2</td></tr><tr><td>2.1</td><td>2.2</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="sec" id="box-model" data-title="Box model, display, float">
+  <h2>Box model, display, position, float</h2>
+  <p class="lead2">Mọi phần tử là một <b>hộp</b> gồm 4 lớp từ trong ra ngoài: <b>content</b> → <b>padding</b> (đệm trong, có màu nền) → <b>border</b> (viền) → <b>margin</b> (khoảng cách ngoài, trong suốt).</p>
+  <div class="widget">
+    <div class="widget-title">Box model sống</div>
+    <p class="widget-sub">Ví dụ slide 54: div width 10px, padding 20px, border 1px, margin 30px. Kéo từng lớp và xem tổng bề ngang thật.</p>
+    <div class="grid2">
+      <div>
+        <div class="ctl"><label for="bmW">width</label><input type="range" id="bmW" min="10" max="220" value="120"><output></output></div>
+        <div class="ctl"><label for="bmP">padding</label><input type="range" id="bmP" min="0" max="40" value="20"><output></output></div>
+        <div class="ctl"><label for="bmB">border</label><input type="range" id="bmB" min="0" max="16" value="4"><output></output></div>
+        <div class="ctl"><label for="bmM">margin</label><input type="range" id="bmM" min="0" max="40" value="30"><output></output></div>
+        <label class="small"><input type="checkbox" id="bmBs"> <code>box-sizing: border-box</code></label>
+        <div class="out" id="bmCalc" style="margin-top:8px"></div>
+      </div>
+      <div class="boxviz"><div class="bm bm-m" id="bmBox"><span class="lab">margin</span><div class="bm-b"><div class="bm-p"><span class="lab" style="top:-1px">padding</span><div class="bm-c" id="bmC">content</div></div></div></div></div>
+    </div>
+  </div>
+
+  <h3>display: block, inline, none</h3>
+  <div class="grid3">
+    <div class="card"><h4>block</h4>Chiếm trọn bề ngang, tự xuống dòng trước và sau. Ví dụ <code>h1</code>, <code>p</code>, <code>div</code>, <code>li</code>.</div>
+    <div class="card"><h4>inline</h4>Chỉ rộng bằng nội dung, nằm cùng dòng. Ví dụ <code>b</code>, <code>a</code>, <code>span</code>. Không nhận width/height.</div>
+    <div class="card"><h4>none vs visibility: hidden</h4><code>display:none</code> xóa hẳn, không chiếm chỗ. <code>visibility:hidden</code> ẩn nhưng <b>vẫn giữ chỗ trống</b>.</div>
+  </div>
+  <div class="play" data-title="Ví dụ slide 55: biến danh sách li thành menu ngang; so sánh display:none và visibility:hidden" data-h="230">
+    <textarea data-part="html">
+      <p>Đại học <span class="a">Khoa học</span> <span>tự nhiên</span> (display:none)</p>
+      <p>Đại học <span class="b">Khoa học</span> <span>tự nhiên</span> (visibility:hidden)</p>
+      <ul class="menu">
+        <li><a href="#">HTML</a></li><li><a href="#">CSS</a></li>
+        <li><a href="#">JavaScript</a></li><li><a href="#">XML</a></li>
+      </ul>
+    </textarea>
+    <textarea data-part="css">
+      .a { display: none; }
+      .b { visibility: hidden; }
+      .menu li { display: inline; margin-right: 12px; }
+    </textarea>
+  </div>
+
+  <h3>position</h3>
+  <div class="widget">
+    <div class="widget-title">Đổi position của hộp màu cam</div>
+    <p class="widget-sub">Hộp có <code>top: 20px; left: 40px</code>. Cuộn khung xám để thấy <code>fixed</code> và <code>sticky</code> khác nhau thế nào (trong khung này, fixed được mô phỏng bằng vị trí cố định của khung).</p>
+    <div class="seg" id="posSeg" style="margin-bottom:10px"><button class="on">static</button><button>relative</button><button>absolute</button><button>fixed</button><button>sticky</button></div>
+    <div class="grid2">
+      <div class="posdemo" id="posBox"><div class="blk">Hộp 1</div><div class="blk me" id="posMe">Hộp 2 (đang thử)</div><div class="blk">Hộp 3</div><div class="tall"></div></div>
+      <div class="out" id="posInfo"></div>
+    </div>
+  </div>
+
+  <h3>float và clear</h3>
+  <p><code>float: left | right</code> đẩy phần tử trôi về một bên, các phần tử sau <b>dồn vào chỗ trống</b> bao quanh nó (như ảnh trong báo). <code>clear: both</code> cấm phần tử dùng chỗ trống cạnh phần tử float trước đó. Canh giữa một block: <code>margin-left: auto; margin-right: auto; width: 70%</code>.</p>
+  <div class="play" data-title="Float ảnh sang phải; bỏ clear để thấy đoạn cuối chen lên" data-h="240">
+    <textarea data-part="html">
+      <h3>Ví dụ về float và clear</h3>
+      <div class="img">ẢNH</div>
+      <p>Trường đại học Khoa học Tự nhiên - TP. Hồ Chí Minh. Chữ chảy quanh ảnh được float sang phải. Trường đại học Khoa học Tự nhiên.</p>
+      <p class="clear">Đoạn này có clear: both nên bắt đầu dưới ảnh.</p>
+      <div class="center">Khối canh giữa bằng margin auto</div>
+    </textarea>
+    <textarea data-part="css">
+      .img { float: right; width: 90px; height: 90px; background: #fca; display: grid; place-items: center; margin-left: 10px; }
+      .clear { clear: both; background: #eef; }
+      .center { margin-left: auto; margin-right: auto; width: 70%; background: #b0e0e6; text-align: center; }
+    </textarea>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="sec" id="bai-tap" data-title="Bài tập: trang nhóm bạn thân" data-kind="ex">
+  <h2>Bài tập: trang nhóm bạn thân</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 58–60)</b>Tạo website hiển thị thông tin nhóm bạn thân: <b>ảnh chụp chung</b> của nhóm, thông tin nhóm (tên nhóm, danh sách thành viên, giới tính). Dùng <b>image map</b>: bấm vào mặt một thành viên thì chuyển tới trang thông tin của người đó. Trang thành viên gồm ảnh đại diện, họ tên, giới tính, ngày sinh, email, điện thoại và <b>liên kết quay về</b> trang nhóm.</div>
+
+  <h3>1. Cấu trúc thư mục bắt buộc</h3>
+  <div class="grid2">
+    <pre class="out">&lt;Tên nhóm&gt;/
+├── index.html          ← trang nhóm
+├── images/
+│   └── group.jpg
+└── members/
+    ├── &lt;nickname1&gt;/
+    │   ├── index.html  ← trang thành viên
+    │   └── images/avatar.jpg
+    └── &lt;nickname2&gt;/
+        ├── index.html
+        └── images/avatar.jpg</pre>
+    <div>
+      <p>Bài này kiểm tra đúng kiến thức <b>đường dẫn tương đối</b>:</p>
+      <ul>
+        <li>Từ <code>index.html</code> nhóm tới trang thành viên: <code>members/an/index.html</code></li>
+        <li>Từ trang thành viên về trang nhóm: <code>../../index.html</code> (lên 2 cấp: an → members → gốc)</li>
+        <li>Ảnh đại diện trong trang thành viên: <code>images/avatar.jpg</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>2. Trang nhóm: ảnh chung + image map + bảng thành viên</h3>
+  <textarea class="code-src" data-lang="html" data-title="index.html (trang nhóm)">
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Nhóm Bốn Mùa</title>
+      <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+      <h1>Nhóm Bốn Mùa</h1>
+      <img src="images/group.jpg" alt="Ảnh chung của nhóm" usemap="#nhom" width="600" height="300">
+      <map name="nhom">
+        <!-- coords hình tròn: tâm x, tâm y, bán kính (đo trên ảnh) -->
+        <area shape="circle" coords="120,110,45" href="members/an/index.html"   alt="An">
+        <area shape="circle" coords="300,100,45" href="members/binh/index.html" alt="Bình">
+        <area shape="rect"   coords="420,60,520,170" href="members/chi/index.html" alt="Chi">
+      </map>
+
+      <table border="1">
+        <caption>Danh sách thành viên</caption>
+        <thead><tr><th>STT</th><th>Họ tên</th><th>Giới tính</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><a href="members/an/index.html">Nguyễn Văn An</a></td><td>Nam</td></tr>
+          <tr><td>2</td><td><a href="members/binh/index.html">Trần Thị Bình</a></td><td>Nữ</td></tr>
+        </tbody>
+      </table>
+    </body>
+    </html>
+  </textarea>
+
+  <h3>3. Trang thành viên</h3>
+  <textarea class="code-src" data-lang="html" data-title="members/an/index.html">
+    <body>
+      <img src="images/avatar.jpg" alt="Ảnh đại diện của An" width="150">
+      <dl>
+        <dt>Họ tên</dt>     <dd>Nguyễn Văn An</dd>
+        <dt>Giới tính</dt>  <dd>Nam</dd>
+        <dt>Ngày sinh</dt>  <dd>01/02/2005</dd>
+        <dt>Email</dt>      <dd><a href="mailto:an@example.com">an@example.com</a></dd>
+        <dt>Điện thoại</dt> <dd><a href="tel:0901234567">0901 234 567</a></dd>
+      </dl>
+      <a href="../../index.html">← Quay về trang nhóm</a>
+    </body>
+  </textarea>
+
+  <h3>4. Lấy tọa độ cho image map</h3>
+  <p>Mở ảnh bằng Paint (hoặc công cụ online), rê chuột vào giữa mặt người: góc dưới hiện tọa độ <code>x, y</code> tính từ góc trên trái. Hình tròn cần <code>x,y,bán_kính</code>; hình chữ nhật cần <code>x1,y1,x2,y2</code> (góc trên trái, góc dưới phải). Lưu ý tọa độ tính trên <b>kích thước hiển thị</b> (width/height bạn đặt cho ảnh).</p>
+  <div class="callout key"><b class="t">Checklist nộp bài</b>
+    <ul style="margin:.3em 0 0">
+      <li>Đúng cấu trúc thư mục, tên thư mục thành viên là nickname không dấu, không khoảng trắng.</li>
+      <li>Mọi đường dẫn là <b>tương đối</b> (không dùng <code>C:\Users\…</code>), nén cả thư mục rồi mở trên máy khác vẫn chạy.</li>
+      <li>Mọi <code>&lt;img&gt;</code> có <code>alt</code>; mọi <code>&lt;area&gt;</code> có <code>alt</code> và <code>href</code>.</li>
+      <li>Trang thành viên có link quay về trang nhóm.</li>
+    </ul></div>
+</section>
+
+<!-- 9 -->
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>&lt;p id=\"intro\" class=\"note\"&gt;Hello&lt;/p&gt;</code> với 3 rule <code>p{color:blue}</code>, <code>.note{color:green}</code>, <code>#intro{color:red}</code>. Màu chữ?","o":["blue","green","red","đen (mặc định)"],"a":2,"why":"Specificity: #intro (1,0,0) &gt; .note (0,1,0) &gt; p (0,0,1)."},
+    {"q":"Loại CSS nào có độ ưu tiên cao nhất (khi không dùng !important)?","o":["External","Embedding","Inline","Browser default"],"a":2,"why":"Thứ tự giảm dần: Inline → Embedding → External → Browser default."},
+    {"q":"Property nào thường <b>không</b> kế thừa từ cha?","o":["color","font-family","line-height","border"],"a":3,"why":"margin, padding, border, width không kế thừa."},
+    {"q":"Một div có <code>width:100px; padding:10px; border:2px; margin:20px</code> (content-box). Bề ngang chiếm chỗ trên trang (tính cả margin)?","o":["100px","124px","164px","144px"],"a":2,"why":"100 + 2×10 + 2×2 + 2×20 = 164px. Không tính margin thì là 124px."},
+    {"q":"Khác biệt giữa <code>display:none</code> và <code>visibility:hidden</code>?","o":["Không khác gì","none vẫn giữ chỗ, hidden thì không","none không giữ chỗ, hidden vẫn giữ chỗ trống","hidden xóa phần tử khỏi HTML"],"a":2,"why":"visibility:hidden chỉ làm vô hình, phần tử vẫn chiếm chỗ."},
+    {"q":"Selector <code>p strong</code> chọn gì?","o":["Cả p và strong","strong nằm bên trong p","p nằm trong strong","strong là con trực tiếp của p"],"a":1,"why":"Khoảng trắng là descendant combinator: strong ở bất kỳ độ sâu nào bên trong p. Con trực tiếp dùng &gt;."},
+    {"q":"Đơn vị nào tính theo font-size của phần tử gốc <code>html</code>?","o":["em","rem","%","vw"],"a":1,"why":"rem = root em. em tính theo font-size của chính phần tử."},
+    {"q":"<code>position: absolute</code> tính tọa độ theo đâu?","o":["Vị trí bình thường của chính nó","Cửa sổ trình duyệt luôn luôn","Phần tử cha gần nhất có position khác static","Phần tử body luôn luôn"],"a":2,"why":"Nếu không có cha nào được định vị, nó mới tính theo khối gốc (trang)."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+
+/* units */
+function units() {
+  const root = +$("#uRoot").value, el = +$("#uEl").value, par = +$("#uPar").value, vw = +$("#uVw").value;
+  $("#uRootO").textContent = root + "px"; $("#uElO").textContent = el + "px"; $("#uParO").textContent = par + "px"; $("#uVwO").textContent = vw + "px";
+  const rows = [["10px", 10], ["10em", 10 * el], ["10rem", 10 * root], ["10%", par * 0.1], ["10vw", vw * 0.1], ["10ch", 10 * el * 0.6]];
+  const max = Math.max(...rows.map((r) => r[1]));
+  $("#units").innerHTML = rows.map(([u, px]) => `<div class="urow"><span>${u}</span><div class="utrack"><div class="ubar" style="width:${(px / max) * 100}%"></div></div><span>= ${Math.round(px)}px</span></div>`).join("");
+}
+["uRoot", "uEl", "uPar", "uVw"].forEach((id) => $("#" + id).addEventListener("input", units)); units();
+
+/* priority */
+function prio() {
+  const labs = $$("#prio label");
+  const on = labs.find((l) => $("input", l).checked);
+  labs.forEach((l) => l.classList.toggle("win", l === on));
+  $("#prioP").style.color = $("input", on).dataset.c;
+  $("#prioWhy").textContent = `Đang thắng: ${$("b", on).textContent}. Tắt nó để thấy nguồn tiếp theo trong thứ tự ưu tiên.`;
+}
+$("#prio").addEventListener("change", prio); prio();
+
+/* selector tester */
+const SAMPLE = `<div id="page">
+  <h1 class="note">Tiêu đề</h1>
+  <p id="intro" class="note">Mở đầu <strong>quan trọng</strong></p>
+  <p class="atestb">Đoạn hai <em>nhấn</em> và <a href="#">link</a></p>
+  <ul>
+    <li>Một <strong>đậm</strong></li>
+    <li class="note">Hai</li>
+  </ul>
+  <div><strong>strong ngoài p</strong></div>
+</div>`;
+const holder = document.createElement("div"); holder.innerHTML = SAMPLE;
+function renderDom(node, depth, hits) {
+  let out = "";
+  [...node.childNodes].forEach((c) => {
+    if (c.nodeType === 3) { const t = c.textContent.trim(); if (t) out += `${"  ".repeat(depth)}${esc(t)}\n`; return; }
+    if (c.nodeType !== 1) return;
+    const attrs = [...c.attributes].map((a) => ` ${a.name}="${esc(a.value)}"`).join("");
+    out += `${"  ".repeat(depth)}<span class="el${hits.includes(c) ? " hit" : ""}">&lt;${c.tagName.toLowerCase()}${attrs}&gt;</span>\n`;
+    out += renderDom(c, depth + 1, hits);
+  });
+  return out;
+}
+function sel() {
+  const s = $("#selIn").value.trim();
+  let hits = [];
+  try { hits = s ? [...holder.querySelectorAll(s)] : []; $("#selMsg").innerHTML = `Chọn được <b>${hits.length}</b> phần tử.`; }
+  catch (e) { $("#selMsg").innerHTML = `<span style="color:var(--red)">Selector không hợp lệ.</span>`; }
+  $("#dom").innerHTML = `<pre style="margin:0;font:inherit">${renderDom(holder, 0, hits)}</pre>`;
+}
+$("#selQuick").innerHTML = ["h1", ".note", "h1.note", "#intro", "p strong", "ul > li", "[href]", "p[class*=\"test\"]", "li:first-child", "h1, em"].map((x) => `<button class="btn sm" data-s='${esc(x)}'>${esc(x)}</button>`).join("");
+$("#selQuick").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) { $("#selIn").value = b.dataset.s; sel(); } });
+$("#selIn").addEventListener("input", sel); sel();
+
+/* specificity */
+function spec(s) {
+  s = s.replace(/::?(before|after|first-line|first-letter)\b/g, (m) => " ¤el ");
+  let a = 0, b = 0, c = 0;
+  s = s.replace(/:not\(([^)]*)\)/g, " $1 ");
+  a += (s.match(/#[\w-]+/g) || []).length;
+  b += (s.match(/\.[\w-]+/g) || []).length + (s.match(/\[[^\]]*\]/g) || []).length + (s.match(/:[\w-]+/g) || []).length;
+  c += (s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]*\]|:[\w-]+/g, " ").match(/(^|[\s>+~(])([a-zA-Z][\w-]*)/g) || []).length + (s.match(/¤el/g) || []).length;
+  return [a, b, c];
+}
+function specUI() {
+  const A = spec($("#spA").value), B = spec($("#spB").value);
+  const box = (v) => `<div><b>${v[0]}</b><small>ID</small></div><div><b>${v[1]}</b><small>CLASS / [attr] / :pseudo</small></div><div><b>${v[2]}</b><small>TAG / ::pseudo-el</small></div>`;
+  $("#spAo").innerHTML = box(A); $("#spBo").innerHTML = box(B);
+  let w = 0; for (let i = 0; i < 3; i++) if (A[i] !== B[i]) { w = A[i] > B[i] ? 1 : 2; break; }
+  $("#spWin").innerHTML = w ? `<b class="t">Kết quả</b>Rule ${w === 1 ? "A" : "B"} thắng: (${(w === 1 ? A : B).join(",")}) lớn hơn (${(w === 1 ? B : A).join(",")}) khi so từ cột trái.` : `<b class="t">Hòa</b>Specificity bằng nhau → rule nào <b>viết sau</b> trong CSS sẽ thắng.`;
+}
+["spA", "spB"].forEach((id) => $("#" + id).addEventListener("input", specUI)); specUI();
+
+/* table border */
+let bc = "separate";
+function bcUI() {
+  const sp = $("#bcSp").value, ta = $("#bcTa").value, va = $("#bcVa").value;
+  $("#bcSpO").textContent = sp + "px";
+  const t = $("#bcT");
+  t.style.borderCollapse = bc; t.style.borderSpacing = sp + "px"; t.style.border = "1px solid black"; t.style.background = "#009900";
+  $$("td,th", t).forEach((c) => { c.style.border = "1px solid black"; c.style.background = "#fff"; c.style.height = "42px"; c.style.textAlign = ta; c.style.verticalAlign = va; c.style.color = "#111"; c.style.padding = "4px 8px"; });
+  $("#bcCode").textContent = `table {\n  border: 1px solid black;\n  border-collapse: ${bc};\n  border-spacing: ${sp}px;${bc === "collapse" ? "  /* bị bỏ qua */" : ""}\n  background-color: #009900;\n}\ntd, th {\n  border: 1px solid black;\n  text-align: ${ta};\n  vertical-align: ${va};\n  height: 42px;\n}`;
+}
+$("#bcSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; bc = b.dataset.v; $$("#bcSeg button").forEach((x) => x.classList.toggle("on", x === b)); bcUI(); });
+["bcSp", "bcTa", "bcVa"].forEach((id) => $("#" + id).addEventListener("input", bcUI)); bcUI();
+
+/* box model */
+function bm() {
+  const w = +$("#bmW").value, p = +$("#bmP").value, b = +$("#bmB").value, m = +$("#bmM").value, bs = $("#bmBs").checked;
+  $$("#box-model .ctl output").forEach((o) => { const i = o.previousElementSibling; if (i && i.type === "range") o.textContent = i.value + "px"; });
+  const box = $("#bmBox");
+  box.style.setProperty("--m", m + "px"); box.style.setProperty("--b", b + "px"); box.style.setProperty("--p", p + "px");
+  const cw = bs ? Math.max(0, w - 2 * p - 2 * b) : w;
+  $("#bmC").style.setProperty("--w", cw + "px");
+  $("#bmC").textContent = `content ${cw}px`;
+  const border = bs ? w : w + 2 * p + 2 * b;
+  $("#bmCalc").textContent = bs
+    ? `border-box: width ${w}px ĐÃ GỒM padding + border\ncontent = ${w} − 2×${p} − 2×${b} = ${cw}px\nhộp thấy được = ${w}px\nchiếm chỗ (+margin) = ${w} + 2×${m} = ${w + 2 * m}px`
+    : `content-box (mặc định): width chỉ là content\nhộp thấy được = ${w} + 2×${p} + 2×${b} = ${border}px\nchiếm chỗ (+margin) = ${border} + 2×${m} = ${border + 2 * m}px`;
+}
+["bmW", "bmP", "bmB", "bmM", "bmBs"].forEach((id) => $("#" + id).addEventListener("input", bm)); bm();
+
+/* position */
+const POS = {
+  static: "Mặc định. Đứng đúng chỗ trong luồng, top/left bị BỎ QUA.",
+  relative: "Dịch đi 20px xuống, 40px sang phải SO VỚI chỗ đứng bình thường.\nChỗ cũ vẫn được giữ trống (Hộp 3 không chen lên).",
+  absolute: "Rút khỏi luồng: Hộp 3 chen lên chiếm chỗ.\nTọa độ tính theo cha gần nhất có position khác static\n(ở đây là khung xám, vì khung có position: relative).",
+  fixed: "Cố định theo CỬA SỔ trình duyệt, cuộn trang vẫn đứng yên.\nTrong khung demo, hộp bị giữ theo khung (mô phỏng).",
+  sticky: "Đứng bình thường, khi cuộn tới top: 20px thì DÍNH lại.\nCuộn khung xám xuống để thấy.",
+};
+$("#posSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("#posSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  const v = b.textContent, me = $("#posMe");
+  me.style.position = v === "fixed" ? "absolute" : v; me.style.top = "20px"; me.style.left = v === "sticky" ? "" : "40px";
+  if (v === "fixed") { me.style.top = ($("#posBox").scrollTop + 20) + "px"; }
+  $("#posInfo").textContent = `#me {\n  position: ${v};\n  top: 20px;${v === "sticky" ? "" : "\n  left: 40px;"}\n}\n\n${POS[v]}`;
+});
+$("#posBox").addEventListener("scroll", () => { const me = $("#posMe"); if ($("#posSeg .on").textContent === "fixed") me.style.top = ($("#posBox").scrollTop + 20) + "px"; });
+$("#posSeg button").click();
+})();
+</script>
+</body>
+</html>

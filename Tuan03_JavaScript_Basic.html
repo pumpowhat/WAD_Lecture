@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài giảng Web Cơ bản - Chi tiết từng Slide (Tuần 03)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #333;}
+        .container { max-width: 1100px; margin: auto; background: white; padding: 30px; box-shadow: 0 0 15px rgba(0,0,0,0.1); border-radius: 8px;}
+        .header-main { text-align: center; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 20px; margin-bottom: 30px;}
+        
+        .section-header { background: #2c3e50; color: white; padding: 15px 20px; margin: 50px 0 20px 0; border-radius: 5px; text-transform: uppercase; font-size: 1.2em; border-left: 8px solid #e74c3c;}
+        
+        .slide { border: 1px solid #ddd; padding: 25px; margin-bottom: 25px; border-radius: 8px; position: relative; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.02);}
+        .slide:hover { box-shadow: 0 4px 10px rgba(0,0,0,0.08); transition: 0.3s; }
+        .slide-badge { position: absolute; top: 0; right: 0; background: #3498db; color: white; padding: 6px 12px; border-bottom-left-radius: 8px; border-top-right-radius: 8px; font-weight: bold; font-size: 0.9em; letter-spacing: 1px;}
+        .slide-title { color: #2980b9; border-bottom: 1px dashed #bdc3c7; padding-bottom: 10px; margin-top: 0; font-size: 1.3em;}
+        
+        pre { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: Consolas, Monaco, monospace; margin: 15px 0; line-height: 1.4;}
+        code { background: #f1f2f6; padding: 2px 5px; border-radius: 3px; color: #c0392b; font-family: monospace;}
+        
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid #dfe6e9; padding: 10px; text-align: left;}
+        th { background: #3498db; color: white; }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        
+        ul { padding-left: 20px; }
+        li { margin-bottom: 5px; }
+
+        .demo-btn { background: #27ae60; color: white; border: none; padding: 8px 15px; cursor: pointer; border-radius: 4px; margin-top: 10px; font-weight: bold;}
+        .demo-btn:hover { background: #219653; }
+        .demo-out { background: #e8f8f5; border-left: 4px solid #1abc9c; padding: 12px; margin-top: 10px; display: none; font-family: Consolas, monospace; white-space: pre-wrap; color: #2c3e50;}
+        .highlight { font-weight: bold; color: #e67e22; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="header-main">Phát triển ứng dụng Web: JavaScript (cơ bản)<br><span style="font-size: 0.6em; color: #7f8c8d;">Bản chép đầy đủ chi tiết từng Slide</span></h1>
+    
+    <!-- ========================================== -->
+    <!-- PHẦN 1 -->
+    <!-- ========================================== -->
+    <div class="section-header">Nội dung 1: HTML5 Semantic Structure</div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 2</div>
+        <h3 class="slide-title">“Div-itis” – Vấn đề lạm dụng thẻ &lt;div&gt;</h3>
+        <ul>
+            <li>Sử dụng CSS layout hiện đại => lạm dụng thẻ <code>&lt;div&gt;</code> cho mọi thứ trong cấu trúc trang web.</li>
+            <li><strong>Vấn đề:</strong>
+                <ul>
+                    <li>Với máy móc (Trình duyệt, Google Bot): không thể phân biệt các thẻ div quan trọng.</li>
+                    <li>Với lập trình viên: Khó đọc, khó bảo trì. Phải dựa hoàn toàn vào id và class để hiểu cấu trúc.</li>
+                </ul>
+            </li>
+        </ul>
+<pre>&lt;div id="header"&gt;
+  &lt;div class="logo"&gt;...&lt;/div&gt;
+  &lt;div class="nav"&gt;...&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="content"&gt;
+  &lt;div class="post"&gt;...&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="sidebar"&gt;...&lt;/div&gt;
+&lt;div id="footer"&gt;...&lt;/div&gt;</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 3</div>
+        <h3 class="slide-title">Semantic HTML là gì?</h3>
+        <ul>
+            <li>Semantic = Relating to meaning (Liên quan đến ý nghĩa).</li>
+            <li><strong>Semantic HTML</strong> là việc sử dụng các thẻ HTML <strong>đúng với ý nghĩa và chức năng</strong> của nội dung mà nó bao bọc.</li>
+        </ul>
+        <p><em>So sánh:</em> <code>&lt;div&gt;</code> truyền thống cung cấp tính linh hoạt nhưng thiếu ngữ nghĩa. <strong>HTML5 Semantic</strong> cung cấp cấu trúc và ngữ nghĩa rõ ràng.</p>
+        <p class="highlight">Ngữ nghĩa không phải là giao diện.</p>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 4</div>
+        <h3 class="slide-title">Khung tài liệu HTML5 cơ bản & Các phần tử phổ biến</h3>
+<pre>&lt;!doctype html&gt;
+&lt;html lang="vi"&gt;
+&lt;head&gt;
+ &lt;meta charset="utf-8"&gt;
+ &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+ &lt;title&gt;Tiêu đề trang&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+ &lt;header&gt;...&lt;/header&gt;
+ &lt;main&gt;...&lt;/main&gt;
+ &lt;footer&gt;...&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        <table>
+            <tr><th>Phần tử</th><th>Vai trò chính</th></tr>
+            <tr><td>header</td><td>Phần đầu của trang hoặc vùng nội dung</td></tr>
+            <tr><td>nav</td><td>Vùng điều hướng</td></tr>
+            <tr><td>main</td><td>Nội dung chính duy nhất của trang</td></tr>
+            <tr><td>section</td><td>Một phần nội dung theo chủ đề</td></tr>
+            <tr><td>article</td><td>Nội dung độc lập</td></tr>
+            <tr><td>aside</td><td>Nội dung phụ, liên quan gián tiếp</td></tr>
+            <tr><td>footer</td><td>Phần chân của trang hoặc vùng nội dung</td></tr>
+        </table>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 5</div>
+        <h3 class="slide-title">header và nav</h3>
+        <p><strong>header: phần đầu của trang hoặc vùng nội dung</strong></p>
+        <ul>
+            <li>Thường chứa logo/tên website, tiêu đề, mô tả, tìm kiếm hoặc điều hướng liên quan.</li>
+            <li>Có thể thuộc toàn trang hoặc một article, section.</li>
+        </ul>
+<pre>&lt;header&gt;
+ &lt;h1&gt;Học Phát triển Web&lt;/h1&gt;
+ &lt;p&gt;Nền tảng HTML, CSS, JavaScript&lt;/p&gt;
+&lt;/header&gt;</pre>
+        <p><strong>nav: vùng điều hướng</strong></p>
+        <ul>
+            <li>Dùng cho các liên kết điều hướng quan trọng: menu chính, mục lục, phân trang, breadcrumb.</li>
+            <li>Không phải mọi nhóm liên kết đều cần nav.</li>
+        </ul>
+<pre>&lt;nav aria-label="Điều hướng chính"&gt;
+ &lt;a href="/"&gt;Trang chủ&lt;/a&gt;
+ &lt;a href="/courses"&gt;Khóa học&lt;/a&gt;
+ &lt;a href="/contact"&gt;Liên hệ&lt;/a&gt;
+&lt;/nav&gt;</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 6</div>
+        <h3 class="slide-title">main và section</h3>
+        <p><strong>main: nội dung chính của trang</strong></p>
+        <ul>
+            <li>Chứa nội dung trung tâm của trang. Mỗi trang nên có một main hiển thị.</li>
+            <li>Không đặt menu chính, sidebar chung hoặc footer toàn trang vào main.</li>
+        </ul>
+<pre>&lt;main&gt;
+ &lt;h1&gt;Danh sách bài học&lt;/h1&gt;
+ &lt;section&gt;...&lt;/section&gt;
+&lt;/main&gt;</pre>
+        <p><strong>section: phần nội dung theo chủ đề</strong></p>
+        <ul>
+            <li>Đại diện cho một phần có chủ đề riêng. Thường nên có heading.</li>
+            <li>Không dùng chỉ để bọc layout hoặc tạo khoảng cách.</li>
+        </ul>
+<pre>&lt;section&gt;
+ &lt;h2&gt;Lộ trình học&lt;/h2&gt;
+ &lt;p&gt;Người học bắt đầu từ HTML, CSS, rồi JavaScript.&lt;/p&gt;
+&lt;/section&gt;</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 7</div>
+        <h3 class="slide-title">article & Phân biệt article vs section</h3>
+        <p><strong>article: nội dung có thể tồn tại độc lập</strong></p>
+        <ul>
+            <li>Phù hợp với bài blog, tin tức, bài đăng diễn đàn, card nội dung đầy đủ, bình luận.</li>
+            <li>Có thể chứa header, section, footer.</li>
+        </ul>
+<pre>&lt;article&gt;
+ &lt;header&gt;
+  &lt;h2&gt;HTML Semantic là gì?&lt;/h2&gt;
+  &lt;p&gt;Tác giả: An&lt;/p&gt;
+ &lt;/header&gt;
+ &lt;p&gt;Semantic HTML giúp tài liệu có ý nghĩa rõ ràng.&lt;/p&gt;
+&lt;/article&gt;</pre>
+        <p><strong>Phân nhóm nội dung: &lt;article&gt; vs. &lt;section&gt;</strong> (Cặp thẻ dễ gây nhầm lẫn nhất)</p>
+        <ul>
+            <li><code>&lt;article&gt;</code>: Định nghĩa một mẩu nội dung <strong>hoàn chỉnh, độc lập</strong> và có thể được phân phối riêng rẽ. <em>Nội dung này có thể đăng lại trên một trang khác và vẫn có đầy đủ ý nghĩa không?</em> Ví dụ: Một bài blog, một bình luận.</li>
+            <li><code>&lt;section&gt;</code>: Định nghĩa một khu vực, một nhóm nội dung có <strong>cùng chủ đề</strong> trong một trang. Thường sẽ có một tiêu đề (h1-h6) đi kèm để mô tả chủ đề. Ví dụ: Phần "Giới thiệu", "Sản phẩm nổi bật".</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 8</div>
+        <h3 class="slide-title">aside và footer</h3>
+        <p><strong>aside: nội dung phụ</strong></p>
+        <ul>
+            <li>Chứa sidebar, bài liên quan, quảng cáo, trích dẫn phụ hoặc thông tin bổ sung.</li>
+            <li>Có thể nằm ngoài hoặc trong article.</li>
+        </ul>
+<pre>&lt;aside&gt;
+ &lt;h2&gt;Bài liên quan&lt;/h2&gt;
+ &lt;ul&gt;
+  &lt;li&gt;&lt;a href="#"&gt;CSS Grid cơ bản&lt;/a&gt;&lt;/li&gt;
+ &lt;/ul&gt;
+&lt;/aside&gt;</pre>
+        <p><strong>footer: phần chân của trang hoặc vùng nội dung</strong></p>
+        <ul>
+            <li>Có thể chứa bản quyền, liên kết phụ, tác giả, ngày cập nhật, liên hệ.</li>
+            <li>Có thể thuộc toàn trang hoặc một article/section.</li>
+        </ul>
+<pre>&lt;footer&gt;
+ &lt;p&gt;&copy; 2026 Khoa Công nghệ Thông tin&lt;/p&gt;
+&lt;/footer&gt;</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 9</div>
+        <h3 class="slide-title">Các thẻ hữu ích khác & Chuyển div sang semantic</h3>
+        <ul>
+            <li><code>&lt;figure&gt;</code>: Dùng để bao bọc một media (hình ảnh, video, biểu đồ, đoạn code) được nhắc đến trong nội dung chính.</li>
+            <li><code>&lt;figcaption&gt;</code>: Cung cấp chú thích cho thẻ figure.</li>
+            <li><code>&lt;time&gt;</code>: Đánh dấu một ngày, giờ cụ thể. Thuộc tính <code>datetime</code> cung cấp định dạng chuẩn.</li>
+        </ul>
+<pre>&lt;p&gt;Bài viết xuất bản &lt;time datetime="2025-10-05"&gt;05-10-2025&lt;/time&gt;.&lt;/p&gt;
+
+&lt;figure&gt;
+ &lt;img src="chart.png" alt="Biểu đồ"&gt;
+ &lt;figcaption&gt;Hình 1.1 - Biểu đồ tăng trưởng&lt;/figcaption&gt;
+&lt;/figure&gt;</pre>
+        <p><strong>Chuyển từ div sang semantic:</strong><br>
+        <code>&lt;div id="main-header"&gt;</code> => <code>&lt;header&gt;</code><br>
+        <code>&lt;div id="main-content"&gt;</code> => <code>&lt;main&gt;</code><br>
+        <code>&lt;div class="blog-post"&gt;</code> => <code>&lt;article&gt;</code><br>
+        <code>&lt;div class="post-footer"&gt;</code> => <code>&lt;footer&gt;</code>
+        </p>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 10</div>
+        <h3 class="slide-title">Semantic table: khi nào dùng bảng?</h3>
+        <ul>
+            <li>Dùng table cho dữ liệu có quan hệ hàng–cột.</li>
+            <li><strong>Không dùng table để dàn layout.</strong></li>
+            <li>Bảng semantic thường gồm: <code>caption, thead, tbody, tr, th, td</code>.</li>
+        </ul>
+<pre>&lt;table&gt;
+ &lt;caption&gt;Bảng điểm học phần Web&lt;/caption&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th scope="col"&gt;Mã SV&lt;/th&gt;
+   &lt;th scope="col"&gt;Họ tên&lt;/th&gt;
+   &lt;th scope="col"&gt;Điểm&lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+ &lt;tbody&gt;
+  &lt;tr&gt;
+   &lt;td&gt;SV001&lt;/td&gt;
+   &lt;td&gt;Nguyễn An&lt;/td&gt;
+   &lt;td&gt;8.5&lt;/td&gt;
+  &lt;/tr&gt;
+ &lt;/tbody&gt;
+&lt;/table&gt;</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 11</div>
+        <h3 class="slide-title">Liên kết và Hình ảnh rõ nghĩa</h3>
+        <p><strong>Liên kết có nội dung rõ nghĩa:</strong> Link text nên hiểu được khi đứng riêng. Tránh quá nhiều link cùng tên. Không dùng href="#" nếu không có đích điều hướng thực.</p>
+        <p><em>Không tốt:</em> <code>&lt;a href="/html5"&gt;Xem thêm&lt;/a&gt;</code></p>
+        <p><em>Tốt hơn:</em> <code>&lt;a href="/html5"&gt;Xem thêm về HTML5 Semantic Structure&lt;/a&gt;</code></p>
+        
+        <p><strong>Hình ảnh và thuộc tính alt:</strong> alt là văn bản thay thế cho hình ảnh.</p>
+        <ul>
+            <li>Ảnh mang thông tin: mô tả ý nghĩa. <code>alt="Sơ đồ cây DOM gồm document..."</code></li>
+            <li>Ảnh trang trí: dùng <code>alt=""</code>.</li>
+            <li>Không nhồi từ khóa SEO hoặc lặp caption không cần thiết.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 12</div>
+        <h3 class="slide-title">ARIA bổ sung & Quy tắc chọn phần tử</h3>
+        <p><strong>ARIA: bổ sung, không thay thế HTML đúng</strong></p>
+        <ul>
+            <li>Ưu tiên semantic HTML trước. (Nên dùng <code>&lt;button&gt;Lưu&lt;/button&gt;</code> thay vì <code>&lt;div role="button"&gt;Lưu&lt;/div&gt;</code>).</li>
+            <li>Chỉ thêm ARIA khi HTML gốc chưa mô tả đủ.</li>
+            <li>Không dùng ARIA để “che” một cấu trúc HTML sai.</li>
+        </ul>
+        <p><strong>Quy tắc chọn phần tử semantic:</strong></p>
+        <ol>
+            <li>Nội dung này có vai trò gì?</li>
+            <li>Nó có phải nội dung chính không?</li>
+            <li>Nó có phải điều hướng không?</li>
+            <li>Nó có phải một phần theo chủ đề không?</li>
+            <li>Nó có thể tồn tại độc lập không?</li>
+            <li>Nó chỉ phục vụ bố cục hay có ý nghĩa nội dung?</li>
+        </ol>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 13</div>
+        <h3 class="slide-title">Lợi ích khi sử dụng HTML5 Semantic Structure</h3>
+        <ul>
+            <li><strong>Maintainability (Bảo trì):</strong> Code trở nên sạch sẽ, Dễ đọc, Tự diễn giải. Lập trình viên mới có thể nhanh chóng hiểu được cấu trúc dự án.</li>
+            <li><strong>Accessibility (Truy cập):</strong> Trình đọc màn hình, Điều hướng trang web một cách thông minh.</li>
+            <li><strong>SEO:</strong> Cải thiện thứ hạng tìm kiếm. Google hiểu rõ hơn cấu trúc và mức độ quan trọng của nội dung.</li>
+        </ul>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PHẦN 2 -->
+    <!-- ========================================== -->
+    <div class="section-header">Nội dung 2: JavaScript Cơ bản</div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 14 & 15</div>
+        <h3 class="slide-title">Giới thiệu Script & JavaScript</h3>
+        <ul>
+            <li><strong>Script:</strong> Kịch bản lệnh hoặc đoạn mã lệnh.</li>
+            <li><strong>Client-Side Script:</strong> Thực thi tại Client-Side (trình duyệt). Thực hiện tương tác, kiểm tra dữ liệu nhập...</li>
+            <li><strong>Server-Side Script:</strong> Xử lý tại Server, tạo nội dung web động (kết nối CSDL, đọc file...). Server thực hiện lệnh và trả về HTML cho trình duyệt.</li>
+            <li><strong>JavaScript:</strong> Ngôn ngữ Client-side script hoạt động trên trình duyệt. Chia sẻ xử lý trong ứng dụng web (giảm tải cho server), giúp tạo các hiệu ứng, tương tác cho trang web.</li>
+            <li><strong>DHTML (Dynamic HTML):</strong> Cho phép trang tương tác thay đổi. DHTML = HTML + CSS + JavaScript.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 16, 17, 18</div>
+        <h3 class="slide-title">Ý nghĩa JS & Cách nhúng JavaScript</h3>
+        <ul>
+            <li><strong>HTML:</strong> Xác định nội dung trang web thông qua thẻ ngữ nghĩa.</li>
+            <li><strong>CSS:</strong> Xác định luật hay định dạng để thể hiện tài liệu HTML.</li>
+            <li><strong>JavaScript:</strong> Xác định các hành động, tương tác của người dùng, xử lý sự kiện.</li>
+        </ul>
+        <p><strong>Cách nhúng vào HTML:</strong></p>
+<pre>// Viết trực tiếp:
+&lt;script&gt; console.log("Xin chào Web!"); &lt;/script&gt;
+
+// Liên kết file ngoài:
+&lt;script src="app.js"&gt;&lt;/script&gt;
+
+// Dùng defer (load ngầm, chạy sau khi HTML load xong):
+&lt;script src="app.js" defer&gt;&lt;/script&gt;</pre>
+        <ul>
+            <li>Web Browser thực thi thẻ script theo thứ tự từ trên xuống dưới. Các đoạn code xử lý cùng thứ tự với thẻ HTML (trừ function chỉ chạy khi gọi).</li>
+            <li>Script có thể đặt giữa <code>&lt;head&gt;</code> (thực thi ngay khi mở) hoặc <code>&lt;body&gt;</code> (thực thi khi trang đang mở). Số lượng đoạn script không hạn chế.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 19</div>
+        <h3 class="slide-title">Biến trong JavaScript</h3>
+        <ul>
+            <li><strong>Cách đặt tên biến:</strong> Bắt đầu bằng chữ cái hoặc dấu <code>_</code>. Phân biệt HOA, Thường.</li>
+            <li><strong>Khai báo biến:</strong> Dùng từ khóa <code>var</code> (ít dùng), <code>let</code>, <code>const</code>. <em>Ví dụ: let count = 10;</em></li>
+            <li>Không cần khai báo biến trước khi sử dụng, biến tồn tại khi gán lần đầu tiên.</li>
+            <li>Biến không cần khai báo kiểu dữ liệu (JS không có kiểu dữ liệu tĩnh).</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 20</div>
+        <h3 class="slide-title">Kiểu dữ liệu & Đổi kiểu dữ liệu</h3>
+        <table>
+            <tr><th>Kiểu dữ liệu</th><th>Ví dụ</th><th>Mô tả</th></tr>
+            <tr><td>Object</td><td><code>let list = new Array();</code></td><td>Cần từ khóa new (với cú pháp cũ) hoặc {} []</td></tr>
+            <tr><td>String</td><td><code>"Hello"</code>, <code>'40'</code></td><td>Chuỗi ký tự trong nháy đơn/kép</td></tr>
+            <tr><td>Number</td><td><code>0.06</code>, <code>12</code></td><td>Số nguyên/thực (IEEE 754)</td></tr>
+            <tr><td>boolean</td><td><code>true / false</code></td><td></td></tr>
+            <tr><td>undefined</td><td><code>let myVar;</code></td><td>Khai báo nhưng chưa gán giá trị</td></tr>
+            <tr><td>null</td><td><code>myVar = null;</code></td><td>Rỗng</td></tr>
+        </table>
+        <p><strong>Đổi kiểu dữ liệu:</strong></p>
+        <ul>
+            <li>Tự đổi kiểu: <code>let x = 10; x = "hello";</code> (x tự chuyển từ Number sang String).</li>
+            <li>Cộng 2 biến khác kiểu: <code>let x = "12" + 34.5;</code> => "1234.5"</li>
+            <li>Hàm đổi chuỗi sang số: <code>parseInt(...)</code>, <code>parseFloat(...)</code>.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 21</div>
+        <h3 class="slide-title">Object & Array</h3>
+        <p><strong>Object: mô hình hóa thực thể</strong> (Nhóm nhiều thuộc tính liên quan, nền tảng cho DOM/API).</p>
+<pre>const student = {
+ id: "SV001", fullName: "Nguyễn An", age: 20, isActive: true
+};
+console.log(student.fullName);</pre>
+        <p><strong>Array: danh sách dữ liệu</strong> (Phần tử có thứ tự, lặp qua dữ liệu, hiển thị danh sách).</p>
+<pre>const courses = ["HTML cơ bản", "CSS Layout", "JavaScript DOM"];
+console.log(courses[0]);
+console.log(courses.length);</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 22</div>
+        <h3 class="slide-title">Operators (Toán tử)</h3>
+        <ul>
+            <li>Số học: <code>+, -, *, /, %</code> (chia lấy dư)</li>
+            <li>Gán: <code>=, +=, -=</code></li>
+            <li>So sánh: <code>==</code> (so sánh giá trị), <code>===</code> (so sánh cả giá trị và kiểu), <code>!=, !==, >, <</code></li>
+            <li>Logic: <code>&&</code> (AND), <code>||</code> (OR), <code>!</code> (NOT)</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 22 & 23</div>
+        <h3 class="slide-title">Hàm (Function) & Quy tắc chung</h3>
+<pre>// Khai báo hàm có trả về
+function Sum(x, y) {
+  let tong = x + y;
+  return tong;
+}
+// Gọi hàm
+var x = Sum(10, 20);
+alert(x);</pre>
+        <ul>
+            <li>Khối lệnh được bao trong dấu <code>{}</code></li>
+            <li>Mỗi lệnh nên kết thúc bằng dấu <code>;</code></li>
+            <li>Chú thích 1 dòng: <code>//</code>, nhiều dòng: <code>/* ... */</code></li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 24 & 25</div>
+        <h3 class="slide-title">Lệnh if, switch & console.log</h3>
+        <p><code>console.log()</code> là công cụ in thông tin ra tab Console, cực kỳ hữu ích để gỡ lỗi (debug).</p>
+<pre>if (x == 5) {
+  if (y == 6) z = 17;
+} else { z = 20; }
+
+switch (diem) {
+  case "G": document.write("Giỏi"); break;
+  case "K": document.write("Khá"); // break; (nếu thiếu sẽ trôi xuống case dưới)
+  default: document.write("Xuất sắc");
+}</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 25, 26, 27</div>
+        <h3 class="slide-title">Các vòng lặp (Loops)</h3>
+        <p><strong>Vòng lặp for:</strong> <code>for (i = 0; i < 10; i++) { myarray[i] = i; }</code></p>
+        <p><strong>Vòng lặp for...in (duyệt object key):</strong></p>
+<pre>const person = { fname: "A", lname: "Tran", age: 20 };
+for (let e in person) { ... }</pre>
+        <p><strong>Vòng lặp for...of (duyệt array value):</strong></p>
+<pre>const arr = [ "A", "B", "C" ];
+for (let s of arr) { ... }</pre>
+        <p><strong>while & do...while:</strong></p>
+<pre>while (i < 10) { total += i; i++; }
+do { total += i; i++; } while (i < 10);</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 27 & 28</div>
+        <h3 class="slide-title">Phạm vi biến (Scope), Hoisting, Truthy/Falsy</h3>
+        <ul>
+            <li><strong>Global Scope:</strong> Khai báo ngoài hàm, truy cập mọi nơi.</li>
+            <li><strong>Function Scope:</strong> Khai báo trong hàm, chỉ truy cập trong hàm (<code>var</code>).</li>
+            <li><strong>Block Scope:</strong> Khai báo trong <code>{ }</code> (như if, for) bằng <code>let</code> và <code>const</code>. Không thể khai báo lại.</li>
+            <li><strong>Hoisting:</strong> JS xử lý khai báo trước khi thực thi. Hàm <code>function</code> có thể gọi trước định nghĩa. <code>let/const</code> không thể truy cập trước dòng khai báo. Không nên dựa vào hoisting để viết mã khó đọc.</li>
+        </ul>
+        <p><strong>Truthy và Falsy:</strong></p>
+        <ul>
+            <li>Giá trị Falsy: <code>false, 0, "", null, undefined, NaN</code>. Tất cả các giá trị này khi đưa vào <code>if()</code> sẽ tính là false.</li>
+            <li>Còn lại là Truthy (bao gồm chuỗi "hello").</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 29</div>
+        <h3 class="slide-title">Destructuring & Lỗi thường gặp</h3>
+        <p><strong>Destructuring:</strong> Tách nhanh dữ liệu từ object/array, phổ biến trong frontend framework.</p>
+<pre>const student = { fullName: "Nguyễn An", age: 20 };
+const { fullName, age } = student;
+const colors = ["red", "green"];
+const [firstColor, secondColor] = colors;</pre>
+        <p><strong>Lỗi thường gặp:</strong> Dùng biến trước khi khai báo, Nhầm <code>==</code> với <code>===</code>, Quên <code>return</code>, Truy cập thuộc tính của null/undefined (<code>TypeError: Cannot read properties of null</code>), Sai chỉ số mảng, Sai cú pháp (, ; {}).</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PHẦN 3 -->
+    <!-- ========================================== -->
+    <div class="section-header">Nội dung 3: HTML DOM & Events</div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 31, 32, 33, 34, 35</div>
+        <h3 class="slide-title">Mô hình DOM, Window, Document</h3>
+        <ul>
+            <li><strong>DOM (Document Object Model):</strong> Giao diện lập trình cho tài liệu HTML. Trình duyệt tạo ra cấu trúc cây các đối tượng từ HTML để JS thao tác.</li>
+            <li><strong>Đối tượng Window:</strong> Thể hiện cửa sổ trình duyệt. Properties: <code>document, history, location...</code>. Methods: <code>alert, confirm, prompt, close, open...</code></li>
+            <li><strong>Đối tượng Document:</strong> Biểu diễn nội dung trang HTML. Điểm khởi đầu truy cập nội dung. Properties: <code>body, title, URL...</code>. Methods: <code>open, createTextNode, createElement, getElementById...</code></li>
+        </ul>
+        <p><strong>Phân loại node:</strong> Element, Attribute, Text, Comment, DocumentType.</p>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 35, 36</div>
+        <h3 class="slide-title">Truy xuất phần tử (Selecting Elements)</h3>
+        <ul>
+            <li><code>getElementById('id')</code>: Lấy 1 phần tử có ID (nhanh nhất).</li>
+            <li><code>getElementsByTagName('tag')</code>: Lấy danh sách phần tử theo tên thẻ.</li>
+            <li><code>getElementsByClassName('class')</code>: Lấy danh sách theo tên lớp CSS.</li>
+            <li><strong>Hiện đại:</strong> <code>querySelector('selector')</code> (lấy phần tử đầu tiên khớp) và <code>querySelectorAll('selector')</code> (lấy tất cả).</li>
+        </ul>
+<pre>const title = document.querySelector("#page-title");
+const items = document.querySelectorAll(".item");
+items.forEach(item => { console.log(item.textContent); });</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 36, 37, 38</div>
+        <h3 class="slide-title">Thay đổi Nội dung, Attributes, Style, Class</h3>
+        <ul>
+            <li><code>innerHTML</code>: Thay đổi toàn bộ HTML bên trong phần tử.</li>
+            <li><code>innerText</code> / <code>textContent</code>: Thay đổi nội dung Text (an toàn hơn innerHTML vì không phân tích thẻ).</li>
+            <li><strong>Attributes & Style:</strong> Truy cập và thay đổi thuộc tính hoặc CSS trực tiếp. <code>a.href = "url"; a.style.color = "red";</code></li>
+            <li><strong>Class:</strong> Sử dụng <code>classList</code> là cách tốt nhất: <code>add('class')</code>, <code>remove('class')</code>, <code>toggle('class')</code>.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 38, 39, 47, 48</div>
+        <h3 class="slide-title">Tạo và Thêm Node (An toàn)</h3>
+        <p>Dùng DOM API để tạo nội dung an toàn (giảm rủi ro XSS so với <code>innerHTML</code> chứa dữ liệu động).</p>
+<pre>const list = document.querySelector("#course-list");
+const item = document.createElement("li"); // Tạo node HTML
+item.textContent = "JavaScript DOM";       // Tạo text an toàn
+list.appendChild(item);                    // Chèn vào cuối
+
+// Cách khác: insertAdjacentHTML
+list.insertAdjacentHTML('beforeend', '&lt;li&gt;New Subitem&lt;/li&gt;');</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 40 & 41</div>
+        <h3 class="slide-title">Thời điểm chạy mã DOM & Thuộc tính data-*</h3>
+        <ul>
+            <li><strong>data-*:</strong> Gắn dữ liệu tùy chỉnh trên HTML. Truy cập bằng <code>element.dataset</code>. (VD: <code>data-course-id</code> => <code>dataset.courseId</code>).</li>
+            <li><strong>Thời điểm chạy:</strong> Nếu script chạy quá sớm (đặt ở head mà không defer), truy xuất DOM sẽ bị <code>null</code>. Lỗi: <code>Cannot read properties of null</code>.<br>
+            Cách xử lý: Dùng <code>&lt;script defer&gt;</code> hoặc đặt script ở cuối body, hoặc bọc trong <code>document.addEventListener("DOMContentLoaded", () => {...})</code>. Dùng <code>if (button) { ... }</code> để phòng tránh lỗi.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 42, 43, 44</div>
+        <h3 class="slide-title">Sự kiện (Event) & Event Listener</h3>
+        <p>Event là hành động xảy ra (click, hover...). Event Listener là hàm thực thi khi sự kiện xảy ra.</p>
+        <p><strong>Các cách gắn sự kiện:</strong></p>
+        <ul>
+            <li>Trong HTML: <code>&lt;button onclick="myFunc()"&gt;</code></li>
+            <li>Bằng thuộc tính JS: <code>button.onclick = myFunc;</code></li>
+            <li><strong>Lắng nghe (Tốt nhất):</strong> <code>addEventListener</code></li>
+        </ul>
+<pre>const button = document.querySelector("#save");
+button.addEventListener("click", () => {
+    console.log("Người dùng đã click");
+});</pre>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 45 & 46</div>
+        <h3 class="slide-title">The Event Object & Event Bubbling/Delegation</h3>
+        <p>Khi sự kiện xảy ra, trình duyệt tạo Event Object (chứa thông tin, tọa độ, target...). Truyền tự động vào hàm xử lý.</p>
+        <ul>
+            <li><code>event.target</code>: Phần tử đã gây ra sự kiện.</li>
+            <li><strong>Event Bubbling:</strong> Sự kiện xảy ra ở con sẽ lan truyền lên tất cả phần tử cha. Ngăn chặn: <code>event.stopPropagation()</code>. Ngăn hành động mặc định: <code>event.preventDefault()</code>.</li>
+            <li><strong>Event Delegation:</strong> Thay vì gắn sự kiện cho hàng tá phần tử con (li), ta gắn cho phần tử cha (ul) và dùng <code>event.target.closest('li')</code> để xác định mục nào được click. Phù hợp cho danh sách sinh ra động.</li>
+        </ul>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PHẦN 4 -->
+    <!-- ========================================== -->
+    <div class="section-header">Nội dung 4: HTML Form & Validation</div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 49, 50, 51, 52</div>
+        <h3 class="slide-title">Giới thiệu Form & Cấu trúc cơ bản</h3>
+        <p>Form là công cụ thu thập dữ liệu người dùng gửi về server.</p>
+<pre>&lt;form action="/login" method="post"&gt;
+  &lt;label for="email"&gt;Email&lt;/label&gt;
+  &lt;input id="email" name="email" type="email"&gt;
+  &lt;button type="submit"&gt;Đăng nhập&lt;/button&gt;
+&lt;/form&gt;</pre>
+        <p>Các thuộc tính của form: <code>name</code>, <code>action</code> (địa chỉ nhận xử lý), <code>method</code> (GET/POST).</p>
+        <p>Các thành phần Input Field: Text field, Password (nhập mật khẩu ẩn), Hidden (truyền giá trị ngầm, không hiện ra màn hình).</p>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 53, 54, 55</div>
+        <h3 class="slide-title">Các Form Field khác</h3>
+        <ul>
+            <li><code>Checkbox</code>: Chọn nhiều. <code>Radio button</code>: Chọn một (cùng name).</li>
+            <li><code>File upload</code>: `type="file"`. Nhớ thêm `enctype="multipart/form-data"` cho form.</li>
+            <li><code>Submit button</code>: Phát lệnh gửi form. Luôn lắng nghe sự kiện `submit` trên `<form>`, đừng nghe `click` trên nút submit.</li>
+            <li><code>Reset button</code>: Trả lại giá trị mặc định cho form.</li>
+            <li><code>Button</code> thông thường (Generalized Button): Kích hoạt các JS script.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 56, 57, 58, 60</div>
+        <h3 class="slide-title">Textarea, Select, Fieldset & Label</h3>
+        <ul>
+            <li><code>&lt;textarea cols="20" rows="5"&gt;</code>: Nhập văn bản nhiều dòng.</li>
+            <li><code>&lt;label for="id"&gt;</code>: Nhãn. Rất quan trọng, click vào nhãn sẽ focus vào input. Giúp screen reader đọc đúng tên trường. Không nên bỏ qua.</li>
+            <li><code>&lt;select&gt; & &lt;option&gt;</code>: Menu sổ xuống (ComboBox). Có thể nhóm bằng <code>&lt;optgroup&gt;</code>.</li>
+            <li><code>&lt;fieldset&gt; & &lt;legend&gt;</code>: Dùng tạo GroupBox, nhóm các thành phần nhập liệu liên quan (VD: Nhóm địa chỉ, nhóm Radio). Giúp form dài chia phần rõ ràng.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 59 & 61</div>
+        <h3 class="slide-title">Phân biệt 'a' và 'button' / Kiểu input HTML5</h3>
+        <ul>
+            <li>Dùng thẻ <code>&lt;a&gt;</code>: Chuyển URL, tải tài nguyên.</li>
+            <li>Dùng thẻ <code>&lt;button&gt;</code>: Mở/đóng menu (thao tác giao diện), Gửi form (type="submit"), Xóa/Lưu (thao tác chức năng).</li>
+        </ul>
+        <p><strong>Kiểu input có ngữ nghĩa (HTML5):</strong> <code>type="email", "number", "date", "tel", "search", "url"</code>. Việc dùng đúng type giúp điện thoại hiển thị bàn phím ảo thích hợp và trình duyệt tự động check validation cơ bản.</p>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 62, 63, 64</div>
+        <h3 class="slide-title">Phương thức GET và POST</h3>
+        <ul>
+            <li><strong>GET:</strong> Các đối số ghi kèm vào đường dẫn URL của Action. Giới hạn khối lượng (IE tối đa 2048 ký tự).</li>
+            <li><strong>POST:</strong> Đối số truyền "ngầm" bên dưới (Request body). Không phụ thuộc URL -> Không bị giới hạn độ dài. Dùng cho thao tác thay đổi dữ liệu, đăng nhập.</li>
+        </ul>
+    </div>
+
+    <div class="slide">
+        <div class="slide-badge">Slide 65, 66, 67, 68, 69</div>
+        <h3 class="slide-title">Data Validation & HTML Constraint</h3>
+        <p>Quá trình kiểm tra đảm bảo dữ liệu "sạch, chính xác, hữu ích". Phải xử lý phía client (trước khi gửi) và bắt buộc ở server (sau khi nhận).</p>
+        <p><strong>HTML5 Constraint Validation:</strong></p>
+        <ul>
+            <li><strong>Attributes:</strong> <code>required</code>, <code>minlength</code>, <code>maxlength</code>, <code>pattern</code> (Regex), <code>min</code>, <code>max</code>, <code>step</code>.</li>
+            <li><strong>CSS Pseudo Selectors:</strong> <code>:valid</code>, <code>:invalid</code> (để tô màu ô nhập sai thành viền đỏ).</li>
+            <li><strong>DOM Methods:</strong> <code>checkValidity()</code> (trả về true/false), <code>setCustomValidity(msg)</code> (đặt thông báo lỗi tuỳ chỉnh).</li>
+            <li><strong>DOM Properties:</strong> <code>validity</code> (ValidityState chứa <code>valueMissing</code>, <code>typeMismatch</code>, <code>patternMismatch</code>...), <code>validationMessage</code> (chuỗi báo lỗi mặc định).</li>
+        </ul>
+<pre>function valid() {
+  const inpAge = document.querySelector('#numAge');
+  const eM = document.querySelector('#errorMsg');
+  
+  if (!inpAge.checkValidity()) {
+      eM.innerHTML = inpAge.validationMessage;
+  }
+}</pre>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PHẦN BÀI TẬP -->
+    <!-- ========================================== -->
+    <div class="section-header">Bài Tập Thực Hành</div>
+    
+    <div class="slide">
+        <div class="slide-badge">Slide 70, 71, 72</div>
+        <h3 class="slide-title">Yêu cầu Bài tập</h3>
+        <ul>
+            <li><strong>Bài tập 1:</strong> Dựng trang HTML bàn cờ (cờ tướng/cờ vua), cho phép sử dụng chuột di chuyển quân cờ (kết hợp sự kiện kéo thả chuột của JS).</li>
+            <li><strong>Bài tập 2:</strong> Form "Bé tập tính". Cho phép nhập 2 số, chọn phép tính Cộng/Trừ/Nhân/Chia qua Radio button. Khi bấm "Tính", điền kết quả. Nếu lỗi (không phải số thực, chưa chọn phép tính, để trống), hiện thông báo lỗi.</li>
+            <li><strong>Bài tập 3:</strong> Form Đăng ký/Đăng nhập.
+                <ul>
+                    <li>Họ tên (Viết hoa chữ đầu).</li>
+                    <li>Username (Không khoảng trắng, chỉ gồm ký tự, số, dấu _, không bắt đầu bằng số). -> <em>Gợi ý dùng thuộc tính <code>pattern</code>.</em></li>
+                    <li>Email, Số phone (10 số, bắt đầu bằng 0), Ngày sinh (độ tuổi từ 15-55).</li>
+                    <li>Validate JS khi submit và báo lỗi ngay cạnh ô input.</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+</div>
+
+</body>
+</html>
