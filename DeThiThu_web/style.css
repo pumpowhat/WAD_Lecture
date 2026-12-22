@@ -1,0 +1,30 @@
+.exam-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0}
+.exam-tabs a{display:block;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--text);min-width:0}
+.exam-tabs a:hover{border-color:var(--green)}
+.exam-tabs a[aria-current]{border-color:var(--green);background:var(--pale);box-shadow:inset 0 -3px var(--green)}
+.exam-tabs b,.exam-tabs small{display:block}.exam-tabs small{color:var(--muted);font-size:.76rem;line-height:1.45;margin-top:3px}
+.bar{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px 16px;margin:18px 0}
+.bar p{margin:0;flex:1 1 260px;font-size:.9rem;color:var(--muted)}
+#clock{font:700 1.05rem ui-monospace,monospace;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+#clock.low{color:var(--red)}
+.part-title{margin:36px 0 0;padding-bottom:8px;border-bottom:2px solid var(--green);font-size:1.15rem}
+.q{padding:26px 0 30px;border-bottom:1px solid var(--line);scroll-margin-top:85px}
+.q h2{font-size:1.5rem;margin:.1em 0 .35em}
+.q .hint{font-size:.86rem;color:var(--muted);margin:0 0 14px}
+.situation{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:6px 20px;margin:14px 0 20px}
+.sub{margin:18px 0;padding-left:16px;border-left:3px solid var(--line)}
+.sub>p{margin:0 0 8px}.sub textarea{width:100%;min-height:92px;resize:vertical;line-height:1.6;font-size:.92rem}
+.pt{font-weight:650;color:var(--green);white-space:nowrap}
+.key{margin:10px 0 0;border:1px solid var(--line);border-radius:9px;background:var(--pale);padding:4px 14px}
+.key label{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:9px 0;font-size:.92rem;line-height:1.65}
+.key label+label{border-top:1px solid var(--line)}
+.key input{margin-top:5px}.key span{min-width:0;overflow-wrap:anywhere}
+.qfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.qfoot .score{font:700 .9rem ui-monospace,monospace}
+.after{font-size:.9rem;margin-top:12px}
+.total{font:700 1.5rem ui-monospace,monospace;color:var(--green)}
+[hidden]{display:none!important}
+code{overflow-wrap:anywhere}
+@media(max-width:800px){.exam-tabs{grid-template-columns:1fr 1fr}.situation{padding:4px 14px}}
+@media(max-width:480px){.topbar .t{display:none}}
+@media print{.exam-tabs,.bar,.qfoot,.sub textarea{display:none!important}.q{break-inside:auto}.situation{break-inside:avoid}}
