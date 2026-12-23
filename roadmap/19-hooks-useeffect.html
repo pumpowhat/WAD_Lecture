@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hooks & useEffect</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.sort-item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:7px 12px;margin:6px 0;background:var(--surface)}
+.sort-item.ok{border-color:var(--ok);background:var(--ok-soft)}.sort-item.bad{border-color:var(--red);background:var(--red-soft)}
+.sort-item small{flex-basis:100%;color:var(--muted)}
+.dt{display:flex;flex-direction:column;gap:10px}
+.dt .ans{font-size:1.02rem}
+</style>
+</head>
+<body class="p4" data-topic="19">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 4 · ReactJS · Tuần 06</div>
+  <h1>Hooks &amp; useEffect</h1>
+  <p class="lead">Hook là hàm cho component dùng các tính năng của React: state, ref, context, effect. Phần khó nhất là <b>useEffect</b>: đồng bộ component với thế giới bên ngoài, <b>dọn dẹp</b> đúng lúc và tránh <b>race condition</b>.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 06 · tr. 17–30, 37–46</span><span class="chip">13 mục</span><span class="chip">trọng tâm Câu 3 đề ôn tập</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Nêu được 2 quy tắc của hooks và lý do phía sau.</li>
+    <li>Chọn đúng giữa state, ref, reducer, memo.</li>
+    <li>Viết effect có deps và cleanup đúng.</li>
+    <li>Giải thích và sửa race condition khi gọi API.</li>
+  </ol>
+</header>
+
+<section class="sec" id="quy-tac" data-title="Hooks & hai quy tắc">
+  <h2>Hooks &amp; hai quy tắc</h2>
+  <ol>
+    <li>Chỉ gọi hook ở <b>cấp cao nhất</b> của component: không trong <code>if</code>, vòng lặp, hàm lồng, hoặc sau <code>return</code> sớm.</li>
+    <li>Chỉ gọi hook trong <b>function component</b> hoặc <b>custom hook</b> (hàm có tên bắt đầu bằng <code>use</code>).</li>
+  </ol>
+  <div class="widget"><div class="widget-title">Vì sao không được đặt hook trong if?</div><p class="widget-sub">React không biết tên biến của bạn. Nó chỉ nhớ hook theo <b>thứ tự gọi</b>.</p><div id="simRule"></div></div>
+  <div class="tablewrap"><table>
+    <tr><th>Nhóm</th><th>Hook</th><th>Dùng để</th></tr>
+    <tr><td>State</td><td><code>useState</code>, <code>useReducer</code></td><td>Nhớ dữ liệu, đổi thì render</td></tr>
+    <tr><td>Ref</td><td><code>useRef</code></td><td>Nhớ mà không render; giữ DOM node</td></tr>
+    <tr><td>Context</td><td><code>useContext</code></td><td>Đọc dữ liệu từ Provider gần nhất</td></tr>
+    <tr><td>Effect</td><td><code>useEffect</code>, <code>useLayoutEffect</code></td><td>Đồng bộ với bên ngoài</td></tr>
+    <tr><td>Hiệu năng</td><td><code>useMemo</code>, <code>useCallback</code>, <code>useTransition</code>, <code>useDeferredValue</code></td><td>Giảm hoặc hoãn việc tính toán</td></tr>
+    <tr><td>Custom</td><td><code>useUsers</code>, <code>useLocalStorage</code>…</td><td>Gói logic để dùng lại</td></tr>
+  </table></div>
+</section>
+
+<section class="sec" id="cau-truc-state" data-title="Thiết kế state tốt">
+  <h2>Thiết kế state tốt</h2>
+  <div class="grid2">
+    <div class="card dont"><span class="lbl">DỄ MÂU THUẪN</span><textarea class="code-src" data-lang="jsx">
+      const [isLoading, setIsLoading] = useState(false);
+      const [isError, setIsError] = useState(false);
+      const [isSuccess, setIsSuccess] = useState(false);
+      // isLoading và isError cùng true thì sao?
+    </textarea></div>
+    <div class="card do"><span class="lbl">MỘT TRẠNG THÁI</span><textarea class="code-src" data-lang="jsx">
+      const [status, setStatus] = useState("idle");
+      // idle | loading | success | error
+      const [selectedId, setSelectedId] = useState(null);
+      const selected = items.find((x) => x.id === selectedId);
+    </textarea></div>
+  </div>
+  <ul>
+    <li>Tính được từ props hoặc state khác thì <b>không lưu</b>. Lưu <b>id</b>, không lưu bản sao object.</li>
+    <li>Giá trị ban đầu tốn công tính: truyền <b>hàm</b> <code>useState(() =&gt; readItems())</code> để chỉ chạy một lần.</li>
+    <li>Đặt state gần nơi dùng (colocation); nhiều nơi cần thì đưa lên cha chung.</li>
+  </ul>
+</section>
+
+<section class="sec" id="ref-reducer" data-title="useRef & useReducer">
+  <h2>useRef &amp; useReducer</h2>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>State</th><th>Ref</th></tr>
+    <tr><td>Đổi giá trị</td><td><code>setX(v)</code> → render</td><td><code>ref.current = v</code> → không render</td></tr>
+    <tr><td>Dùng trong JSX</td><td>Có</td><td>Không nên</td></tr>
+    <tr><td>Hợp với</td><td>Dữ liệu hiển thị</td><td>DOM node, id của timer, giá trị lần trước</td></tr>
+  </table></div>
+  <div class="play" data-title="Thử thách 1: đồng hồ bấm giờ dùng ref giữ id timer" data-h="350">
+    <textarea data-part="jsx">
+      import { useState, useRef } from "react";
+
+      export default function App() {
+        const [ticks, setTicks] = useState(0);
+        let timerId = null;      // SAI: mỗi lần render lại thành null, không dừng được
+
+        function start() {
+          timerId = setInterval(() => setTicks(ticks + 1), 50);
+        }
+        function stop() {
+          clearInterval(timerId);
+        }
+        // TODO: dùng useRef; bấm Bắt đầu nhiều lần chỉ có một timer; Đặt lại về 0
+
+        return (
+          <>
+            <h2>{ticks}</h2>
+            <button onClick={start}>Bắt đầu</button>{" "}
+            <button onClick={stop}>Dừng</button>{" "}
+            <button>Đặt lại</button>
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      const num = (t) => Number(t.text("h2"));
+      check("bấm Bắt đầu → số tăng đều quá 1", async (t) => { await t.click(t.btn("Bắt đầu")); await t.wait(350); return num(t) >= 3; });
+      check("bấm Dừng → số đứng yên", async (t) => { await t.click(t.btn("Dừng")); const a = num(t); await t.wait(250); return a > 0 && num(t) === a; });
+      check("bấm Bắt đầu 3 lần, Dừng 1 lần vẫn dừng hẳn", async (t) => { for (let i = 0; i < 3; i++) await t.click(t.btn("Bắt đầu")); await t.click(t.btn("Dừng")); const a = num(t); await t.wait(250); return a > 0 && num(t) === a; });
+      check("Đặt lại → 0", async (t) => { const a = num(t); await t.click(t.btn("Đặt lại")); return a > 1 && num(t) === 0; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState, useRef } from "react";
+
+      export default function App() {
+        const [ticks, setTicks] = useState(0);
+        const timer = useRef(null);            // cùng một object qua mọi lần render
+
+        function start() {
+          if (timer.current) return;
+          timer.current = setInterval(() => setTicks((t) => t + 1), 50);
+        }
+        function stop() {
+          clearInterval(timer.current);
+          timer.current = null;
+        }
+
+        return (
+          <>
+            <h2>{ticks}</h2>
+            <button onClick={start}>Bắt đầu</button>{" "}
+            <button onClick={stop}>Dừng</button>{" "}
+            <button onClick={() => { stop(); setTicks(0); }}>Đặt lại</button>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <h3>useReducer: gom logic đổi state về một chỗ</h3>
+  <p>Hợp khi một hành động đổi nhiều trường, hoặc có nhiều kiểu cập nhật. Action nên mô tả <b>chuyện đã xảy ra</b> (<code>task_added</code>), đừng chỉ là bản sao của setter (<code>set_loading</code>).</p>
+  <div class="play" data-title="Reducer là hàm thuần: (state cũ, action) → state mới" data-h="370">
+    <textarea data-part="jsx">
+      import { useReducer } from "react";
+
+      function reducer(state, action) {
+        console.log(action.type, state);
+        switch (action.type) {
+          case "added":
+            return { ...state, tasks: [...state.tasks, { id: state.nextId, text: action.text }], nextId: state.nextId + 1 };
+          case "removed":
+            return { ...state, tasks: state.tasks.filter((t) => t.id !== action.id) };
+          default:
+            throw new Error("Action lạ: " + action.type);
+        }
+      }
+
+      export default function App() {
+        const [state, dispatch] = useReducer(reducer, { tasks: [], nextId: 1 });
+        return (
+          <>
+            <button onClick={() => dispatch({ type: "added", text: "Việc " + state.nextId })}>Thêm</button>
+            <ul>
+              {state.tasks.map((t) => (
+                <li key={t.id}>
+                  {t.text} <button onClick={() => dispatch({ type: "removed", id: t.id })}>x</button>
+                </li>
+              ))}
+            </ul>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="memo" data-title="memo, useMemo, useCallback">
+  <h2>memo, useMemo, useCallback</h2>
+  <div class="tablewrap"><table>
+    <tr><th>API</th><th>Ghi nhớ</th><th>Mục đích</th></tr>
+    <tr><td><code>memo(Component)</code></td><td>Kết quả render theo props</td><td>Bỏ qua render khi props không đổi</td></tr>
+    <tr><td><code>useMemo(() =&gt; v, deps)</code></td><td>Một giá trị</td><td>Tránh tính lại phép tính nặng, giữ nguyên địa chỉ object</td></tr>
+    <tr><td><code>useCallback(fn, deps)</code></td><td>Một hàm</td><td>Giữ nguyên địa chỉ hàm khi truyền cho con đã memo</td></tr>
+  </table></div>
+  <div class="play" data-title="Bấm Đếm và xem con nào render lại" data-h="380">
+    <textarea data-part="jsx">
+      import { useState, memo, useCallback, useMemo } from "react";
+
+      const Child = memo(function Child({ label, onClick }) {
+        console.log("render", label);
+        return <button onClick={onClick}>{label}</button>;
+      });
+
+      export default function App() {
+        const [count, setCount] = useState(0);
+        const [query, setQuery] = useState("");
+
+        const newEveryTime = () => console.log("A");               // hàm mới mỗi lần render
+        const stable = useCallback(() => console.log("B"), []);    // giữ nguyên hàm
+
+        const primes = useMemo(() => {                             // chỉ tính lại khi query đổi
+          console.log("tính lại danh sách");
+          return ["React", "Redux", "Router"].filter((x) => x.toLowerCase().includes(query));
+        }, [query]);
+
+        return (
+          <>
+            <button onClick={() => setCount(count + 1)}>Đếm: {count}</button>{" "}
+            <Child label="A: hàm mới" onClick={newEveryTime} />{" "}
+            <Child label="B: useCallback" onClick={stable} />
+            <p><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="lọc" /> {primes.join(", ")}</p>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">Đừng dùng mặc định</b>Đây là tối ưu hiệu năng, code phải đúng cả khi bỏ chúng đi. Chỉ thêm khi đã <b>đo</b> và thấy chậm.</div>
+  <details class="deep"><summary>useTransition và useDeferredValue</summary>
+    <p>Cả hai đánh dấu một phần cập nhật là <b>không gấp</b>, để ô nhập vẫn mượt khi danh sách nặng. <code>startTransition(() =&gt; setTab(x))</code> bọc lời gọi set state; <code>useDeferredValue(query)</code> cho bản giá trị đi sau một chút.</p>
+    <p>Chúng không làm phép tính nhanh hơn, và <b>không phải debounce</b>: không giảm số request gửi lên server. Đừng dùng transition cho chính giá trị của ô nhập.</p>
+  </details>
+</section>
+
+<section class="sec" id="side-effect" data-title="Side effect là gì?">
+  <h2>Side effect là gì?</h2>
+  <p>Là việc chạm vào <b>bên ngoài</b> component: gọi API, timer, localStorage, <code>document.title</code>. Không được làm lúc render, vì render có thể chạy nhiều lần.</p>
+  <div class="widget">
+    <div class="widget-title">Đặt đoạn code này ở đâu?</div>
+    <p class="widget-sub">Chọn nơi đúng cho từng việc.</p>
+    <div id="place"></div>
+    <p class="small" id="placeScore" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="sec" id="useeffect" data-title="useEffect & mảng phụ thuộc">
+  <h2>useEffect &amp; mảng phụ thuộc</h2>
+  <textarea class="code-src" data-lang="jsx" data-title="Ba phần của một effect">
+    useEffect(() => {
+      const conn = connect(roomId);        // 1. setup: bắt đầu đồng bộ
+      return () => conn.disconnect();      // 2. cleanup: dừng đồng bộ
+    }, [roomId]);                          // 3. deps: khi nào phải đồng bộ lại
+  </textarea>
+  <div class="widget">
+    <div class="widget-title">Phòng thí nghiệm deps</div>
+    <p class="widget-sub">Chọn mảng phụ thuộc, bấm các hành động và đoán xem effect có chạy không.</p>
+    <div class="seg" id="depSeg"></div>
+    <div class="row" id="depAct" style="margin:10px 0"></div>
+    <div class="grid2"><div class="out" id="depCode"></div><div class="out" id="depLog" aria-live="polite"></div></div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Viết</th><th>Effect chạy</th></tr>
+    <tr><td><code>useEffect(fn)</code></td><td>Sau <b>mọi</b> lần render</td></tr>
+    <tr><td><code>useEffect(fn, [])</code></td><td>Một lần khi mount</td></tr>
+    <tr><td><code>useEffect(fn, [a, b])</code></td><td>Khi mount và khi a hoặc b đổi (so bằng <code>Object.is</code>)</td></tr>
+  </table></div>
+  <div class="callout bad"><b class="t">Vòng lặp vô hạn</b><code>useEffect(() =&gt; { setCount(count + 1) })</code>: effect đổi state → render → effect lại chạy → … Tương tự khi deps chứa object hay mảng tạo mới trong mỗi lần render. Và đừng bỏ bớt deps để “chữa” lỗi: hãy khai báo <b>mọi</b> giá trị mà effect đọc.</div>
+</section>
+
+<section class="sec" id="cleanup" data-title="Cleanup: dọn dẹp">
+  <h2>Cleanup: dọn dẹp</h2>
+  <p>Cleanup chạy ở <b>hai</b> thời điểm: trước khi effect chạy lại vì deps đổi, và khi component unmount.</p>
+  <div class="widget"><div class="widget-title">Đổi phòng chat rồi rời đi</div><p class="widget-sub">Theo dõi số kết nối đang mở.</p><div id="simClean"></div></div>
+  <div class="order"><script type="application/json">{"q":"Effect có deps [id] in “mở id”, cleanup in “đóng id”. Component mount với id = 1, đổi sang id = 2, rồi unmount. Thứ tự in?","items":["đóng 1","mở 2","mở 1","đóng 2"],"ans":[2,0,1,3],"why":"Khi id đổi, cleanup của lần cũ chạy trước với giá trị cũ (1), rồi setup mới. Unmount chạy cleanup cuối cùng."}</script></div>
+  <div class="play" data-title="Thử thách 2: theo dõi kích thước cửa sổ, không rò rỉ listener" data-h="360">
+    <textarea data-part="jsx">
+      import { useState, useEffect } from "react";
+
+      function WindowWidth() {
+        const [width, setWidth] = useState(window.innerWidth);
+
+        // SAI: chạy ở mỗi lần render, listener chồng chất và không bao giờ gỡ
+        window.addEventListener("resize", () => setWidth(window.innerWidth));
+
+        return <p>Rộng: {width}px</p>;
+      }
+
+      export default function App() {
+        const [show, setShow] = useState(true);
+        const [, rerender] = useState(0);
+        return (
+          <>
+            <button onClick={() => setShow(!show)}>Ẩn/hiện</button>{" "}
+            <button onClick={() => rerender((x) => x + 1)}>Render lại</button>
+            {show && <WindowWidth />}
+            <p>Listener đang mở: <b id="open">{listeners.size}</b></p>
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="lib">
+      // đếm listener "resize" đang mở để kiểm tra rò rỉ
+      const listeners = new Set();
+      const add = window.addEventListener.bind(window), del = window.removeEventListener.bind(window);
+      window.addEventListener = (t, f, o) => { if (t === "resize") listeners.add(f); add(t, f, o); };
+      window.removeEventListener = (t, f, o) => { if (t === "resize") listeners.delete(f); del(t, f, o); };
+    </textarea>
+    <textarea data-part="test">
+      check("đang hiện: đúng 1 listener", () => listeners.size === 1);
+      check("render lại 3 lần: vẫn 1 listener", async (t) => { for (let i = 0; i < 3; i++) await t.click(t.btn("Render lại")); return listeners.size === 1; });
+      check("resize thì số cập nhật", async (t) => { const old = window.innerWidth; Object.defineProperty(window, "innerWidth", { value: 777, configurable: true }); window.dispatchEvent(new Event("resize")); await t.wait(); const ok = t.text("#root").includes("777"); Object.defineProperty(window, "innerWidth", { value: old, configurable: true }); return ok; });
+      check("ẩn component: 0 listener", async (t) => { await t.click(t.btn("Ẩn/hiện")); return listeners.size === 0; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState, useEffect } from "react";
+
+      function WindowWidth() {
+        const [width, setWidth] = useState(window.innerWidth);
+
+        useEffect(() => {
+          const onResize = () => setWidth(window.innerWidth);
+          window.addEventListener("resize", onResize);
+          return () => window.removeEventListener("resize", onResize);  // gỡ đúng hàm đã gắn
+        }, []);
+
+        return <p>Rộng: {width}px</p>;
+      }
+
+      export default function App() {
+        const [show, setShow] = useState(true);
+        const [, rerender] = useState(0);
+        return (
+          <>
+            <button onClick={() => setShow(!show)}>Ẩn/hiện</button>{" "}
+            <button onClick={() => rerender((x) => x + 1)}>Render lại</button>
+            {show && <WindowWidth />}
+            <p>Listener đang mở: <b id="open">{listeners.size}</b></p>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="race" data-title="Fetch dữ liệu & race condition">
+  <h2>Fetch dữ liệu &amp; race condition</h2>
+  <p>Người dùng bấm A rồi B thật nhanh. Request A chậm hơn nên về <b>sau</b> B và ghi đè kết quả đúng. Đây chính là tình huống <b>Câu 3</b> trong đề ôn tập.</p>
+  <div class="widget"><div class="widget-title">Response về sai thứ tự</div><p class="widget-sub">Xem lỗi trước, rồi so hai cách sửa.</p><div id="simRace"></div></div>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Cờ <code>ignore</code></th><th><code>AbortController</code></th></tr>
+    <tr><td>Request cũ</td><td>Vẫn chạy tới cùng, kết quả bị bỏ qua</td><td>Trình duyệt hủy, tiết kiệm mạng</td></tr>
+    <tr><td>Cần lưu ý</td><td>Kiểm tra cờ trước <b>mỗi</b> lần set state</td><td>Bỏ qua lỗi <code>AbortError</code>, đừng hiện như lỗi thật</td></tr>
+  </table></div>
+  <p><b>Debounce</b> (chờ ngừng gõ 300 ms mới gửi) chỉ <b>giảm số request</b>, không bảo đảm thứ tự. Vẫn cần một trong hai cách trên.</p>
+  <div class="play" data-title="Thử thách 3: hồ sơ người dùng, đủ loading, lỗi và chống race" data-h="450" data-note="API giả: user 1 trả về rất chậm, user 2 nhanh, user 3 bị lỗi. Bấm 1 rồi 2 thật nhanh để thấy lỗi.">
+    <textarea data-part="jsx">
+      import { useState, useEffect } from "react";
+      // fetchUser(id, { signal }) → Promise<{ id, name }>   (tab API)
+
+      function Profile({ userId }) {
+        const [user, setUser] = useState(null);
+
+        useEffect(() => {
+          fetchUser(userId).then(setUser);   // chưa có loading, lỗi, chống race
+        }, [userId]);
+
+        // Yêu cầu hiển thị trong #view:
+        //   đang tải → "Đang tải..."   lỗi → "Không tải được"   xong → tên
+        return <p id="view">{user?.name}</p>;
+      }
+
+      export default function App() {
+        const [id, setId] = useState(2);
+        return (
+          <>
+            {[1, 2, 3].map((n) => (
+              <button key={n} onClick={() => setId(n)}>User {n}</button>
+            ))}
+            <Profile userId={id} />
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="lib">
+      const TIME = { 1: 400, 2: 80, 3: 80 }, NAME = { 1: "An (chậm)", 2: "Bình (nhanh)" };
+      function fetchUser(id, { signal } = {}) {
+        return new Promise((resolve, reject) => {
+          const t = setTimeout(() => (NAME[id] ? resolve({ id, name: NAME[id] }) : reject(new Error("HTTP 500"))), TIME[id]);
+          signal?.addEventListener("abort", () => { clearTimeout(t); reject(new DOMException("Đã hủy", "AbortError")); });
+        });
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("mở trang: sau khi tải xong hiện Bình", async (t) => { await t.wait(200); return t.text("#view") === "Bình (nhanh)"; });
+      check("chuyển user: hiện “Đang tải...”, không giữ tên cũ", async (t) => { await t.click(t.btn("User 1")); const ok = t.text("#view") === "Đang tải..."; await t.wait(500); return ok && t.text("#view").includes("An"); });
+      check("bấm 1 rồi 2 thật nhanh: cuối cùng vẫn là Bình", async (t) => { await t.click(t.btn("User 2")); await t.wait(150); await t.click(t.btn("User 1")); await t.click(t.btn("User 2")); await t.wait(600); return t.text("#view") === "Bình (nhanh)"; });
+      check("user 3 lỗi: hiện “Không tải được”", async (t) => { await t.click(t.btn("User 3")); await t.wait(200); return t.text("#view") === "Không tải được"; });
+      check("từ lỗi quay về user 2: hết lỗi", async (t) => { const e = t.text("#view"); await t.click(t.btn("User 2")); await t.wait(200); return e === "Không tải được" && t.text("#view") === "Bình (nhanh)"; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState, useEffect } from "react";
+
+      function Profile({ userId }) {
+        const [user, setUser] = useState(null);
+        const [status, setStatus] = useState("loading");   // loading | success | error
+
+        useEffect(() => {
+          const controller = new AbortController();
+          setStatus("loading");
+
+          async function load() {
+            try {
+              const data = await fetchUser(userId, { signal: controller.signal });
+              if (controller.signal.aborted) return;        // chắc chắn: đã cũ thì bỏ
+              setUser(data);
+              setStatus("success");
+            } catch (err) {
+              if (err.name === "AbortError") return;        // tự mình hủy, không phải lỗi
+              console.error(err);
+              setStatus("error");
+            }
+          }
+          load();
+
+          return () => controller.abort();                  // userId đổi → hủy request cũ
+        }, [userId]);
+
+        const text = { loading: "Đang tải...", error: "Không tải được", success: user?.name };
+        return <p id="view">{text[status]}</p>;
+      }
+
+      export default function App() {
+        const [id, setId] = useState(2);
+        return (
+          <>
+            {[1, 2, 3].map((n) => (
+              <button key={n} onClick={() => setId(n)}>User {n}</button>
+            ))}
+            <Profile userId={id} />
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="callout"><b class="t">Trả lời câu hỏi thi</b><b>a)</b> Hai request chồng nhau, response cũ về sau và ghi đè state mới. <b>b)</b> Cleanup của effect hủy request cũ (hoặc đặt <code>ignore = true</code>); debounce chỉ là phần thêm. <b>c)</b> Làm chậm request đầu, gõ hai từ liên tiếp, mở Network: request đầu là <code>(canceled)</code>, màn hình khớp từ khóa cuối.</div>
+</section>
+
+<section class="sec" id="custom-hook" data-title="Custom hook & composition">
+  <h2>Custom hook &amp; composition</h2>
+  <p>Hai component cần cùng một logic state/effect? Tách ra hàm <code>useXxx</code>. Mỗi nơi gọi có <b>state riêng</b>; thứ được dùng chung là <b>logic</b>.</p>
+  <div class="play" data-title="Thử thách 4: viết useLocalStorage" data-h="390" data-note="Khung chạy này dùng localStorage giả, dữ liệu mất khi chạy lại code. Bấm Ẩn/hiện để kiểm tra dữ liệu còn sau khi component bị gỡ.">
+    <textarea data-part="jsx">
+      import { useState, useEffect } from "react";
+
+      function useLocalStorage(key, initialValue) {
+        // TODO 1: khởi tạo từ localStorage (JSON.parse), chưa có thì dùng initialValue
+        // TODO 2: value đổi thì ghi lại (JSON.stringify)
+        const [value, setValue] = useState(initialValue);
+        return [value, setValue];
+      }
+
+      function NameForm() {
+        const [name, setName] = useLocalStorage("name", "");
+        return <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên bạn" />;
+      }
+
+      export default function App() {
+        const [show, setShow] = useState(true);
+        return (
+          <>
+            <button onClick={() => setShow(!show)}>Ẩn/hiện</button>
+            <p>{show && <NameForm />}</p>
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("gõ tên → được ghi vào localStorage dạng JSON", async (t) => { await t.type("input", "An"); return localStorage.getItem("name") === '"An"'; });
+      check("ẩn rồi hiện lại → tên vẫn còn", async (t) => { await t.click("button"); await t.click("button"); return t.q("input").value === "An"; });
+      check("đổi tên lần nữa vẫn lưu", async (t) => { await t.type("input", "Bình"); return localStorage.getItem("name") === '"Bình"'; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState, useEffect } from "react";
+
+      function useLocalStorage(key, initialValue) {
+        const [value, setValue] = useState(() => {        // hàm: chỉ đọc một lần khi mount
+          const saved = localStorage.getItem(key);
+          return saved !== null ? JSON.parse(saved) : initialValue;
+        });
+
+        useEffect(() => {
+          localStorage.setItem(key, JSON.stringify(value));
+        }, [key, value]);
+
+        return [value, setValue];
+      }
+
+      function NameForm() {
+        const [name, setName] = useLocalStorage("name", "");
+        return <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên bạn" />;
+      }
+
+      export default function App() {
+        const [show, setShow] = useState(true);
+        return (
+          <>
+            <button onClick={() => setShow(!show)}>Ẩn/hiện</button>
+            <p>{show && <NameForm />}</p>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <p><b>Composition thay kế thừa:</b> React ghép component thay vì kế thừa class. Chừa “chỗ trống” bằng props: <code>&lt;Card title="Hồ sơ" actions={&lt;SaveButton /&gt;}&gt;&lt;ProfileForm /&gt;&lt;/Card&gt;</code>.</p>
+</section>
+
+<section class="sec" id="quyet-dinh" data-title="Có thật sự cần effect?">
+  <h2>Có thật sự cần effect?</h2>
+  <div class="widget">
+    <div class="widget-title">Cây quyết định</div>
+    <p class="widget-sub">Nghĩ tới một đoạn logic của bạn rồi trả lời.</p>
+    <div class="viz dt" id="dt" aria-live="polite"></div>
+  </div>
+  <div class="cards">
+    <div class="fc"><div class="front">Quên cleanup timer</div><div class="back">Timer chạy mãi và nhân lên. Trả về <code>() =&gt; clearInterval(id)</code>.</div></div>
+    <div class="fc"><div class="front">useEffect(async () =&gt; …)</div><div class="back">Hàm async trả về Promise, không phải cleanup. Khai báo hàm async <b>bên trong</b> rồi gọi.</div></div>
+    <div class="fc"><div class="front">Effect chỉ để tính fullName</div><div class="back">Tính thẳng khi render: <code>const fullName = first + " " + last</code>.</div></div>
+    <div class="fc"><div class="front">Timer luôn in giá trị cũ</div><div class="back">Thiếu deps nên giữ ảnh chụp cũ. Khai báo đủ deps hoặc dùng <code>setX(prev =&gt; …)</code>.</div></div>
+    <div class="fc"><div class="front">Tooltip nhấp nháy</div><div class="back">Đo kích thước bằng <code>useLayoutEffect</code> để chỉnh trước khi vẽ. Nó chặn vẽ nên đừng lạm dụng.</div></div>
+    <div class="fc"><div class="front">Gửi đơn hàng trong effect</div><div class="back">Việc do người dùng bấm thì đặt trong event handler, nếu không có thể gửi hai lần.</div></div>
+  </div>
+</section>
+
+<section class="sec" id="bt-sinh-vien" data-title="Bài tập: quản lý sinh viên" data-kind="ex">
+  <h2>Bài tập: quản lý sinh viên</h2>
+  <div class="callout pc"><b class="t">Đề bài (W4-Homework01)</b>Nhập họ tên, ngày sinh, lớp, giới tính; lưu bằng định dạng text tự quy định; hiện danh sách; chọn một sinh viên để sửa hoặc xóa rồi tải lại danh sách.</div>
+  <p>Khung dưới rút gọn còn <b>tên và lớp</b> để tập trung vào luồng thêm, sửa, xóa, lưu. Định dạng mỗi dòng: <code>id|tên|lớp</code>. Làm xong hãy tự thêm ngày sinh, giới tính và nút xuất file <code>.txt</code>.</p>
+  <div class="play" data-title="Thử thách 5: thêm, sửa, xóa và lưu dạng text" data-h="520">
+    <textarea data-part="jsx">
+      import { useState, useEffect } from "react";
+
+      // "1|An|K21" ↔ { id: "1", name: "An", className: "K21" }
+      function toText(list) { return ""; }        // TODO: mỗi sinh viên một dòng
+      function fromText(text) { return []; }      // TODO: chuỗi rỗng → []
+
+      const EMPTY = { name: "", className: "" };
+
+      export default function App() {
+        const [students, setStudents] = useState([]);   // TODO: đọc từ localStorage "students"
+        const [form, setForm] = useState(EMPTY);
+        const [editingId, setEditingId] = useState(null);
+
+        // TODO: students đổi → ghi toText(students) vào localStorage
+        // TODO: submit: thêm mới hoặc cập nhật tùy editingId; tên trống thì bỏ qua
+        // TODO: nút Sửa đổ dữ liệu vào form; nút Xóa
+
+        return (
+          <>
+            <form>
+              <input name="name" placeholder="Họ tên" value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input name="className" placeholder="Lớp" value={form.className}
+                onChange={(e) => setForm({ ...form, className: e.target.value })} />
+              <button>Thêm</button>
+            </form>
+            <ul></ul>
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      const add = async (t, n, c) => { await t.type("[name=name]", n); await t.type("[name=className]", c); await t.click("form button"); };
+      check("toText / fromText đổi qua lại đúng", () => { const L = [{ id: "1", name: "An", className: "K21" }, { id: "2", name: "Bình", className: "K22" }]; return toText(L) === "1|An|K21\n2|Bình|K22" && JSON.stringify(fromText(toText(L))) === JSON.stringify(L) && fromText("").length === 0; });
+      check("thêm 2 sinh viên, form tự xóa", async (t) => { await add(t, "An", "K21"); await add(t, "Bình", "K22"); return t.qa("li").length === 2 && t.q("[name=name]").value === ""; });
+      check("bấm Sửa → form có dữ liệu, nút thành Cập nhật", async (t) => { await t.click([...t.qa("li")[0].querySelectorAll("button")].find((b) => b.textContent.includes("Sửa"))); return t.q("[name=name]").value === "An" && t.text("form button").includes("Cập nhật"); });
+      check("cập nhật không tạo dòng mới", async (t) => { await add(t, "An Nguyễn", "K21"); return t.qa("li").length === 2 && t.text("li").includes("An Nguyễn") && t.text("form button").includes("Thêm"); });
+      check("xóa Bình, localStorage còn 1 dòng", async (t) => { const li = t.qa("li")[1]; await t.click([...li.querySelectorAll("button")].find((b) => b.textContent.includes("Xóa"))); return t.qa("li").length === 1 && fromText(localStorage.getItem("students")).length === 1; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState, useEffect } from "react";
+
+      const clean = (s) => s.replace(/[|\n]/g, " ").trim();   // dữ liệu không được chứa ký tự ngăn cách
+      function toText(list) {
+        return list.map((s) => [s.id, s.name, s.className].join("|")).join("\n");
+      }
+      function fromText(text) {
+        if (!text) return [];
+        return text.split("\n").map((line) => {
+          const [id, name, className] = line.split("|");
+          return { id, name, className };
+        });
+      }
+
+      const EMPTY = { name: "", className: "" };
+
+      export default function App() {
+        const [students, setStudents] = useState(() => fromText(localStorage.getItem("students")));
+        const [form, setForm] = useState(EMPTY);
+        const [editingId, setEditingId] = useState(null);
+
+        useEffect(() => {
+          localStorage.setItem("students", toText(students));
+        }, [students]);
+
+        const setField = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+        function reset() {
+          setForm(EMPTY);
+          setEditingId(null);
+        }
+        function handleSubmit(e) {
+          e.preventDefault();
+          const data = { name: clean(form.name), className: clean(form.className) };
+          if (!data.name) return;
+          setStudents((prev) => editingId
+            ? prev.map((s) => (s.id === editingId ? { ...s, ...data } : s))
+            : [...prev, { id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), ...data }]);
+          reset();
+        }
+        function handleDelete(id) {
+          setStudents((prev) => prev.filter((s) => s.id !== id));
+          if (id === editingId) reset();        // đang sửa mà bị xóa thì thoát chế độ sửa
+        }
+
+        return (
+          <>
+            <form onSubmit={handleSubmit}>
+              <input name="name" placeholder="Họ tên" value={form.name} onChange={setField} />
+              <input name="className" placeholder="Lớp" value={form.className} onChange={setField} />
+              <button>{editingId ? "Cập nhật" : "Thêm"}</button>
+            </form>
+            <ul>
+              {students.map((s) => (
+                <li key={s.id}>
+                  {s.name} ({s.className}){" "}
+                  <button onClick={() => { setEditingId(s.id); setForm({ name: s.name, className: s.className }); }}>Sửa</button>{" "}
+                  <button onClick={() => handleDelete(s.id)}>Xóa</button>
+                </li>
+              ))}
+            </ul>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="bt-reqres" data-title="Bài tập: ReqRes Directory" data-kind="ex">
+  <h2>Bài tập: ReqRes Directory</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 46)</b>Dùng dữ liệu <code>https://reqres.in</code>, xây ứng dụng React lấy dữ liệu, có <b>tìm kiếm</b> và <b>phân trang</b>.</div>
+  <div class="grid2">
+    <div class="card"><h4>Tách trách nhiệm</h4><code>useUsers(page)</code>: gọi API, trả <code>{ users, totalPages, status }</code><br><code>Pagination</code>: chỉ hiển thị nút<br><code>App</code>: giữ <code>page</code>, <code>query</code></div>
+    <div class="card"><h4>Khi gọi API thật</h4>Địa chỉ <code>/api/users?page=1</code>, trả <code>data</code>, <code>total_pages</code>. reqres hiện yêu cầu header <code>x-api-key</code>. Khung dưới dùng API giả cùng cấu trúc.</div>
+  </div>
+  <div class="play" data-title="Thử thách 6: danh bạ có tìm kiếm và phân trang" data-h="520" data-note="Trang 1 trả về chậm hơn các trang khác. Bấm 1 rồi 3 thật nhanh để tự kiểm tra race condition.">
+    <textarea data-part="jsx">
+      import { useState, useEffect } from "react";
+      // getUsers(page, { signal }) → Promise<{ page, total_pages, data: [{ id, first_name, last_name, email }] }>
+
+      function useUsers(page) {
+        // TODO: status, users, totalPages; hủy request cũ khi page đổi
+        return { users: [], totalPages: 0, status: "loading" };
+      }
+
+      function Pagination({ page, totalPages, onChange }) {
+        // TODO: nút 1..totalPages, nút hiện tại disabled
+        return <nav></nav>;
+      }
+
+      export default function App() {
+        const [page, setPage] = useState(1);
+        const [query, setQuery] = useState("");
+        const { users, totalPages, status } = useUsers(page);
+
+        return (
+          <>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm tên, email" />
+            {/* TODO: "Đang tải...", danh sách đã lọc, "Không có kết quả" */}
+            <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="lib">
+      const NAMES = ["George Bluth", "Janet Weaver", "Emma Wong", "Eve Holt", "Charles Morris", "Tracey Ramos", "Michael Lawson", "Lindsay Ferguson", "Tobias Funke"];
+      const DB = NAMES.map((n, i) => { const [first_name, last_name] = n.split(" "); return { id: i + 1, first_name, last_name, email: `${first_name}.${last_name}@reqres.in`.toLowerCase() }; });
+      function getUsers(page, { signal } = {}) {
+        return new Promise((resolve, reject) => {
+          const t = setTimeout(() => resolve({ page, per_page: 3, total: 9, total_pages: 3, data: DB.slice((page - 1) * 3, page * 3) }), page === 1 ? 300 : 60);
+          signal?.addEventListener("abort", () => { clearTimeout(t); reject(new DOMException("Đã hủy", "AbortError")); });
+        });
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("lúc đầu hiện “Đang tải...”, sau đó 3 người", async (t) => { const a = t.text("#root").includes("Đang tải"); await t.wait(350); return a && t.qa("li").length === 3 && t.text("li").includes("George"); });
+      check("có 3 nút trang, nút 1 bị khóa", (t) => t.qa("nav button").length === 3 && t.qa("nav button")[0].disabled);
+      check('tìm "EMMA" → 1 người; tìm "zzz" → Không có kết quả', async (t) => { await t.type("input", "EMMA"); const a = t.qa("li").length === 1; await t.type("input", "zzz"); const b = t.text("#root").includes("Không có kết quả"); await t.type("input", ""); return a && b; });
+      check("sang trang 2 → có Eve Holt", async (t) => { await t.click(t.qa("nav button")[1]); await t.wait(200); return t.text("#root").includes("Eve"); });
+      check("bấm 1 rồi 3 thật nhanh → vẫn ở trang 3", async (t) => { await t.click(t.qa("nav button")[0]); await t.click(t.qa("nav button")[2]); await t.wait(500); return t.text("#root").includes("Tobias") && !t.text("#root").includes("George"); });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState, useEffect } from "react";
+
+      function useUsers(page) {
+        const [users, setUsers] = useState([]);
+        const [totalPages, setTotalPages] = useState(0);
+        const [status, setStatus] = useState("loading");
+
+        useEffect(() => {
+          const controller = new AbortController();
+          setStatus("loading");
+          getUsers(page, { signal: controller.signal })
+            .then((body) => {
+              setUsers(body.data);
+              setTotalPages(body.total_pages);
+              setStatus("success");
+            })
+            .catch((err) => {
+              if (err.name !== "AbortError") setStatus("error");
+            });
+          return () => controller.abort();
+        }, [page]);
+
+        return { users, totalPages, status };
+      }
+
+      function Pagination({ page, totalPages, onChange }) {
+        return (
+          <nav>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+              <button key={n} disabled={n === page} onClick={() => onChange(n)}>{n}</button>
+            ))}
+          </nav>
+        );
+      }
+
+      function UserList({ users }) {
+        if (users.length === 0) return <p>Không có kết quả</p>;
+        return (
+          <ul>
+            {users.map((u) => <li key={u.id}>{u.first_name} {u.last_name}, {u.email}</li>)}
+          </ul>
+        );
+      }
+
+      export default function App() {
+        const [page, setPage] = useState(1);
+        const [query, setQuery] = useState("");
+        const { users, totalPages, status } = useUsers(page);
+        const key = query.trim().toLowerCase();
+        const visible = users.filter((u) =>
+          `${u.first_name} ${u.last_name} ${u.email}`.toLowerCase().includes(key));
+
+        return (
+          <>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm tên, email" />
+            {status === "loading" && <p>Đang tải...</p>}
+            {status === "error" && <p>Không tải được dữ liệu</p>}
+            {status === "success" && <UserList users={visible} />}
+            <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Vì sao không gọi hook trong <code>if</code>?","o":["Vì chậm","React nhận ra hook theo thứ tự gọi, bỏ một cái là lệch hết","Vì if không dùng được trong React","Vì StrictMode cấm"],"a":1,"why":"Mỗi lần render phải gọi cùng số hook, cùng thứ tự."},
+    {"q":"Lưu id của setInterval ở đâu?","o":["useState","useRef","Biến let trong component","props"],"a":1,"why":"Cần giữ qua các lần render nhưng không cần hiển thị."},
+    {"q":"<code>useEffect(fn, [])</code> chạy khi nào?","o":["Mọi lần render","Một lần sau khi mount","Khi unmount","Không bao giờ"],"a":1,"why":"Không có phụ thuộc nào để đổi. (StrictMode khi phát triển chạy thêm một vòng kiểm tra.)"},
+    {"q":"Cleanup chạy khi nào?","o":["Chỉ khi unmount","Trước lần effect chạy lại và khi unmount","Trước mỗi lần render","Sau mỗi click"],"a":1,"why":"Vì vậy nó hủy được request cũ khi deps đổi."},
+    {"q":"Debounce 300 ms đã đủ chống race condition chưa?","o":["Đủ","Chưa, chỉ giảm số request","Đủ nếu mạng nhanh","Chỉ đủ ở production"],"a":1,"why":"Hai request cách nhau hơn 300 ms vẫn có thể về sai thứ tự."},
+    {"q":"Nhận <code>AbortError</code> trong catch thì nên?","o":["Hiện thông báo lỗi","Bỏ qua","Gửi lại request","Tải lại trang"],"a":1,"why":"Đó là do chính ta chủ động hủy."},
+    {"q":"Tổng tiền giỏ hàng nên tính bằng?","o":["useEffect rồi setTotal","Tính trực tiếp khi render","useLayoutEffect","setInterval"],"a":1,"why":"Dữ liệu dẫn xuất không cần effect; dùng effect còn gây thêm một lần render."},
+    {"q":"Hai component cùng gọi <code>useCounter()</code> thì?","o":["Dùng chung một số đếm","Mỗi nơi có số đếm riêng","Báo lỗi","Chỉ cái đầu chạy"],"a":1,"why":"Custom hook chia sẻ logic, không chia sẻ state."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl, sim, compileJSX } = T;
+sim("#simRule", [{ name: "", lang: "jsx", code: ["function Form({ isVip }) {", '  const [name] = useState("An");', "  if (isVip) {", "    const [code] = useState(99);   // sai luật", "  }", '  const [city] = useState("HCM");', "}"], panels: [["slot", "React nhớ theo ô số"], ["read", "Component đọc được"]], steps: [
+  { l: [1, 2], n: "Lần render đầu, isVip = true. Hook thứ nhất dùng ô 1.", p: { slot: ['ô 1: "An"'], read: ['name = "An"'] } },
+  { l: 4, n: "Hook thứ hai dùng ô 2.", p: { slot: ['ô 1: "An"', "ô 2: 99"], read: ['name = "An"', "code = 99"] } },
+  { l: 6, n: "Hook thứ ba dùng ô 3. Mọi thứ đúng.", p: { slot: ['ô 1: "An"', "ô 2: 99", 'ô 3: "HCM"'], read: ['name = "An"', "code = 99", 'city = "HCM"'] } },
+  { l: [1, 2], n: "Lần render sau, isVip = false. Ô 1 vẫn đúng.", p: { read: ['name = "An"'] } },
+  { l: 6, n: "Khối if bị bỏ qua, nên <code>city</code> thành hook thứ hai và đọc <b>ô 2</b>: nhận 99! React phát hiện số hook thay đổi và báo lỗi.", p: { slot: ['ô 1: "An"', ["ô 2: 99", "bad"], 'ô 3: "HCM"'], read: ['name = "An"', ["city = 99 ?!", "bad"]] } }] }]);
+
+/* placement exercise */
+const PL = [
+  ["const fullName = first + ' ' + last", 0, "Tính được từ dữ liệu có sẵn: làm ngay khi render."],
+  ["Gửi đơn hàng khi bấm nút Đặt hàng", 1, "Do một hành động cụ thể của người dùng."],
+  ["Kết nối phòng chat theo roomId đang hiển thị", 2, "Đồng bộ với hệ thống ngoài khi component đang hiện."],
+  ["Lọc danh sách theo từ khóa", 0, "Phép tính thuần, không cần effect hay state thêm."],
+  ["document.title = `Giỏ (${n})`", 2, "Chạm vào DOM ngoài phần React quản lý, phụ thuộc n."],
+  ["Hiện thông báo “Đã lưu” sau khi bấm Lưu", 1, "Biết rõ nguyên nhân là cú bấm."],
+];
+const WH = ["Khi render", "Event handler", "useEffect"], got = {};
+$("#place").innerHTML = PL.map((p, i) => `<div class="sort-item" data-i="${i}"><code>${esc(p[0])}</code><span class="row">${WH.map((w, k) => `<button class="btn sm" type="button" data-k="${k}">${w}</button>`).join("")}</span><small></small></div>`).join("");
+$("#place").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const el = b.closest(".sort-item"), i = +el.dataset.i, ok = +b.dataset.k === PL[i][1]; got[i] = ok;
+  el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok);
+  $("small", el).textContent = ok ? PL[i][2] : "Chưa đúng, thử nghĩ: ai gây ra việc này?";
+  $("#placeScore").textContent = `Đúng ${Object.values(got).filter(Boolean).length}/${PL.length}`;
+});
+
+/* deps lab */
+const DP = { "không có deps": null, "[ ]": [], "[count]": ["count"], "[count, name]": ["count", "name"] };
+let dep = "[count]", ds, dl;
+const depStr = () => (DP[dep] ? `, [${DP[dep].join(", ")}]` : "");
+function depRun(why, prev) {
+  dl.push(`— ${why}`);
+  const run = !prev || !DP[dep] || DP[dep].some((k) => prev[k] !== ds[k]);
+  if (!run) dl.push("  render, effect bỏ qua (deps không đổi)");
+  else { if (prev) dl.push(`  cleanup (count=${prev.lastC}, name=${prev.lastN})`); dl.push(`  effect chạy (count=${ds.count}, name=${ds.name})`); ds.lastC = ds.count; ds.lastN = ds.name; }
+}
+function depDraw() {
+  $$("#depSeg button").forEach((b) => b.classList.toggle("on", b.textContent === dep));
+  $("#depCode").textContent = `count = ${ds.count}\nname  = "${ds.name}"\n\nuseEffect(() => {\n  console.log("effect chạy");\n  return () => console.log("cleanup");\n}${depStr()});`;
+  $("#depLog").textContent = dl.slice(-12).join("\n");
+  $$("#depAct button").forEach((b) => (b.disabled = ds.dead && b.dataset.a !== "mount"));
+}
+function depReset() { ds = { count: 0, name: "An" }; dl = []; depRun("mount"); depDraw(); }
+$("#depSeg").innerHTML = Object.keys(DP).map((k) => `<button type="button">${k}</button>`).join("");
+$("#depAct").innerHTML = [["count", "count + 1"], ["name", "đổi name"], ["parent", "cha render lại"], ["un", "unmount"], ["mount", "mount lại"]].map(([a, t]) => `<button class="btn sm" type="button" data-a="${a}">${t}</button>`).join("");
+$("#depSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { dep = b.textContent; depReset(); } });
+$("#depAct").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return; const a = b.dataset.a, prev = { ...ds };
+  if (a === "mount") return depReset();
+  if (a === "un") { dl.push("— unmount", `  cleanup (count=${ds.lastC}, name=${ds.lastN})`); ds.dead = true; return depDraw(); }
+  if (a === "count") ds.count++; if (a === "name") ds.name = ds.name === "An" ? "Bình" : "An";
+  depRun(b.textContent, prev); depDraw();
+});
+depReset();
+
+const CC = ["useEffect(() => {", "  const conn = connect(roomId);", "  return () => conn.close();", "}, [roomId]);"];
+sim("#simClean", [
+  { name: "Có cleanup", lang: "jsx", code: CC, panels: [["r", "roomId"], ["c", "Kết nối đang mở"], ["out", "Vừa chạy"]], steps: [
+    { l: [1, 2], n: "Mount với phòng “web”: setup mở kết nối.", p: { r: ["web"], c: [["web", "ok"]], out: ["setup(web)"] } },
+    { l: 4, n: "Người dùng chuyển sang “react”. deps đổi.", p: { r: [["react", "pc"]] } },
+    { l: 3, n: "Trước tiên chạy <b>cleanup của lần cũ</b>, với roomId cũ.", p: { c: [], out: ["cleanup(web)"] } },
+    { l: 2, n: "Rồi setup với giá trị mới. Luôn chỉ có một kết nối.", p: { c: [["react", "ok"]], out: ["setup(react)"] } },
+    { l: 3, n: "Rời trang: unmount chạy cleanup lần cuối.", p: { r: [], c: [], out: ["cleanup(react)"] } }] },
+  { name: "Quên cleanup", lang: "jsx", code: ["useEffect(() => {", "  const conn = connect(roomId);", "}, [roomId]);"], panels: [["r", "roomId"], ["c", "Kết nối đang mở"]], steps: [
+    { l: 2, n: "Mount: mở kết nối “web”.", p: { r: ["web"], c: ["web"] } },
+    { l: 2, n: "Đổi phòng: mở thêm “react”, nhưng “web” vẫn còn. Tin nhắn phòng cũ vẫn hiện.", p: { r: ["react"], c: [["web (rò rỉ)", "bad"], "react"] } },
+    { n: "Rời trang: cả hai vẫn mở, tốn bộ nhớ và mạng.", p: { r: [], c: [["web (rò rỉ)", "bad"], ["react (rò rỉ)", "bad"]] } }] },
+]);
+
+const RP = [["a", "Request A (chậm)"], ["b", "Request B (nhanh)"], ["ui", "Màn hình"]];
+sim("#simRace", [
+  { name: "Lỗi race", lang: "jsx", code: ["useEffect(() => {", "  fetchUser(userId)", "    .then((data) => setUser(data));", "}, [userId]);"], panels: RP, steps: [
+    { l: 2, n: "Bấm A: gửi request A.", p: { a: [["đang chờ", "pc"]], b: [], ui: ["đang tải A"] } },
+    { l: 2, n: "Chưa xong đã bấm B: gửi thêm request B.", p: { b: [["đang chờ", "pc"]], ui: ["đang tải B"] } },
+    { l: 3, n: "B về trước. Màn hình đúng.", p: { b: [["xong", "ok"]], ui: [["B", "ok"]] } },
+    { l: 3, n: "A về sau và <b>ghi đè</b>. Người dùng chọn B nhưng thấy A!", p: { a: [["xong", "bad"]], ui: [["A (sai!)", "bad"]] } }] },
+  { name: "Sửa bằng cờ ignore", lang: "jsx", code: ["useEffect(() => {", "  let ignore = false;", "  fetchUser(userId).then((data) => {", "    if (!ignore) setUser(data);", "  });", "  return () => { ignore = true; };", "}, [userId]);"], panels: RP, steps: [
+    { l: [2, 3], n: "Bấm A. Effect này có cờ riêng: ignore(A) = false.", p: { a: [["đang chờ", "pc"], "ignore = false"], b: [], ui: ["đang tải A"] } },
+    { l: 6, n: "Bấm B: cleanup của effect A chạy, đặt ignore(A) = true.", p: { a: ["đang chờ", ["ignore = true", "bad"]] } },
+    { l: [2, 3], n: "Effect mới gửi B với cờ riêng.", p: { b: [["đang chờ", "pc"], "ignore = false"], ui: ["đang tải B"] } },
+    { l: 4, n: "B về, cờ false nên được ghi.", p: { b: [["xong", "ok"]], ui: [["B", "ok"]] } },
+    { l: 4, n: "A về muộn, cờ true nên <b>bị bỏ qua</b>.", p: { a: ["xong", "bỏ qua"], ui: [["B (vẫn đúng)", "ok"]] } }] },
+  { name: "Sửa bằng AbortController", lang: "jsx", code: ["useEffect(() => {", "  const c = new AbortController();", "  fetch(url, { signal: c.signal })", "    .then((r) => r.json()).then(setUser)", "    .catch((e) => {", '      if (e.name !== "AbortError") setError(e);', "    });", "  return () => c.abort();", "}, [url]);"], panels: RP, steps: [
+    { l: [2, 3], n: "Bấm A: gửi request kèm signal.", p: { a: [["đang chờ", "pc"]], b: [], ui: ["đang tải A"] } },
+    { l: 8, n: "Bấm B: cleanup gọi abort(). Trong tab Network, A hiện <b>(canceled)</b>.", p: { a: [["canceled", "bad"]] } },
+    { l: 6, n: "Promise của A bị reject với AbortError, ta chủ động bỏ qua.", p: { a: ["canceled", "AbortError: bỏ qua"] } },
+    { l: [3, 4], n: "B về và hiển thị. A không còn cơ hội ghi đè.", p: { b: [["xong", "ok"]], ui: [["B", "ok"]] } }] },
+]);
+
+/* decision tree */
+const DT = {
+  a: ["Giá trị này tính được từ props hoặc state hiện có không?", ["Được", "=Tính ngay khi render. Không cần state, không cần effect. (Tính rất nặng thì thêm useMemo.)"], ["Không", "b"]],
+  b: ["Việc này xảy ra vì người dùng vừa làm một hành động cụ thể (bấm, gửi, gõ)?", ["Đúng", "=Đặt trong event handler."], ["Không", "c"]],
+  c: ["Có đang đồng bộ với hệ thống bên ngoài React (API, timer, WebSocket, DOM ngoài)?", ["Có", "d"], ["Không", "=Có lẽ bạn không cần effect. Xem lại: có thể dùng key để reset state, hoặc đưa state lên cha."]],
+  d: ["Cần đo hoặc chỉnh layout trước khi người dùng nhìn thấy?", ["Có", "=useLayoutEffect. Giữ thật ngắn vì nó chặn vẽ."], ["Không", "=useEffect, kèm cleanup và deps đầy đủ."]],
+};
+function dtree(k) {
+  const el = $("#dt");
+  if (k[0] === "=") { el.innerHTML = `<div class="callout good" style="margin:0"><b class="t">Kết luận</b><span class="ans">${k.slice(1)}</span></div><div><button class="btn sm" type="button" data-k="a">↺ Câu khác</button></div>`; return; }
+  const [q, y, n] = DT[k];
+  el.innerHTML = `<b>${q}</b><div class="row">${[y, n].map(([t, g]) => `<button class="btn sm primary" type="button" data-k="${esc(g)}">${t}</button>`).join("")}</div>`;
+}
+$("#dt").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) dtree(b.dataset.k); }); dtree("a");
+})();
+</script>
+</body>
+</html>

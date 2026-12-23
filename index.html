@@ -393,7 +393,18 @@ const nodes = []; // {id, el, week, phase, main, kind}
 let done = new Set(store.get("wad-roadmap-done", []));
 const map = $("#map");
 
-const NEWPAGE = { "HTML cơ bản": "01-html-co-ban", "CSS cơ bản": "02-css-co-ban", "Semantic HTML": "03-semantic-html", "HTML Form": "04-html-form", "Nguyên lý thiết kế web": "05-nguyen-ly-thiet-ke", "CSS Layout nền tảng": "06-css-layout-nen-tang", "Flexbox": "07-flexbox", "CSS Grid": "08-css-grid", "Responsive Web Design": "09-responsive", "CSS Framework": "10-css-framework", "JavaScript cơ bản": "11-javascript-co-ban", "DOM & Sự kiện": "12-dom-su-kien" };
+const NEWPAGE = { "HTML cơ bản": "01-html-co-ban", "CSS cơ bản": "02-css-co-ban", "Semantic HTML": "03-semantic-html", "HTML Form": "04-html-form", "Nguyên lý thiết kế web": "05-nguyen-ly-thiet-ke", "CSS Layout nền tảng": "06-css-layout-nen-tang", "Flexbox": "07-flexbox", "CSS Grid": "08-css-grid", "Responsive Web Design": "09-responsive", "CSS Framework": "10-css-framework", "JavaScript cơ bản": "11-javascript-co-ban", "DOM & Sự kiện": "12-dom-su-kien", "JavaScript nâng cao": "13-javascript-nang-cao", "Bất đồng bộ & AJAX": "14-bat-dong-bo-ajax", "Tư duy React & Vite": "15-tu-duy-react-vite", "Components, JSX & Props": "16-components-jsx-props", "State với useState": "17-usestate", "Vòng đời & cơ chế render": "18-vong-doi-render", "Hooks & useEffect": "19-hooks-useeffect" };
+/* ô con → đúng mục trong trang chủ đề mới (khóa: tên ô) */
+const ANCHOR = {
+  "Truy xuất phần tử": "truy-xuat", "Đổi nội dung, attribute, class": "thay-doi", "Tạo & thêm node an toàn": "tao-node", "Event & event listener": "su-kien", "Event object, bubbling, delegation": "bubbling", "Bài tập Tuần 03": "bai-tap",
+  "Regular Expression": "regex", "Thư viện jQuery": "jquery", "ES6 & ES7": "es6", "JavaScript Modules": "modules", "Debugging & xử lý lỗi": "debug",
+  "Callback, Promise, async/await": "callback", "AJAX, Fetch API & an toàn web": "fetch", "CSR vs SSR & hydration": "csr-ssr", "Bài tập: Background Generator": "bt-mau-nen", "Bài tập: AJAX danh sách user": "bt-users",
+  "Từ web tĩnh đến app động": "dom-thu-cong", "Build tool & khởi tạo dự án Vite": "build-tool",
+  "Components & cú pháp JSX": "component", "Props: truyền dữ liệu cha → con": "props", "Styling & TailwindCSS": "tailwind", "Module hóa & tái sử dụng": "module-hoa",
+  "Bài tập: 12 con giáp": "bt-con-giap", "Bài tập: bàn cờ tướng": "bt-ban-co", "Bài tập: FakeStore e-commerce": "bt-fakestore",
+  "Render phase & commit phase": "pipeline", "Purity & StrictMode": "pure",
+  "Hệ thống hooks & state nâng cao": "quy-tac", "Side effect & useEffect": "useeffect", "Cheat sheet hooks": "quy-tac", "Bài tập: quản lý sinh viên": "bt-sinh-vien", "Bài tập: ReqRes Directory": "bt-reqres", "Quiz & flashcards Tuần 06": "tu-kiem-tra",
+};
 let curPage = null;
 /* nodes liên quan đề ôn tập cuối kỳ (xem OnTap_CuoiKy.html#ban-do) */
 const EXAM = new Set(["4#part6-async", "4#part7-ajax", "6#module-5", "6#module-6", "7#ctx-provider",
@@ -402,7 +413,7 @@ const EXAM = new Set(["4#part6-async", "4#part7-ajax", "6#module-5", "6#module-6
   "11#suggest", "11#upload", "11#upload-safety", "11#realtime", "11#polling", "11#sse", "11#websocket", "11#deploy"]);
 function nodeHTML(id, title, spec, w, kind, isMain, extra) {
   let r = resolve(spec, w);
-  if (curPage && !spec.startsWith("quiz:")) r = { href: "roadmap/" + curPage + ".html", src: null, tip: "Trang chủ đề mới" };
+  if (curPage && !spec.startsWith("quiz:")) r = { href: "roadmap/" + curPage + ".html" + (!isMain && ANCHOR[title] ? "#" + ANCHOR[title] : ""), src: null, tip: "Trang chủ đề mới" };
   const kindLabel = kind === "ex" ? "BÀI TẬP" : kind === "qz" ? (r.src === "QUIZ" ? "" : "ÔN TẬP") : "";
   const isExam = EXAM.has(w + spec);
   const meta = `<span>T${pad(w)}</span>${r.src ? `<span class="src">${r.src}</span>` : ""}${kindLabel ? `<span class="kind">${kindLabel}</span>` : ""}${isExam ? `<span class="xtag" title="Liên quan đề thi cuối kỳ">THI</span>` : ""}${extra || ""}`;
@@ -528,9 +539,10 @@ draw();
 
 /* ---------- docs by week ---------- */
 const phaseOfWeek = { 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 4, 9: 5, 10: 5, 11: 5 };
+const newPages = (w) => PHASES.flatMap((ph) => ph.topics).filter((t) => t.w === +w && NEWPAGE[t.t]).map((t) => t.t);
 $("#wk").innerHTML = Object.keys(WEEK_NAME).map((w) => `
   <div class="wcard p${phaseOfWeek[w]}"><span class="wn">TUẦN ${pad(w)}</span><b>${esc(WEEK_NAME[w])}</b>
-    <div class="links">${PAGE[w] ? `<a class="btn sm" href="${encodeURI(PAGE[w])}">Trang học</a>` : `<span class="none">Chưa có trang học</span>`}
+    <div class="links">${newPages(w).map((t) => `<a class="btn primary sm" href="roadmap/${NEWPAGE[t]}.html">${esc(t)}</a>`).join("")}${PAGE[w] ? `<a class="btn sm" href="${encodeURI(PAGE[w])}">${w >= 3 && w <= 6 ? "Bản cũ" : "Trang học"}</a>` : newPages(w).length ? "" : `<span class="none">Chưa có trang học</span>`}
     <a class="btn sm" href="${encodeURI(PDF[w])}">Slide PDF</a></div></div>`).join("") +
   `<div class="wcard p5" style="border:2px solid #e0b43a"><span class="wn">CUỐI KỲ</span><b>Ôn tập cuối kỳ: tổng hợp kiến thức + giải đề mẫu</b><div class="links"><a class="btn primary sm" href="OnTap_CuoiKy.html">Trang ôn tập</a><a class="btn sm" href="OnTap_CuoiKy.html#ban-do">Bản đồ đề ↔ bài</a><a class="btn sm" href="DeThiThu_CuoiKy.html">Đề thi thử</a></div></div>` +
   `<div class="wcard p2"><span class="wn">ÔN TẬP</span><b>Quiz 01–04 (Moodle)</b><div class="links">${["01", "02", "03", "04"].map((q) => `<a class="btn sm" href="${QUIZ}#quiz-${q}">Quiz ${q}</a>`).join("")}</div></div>`;

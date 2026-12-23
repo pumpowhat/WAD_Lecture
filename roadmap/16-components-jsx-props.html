@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components, JSX & Props</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.shop{border:2px solid var(--border-strong);border-radius:12px;padding:10px;background:var(--surface);font-size:.86rem}
+.shop [data-c]{border-radius:8px;padding:8px;transition:outline-color .15s;outline:2px dashed transparent;outline-offset:-1px;cursor:pointer}
+.shop [data-c].hit{outline-color:var(--pc);background:var(--pcs)}
+.shop .cols{display:grid;grid-template-columns:90px 1fr;gap:8px;margin:8px 0}
+.shop .prods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctree button{display:block;border:0;background:transparent;font:13px/1.9 var(--mono);white-space:pre;border-radius:6px;padding:0 8px}
+.ctree button.hit{background:var(--pcs);color:var(--pc);font-weight:700}
+#jsxIn{width:100%;min-height:190px;font:12.5px/1.6 var(--mono);background:var(--code-bg);color:var(--code-text);border:0;border-radius:10px;padding:12px}
+.tw{display:flex;flex-wrap:wrap;gap:6px}
+.tw button.on{background:var(--pcs);border-color:var(--pc);color:var(--pc);font-weight:600}
+.tw-stage{display:grid;place-items:center;min-height:170px;background:#e8edf2;border-radius:12px;color:#1f2421}
+</style>
+</head>
+<body class="p4" data-topic="16">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 4 · ReactJS · Tuần 05</div>
+  <h1>Components, JSX &amp; Props</h1>
+  <p class="lead">Chia giao diện thành các khối (<b>component</b>), viết chúng bằng <b>JSX</b>, rồi truyền dữ liệu từ cha xuống con bằng <b>props</b>. Ba thứ này chiếm phần lớn code React bạn viết mỗi ngày.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 05 · tr. 19–39, 45–49</span><span class="chip">9 mục</span><span class="chip">5 thử thách tự chấm</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Nhìn một giao diện và chia được thành cây component.</li>
+    <li>Viết JSX đúng luật, hiển thị có điều kiện và danh sách.</li>
+    <li>Thiết kế props rõ ràng: mặc định, children, callback.</li>
+    <li>Kết hợp Tailwind và tách component thành module.</li>
+  </ol>
+</header>
+
+<section class="sec" id="component" data-title="Component là gì?">
+  <h2>Component là gì?</h2>
+  <p>Component là <b>hàm JavaScript trả về JSX</b>. Tên phải <b>viết hoa chữ đầu</b>, nếu không React hiểu là thẻ HTML thường.</p>
+  <div class="widget">
+    <div class="widget-title">Nhìn giao diện, tìm component</div>
+    <p class="widget-sub">Rê chuột hoặc bấm vào giao diện hay cây bên phải để thấy ranh giới tương ứng.</p>
+    <div class="grid2">
+      <div class="shop" data-c="App">
+        <div data-c="Header"><b>🛍️ MiniShop</b></div>
+        <div class="cols"><div data-c="Sidebar">Laptop<br>Chuột<br>Phím</div>
+          <div data-c="ProductList"><div class="prods"><div data-c="ProductCard" class="card">💻<br><b>Laptop</b><br>15tr</div><div data-c="ProductCard" class="card">🖱️<br><b>Chuột</b><br>350k</div></div></div></div>
+        <div data-c="Footer" class="muted">© MiniShop</div>
+      </div>
+      <div><div class="viz ctree" id="ctree"></div><p id="cNote" class="small"></p></div>
+    </div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Function component</th><th>Class component</th></tr>
+    <tr><td>Cách viết</td><td>Hàm, <code>return</code> JSX</td><td><code>class X extends React.Component</code>, <code>render()</code></td></tr>
+    <tr><td>State, logic phụ</td><td>Hooks</td><td><code>this.state</code>, lifecycle methods</td></tr>
+    <tr><td>Khi nào gặp</td><td><b>Code mới</b></td><td>Code cũ</td></tr>
+  </table></div>
+</section>
+
+<section class="sec" id="jsx" data-title="JSX & các quy tắc">
+  <h2>JSX &amp; các quy tắc</h2>
+  <p>JSX trông giống HTML nhưng thật ra là JavaScript: nó được biên dịch thành lời gọi <code>React.createElement()</code>.</p>
+  <div class="widget">
+    <div class="widget-title">Trình biên dịch JSX</div>
+    <p class="widget-sub">Sửa JSX bên trái, xem JavaScript sinh ra. Thử xóa thẻ đóng để thấy lỗi.</p>
+    <div class="grid2"><textarea id="jsxIn" spellcheck="false" aria-label="JSX"></textarea><div class="out" id="jsxOut" aria-live="polite">Đang tải trình biên dịch…</div></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h4>1. Một phần tử gốc</h4>Nhiều phần tử thì bọc trong <code>&lt;div&gt;</code> hoặc Fragment <code>&lt;&gt;…&lt;/&gt;</code>.</div>
+    <div class="card"><h4>2. camelCase</h4><code>class→className</code>, <code>for→htmlFor</code>, <code>onclick→onClick</code>, <code>tabindex→tabIndex</code>, <code>style={{ backgroundColor: "red" }}</code>. Riêng <code>aria-*</code>, <code>data-*</code> giữ nguyên.</div>
+    <div class="card"><h4>3. <code>{ }</code> chứa biểu thức</h4>Biến, phép toán, gọi hàm, <code>? :</code>. <b>Không</b> viết <code>if</code>, <code>for</code> bên trong. Thẻ rỗng phải đóng: <code>&lt;img /&gt;</code>.</div>
+  </div>
+  <div class="play" data-title="Thử thách 1: đổi đoạn HTML này thành JSX hợp lệ" data-h="330">
+    <textarea data-part="jsx">
+      // Đoạn return đang là HTML thuần, có 5 chỗ sai. Sửa để chạy được.
+      function App() {
+        const name = "Trần Văn A";
+        return (
+          <h2 class="title">Tên: name</h2>
+          <label for="email">Email</label>
+          <input id="email" type="email">
+          <button onclick="console.log('Đã lưu')">Lưu</button>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("h2 có class title và hiện đúng tên từ biến", (t) => t.q("h2.title")?.textContent === "Tên: Trần Văn A");
+      check("label gắn với ô email", (t) => t.q("label")?.htmlFor === "email" && !!t.q("#email"));
+      check('bấm Lưu → in "Đã lưu"', async (t) => { const n = t.logs.length; await t.click(t.btn("Lưu")); return t.logs.slice(n).includes("Đã lưu"); });
+      check("chưa bấm thì chưa in (không gọi hàm ngay khi render)", (t) => t.logs.filter((x) => x === "Đã lưu").length === 1);
+    </textarea>
+    <textarea data-part="sol">
+      function App() {
+        const name = "Trần Văn A";
+        return (
+          <>
+            <h2 className="title">Tên: {name}</h2>
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" />
+            <button onClick={() => console.log("Đã lưu")}>Lưu</button>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="callout bad"><b class="t">Truyền hàm, đừng gọi hàm</b><code>onClick={handleClick}</code> đúng. <code>onClick={handleClick()}</code> chạy ngay lúc render. Cần truyền tham số thì bọc lại: <code>onClick={() =&gt; remove(id)}</code>.</div>
+</section>
+
+<section class="sec" id="dieu-kien-list" data-title="Hiển thị có điều kiện & danh sách">
+  <h2>Hiển thị có điều kiện &amp; danh sách</h2>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="jsx" data-title="Hai nhánh: ba ngôi">
+      {isLoggedIn ? <p>Đã đăng nhập</p> : <p>Chưa đăng nhập</p>}
+    </textarea>
+    <textarea class="code-src" data-lang="jsx" data-title="Một nhánh: &&">
+      {isLoggedIn && <button>Đăng xuất</button>}
+    </textarea>
+  </div>
+  <div class="play" data-title="Bẫy số 0 và vai trò của key: gõ ghi chú vào từng ô rồi bấm Thêm đầu danh sách" data-h="400">
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      function List({ title, items, keyOf }) {
+        return (
+          <div>
+            <h4>{title}</h4>
+            {items.map((it, index) => (
+              <div key={keyOf(it, index)}>
+                {it.name} <input placeholder={"ghi chú cho " + it.name} />
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      export default function App() {
+        const [items, setItems] = useState([{ id: 1, name: "Laptop" }, { id: 2, name: "Chuột" }]);
+        const cart = [];
+        return (
+          <>
+            <button onClick={() => setItems([{ id: Date.now(), name: "MỚI" }, ...items])}>
+              Thêm đầu danh sách
+            </button>
+            <List title="key = index (sai): ghi chú nhảy sang dòng khác" items={items} keyOf={(it, i) => i} />
+            <List title="key = id (đúng)" items={items} keyOf={(it) => it.id} />
+            <hr />
+            Bẫy: {cart.length && <b>Có hàng</b>} ← hiện số 0 <br />
+            Đúng: {cart.length > 0 && <b>Có hàng</b>} ← không hiện gì
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">key trả lời câu hỏi “phần tử này là ai?”</b>React dùng <code>key</code> để nhận ra cùng một phần tử giữa hai lần render. Dùng <b>id ổn định</b> từ dữ liệu. Index chỉ tạm ổn khi danh sách không thêm giữa chừng, không xóa, không sắp xếp. Không dùng <code>Math.random()</code>.</div>
+  <div class="play" data-title="Thử thách 2: danh sách sản phẩm" data-h="350">
+    <textarea data-part="jsx">
+      const products = [
+        { id: "p1", name: "Laptop", price: 1500, stock: 3 },
+        { id: "p2", name: "Chuột", price: 35, stock: 0 },
+        { id: "p3", name: "Bàn phím", price: 90, stock: 8 },
+      ];
+
+      // Mỗi sản phẩm là một <li>: "Laptop - $1500".
+      // stock = 0 thì có thêm <em>Hết hàng</em>.
+      // Danh sách rỗng thì hiện <p>Không có sản phẩm</p> thay cho <ul>.
+      function ProductList({ items }) {
+        return <ul></ul>;
+      }
+
+      function App() {
+        return (
+          <>
+            <ProductList items={products} />
+            <div id="rong"><ProductList items={[]} /></div>
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("có 3 thẻ li, đúng nội dung", (t) => t.qa("li").length === 3 && t.text("li").includes("Laptop - $1500"));
+      check("chỉ Chuột có “Hết hàng”", (t) => t.qa("li em").length === 1 && t.qa("li")[1].textContent.includes("Hết hàng"));
+      check("không lòi số 0 ra màn hình", (t) => t.qa("li")[1].textContent.replace(/\s/g, "") === "Chuột-$35Hếthàng" && !/\$150000|0$/.test(t.qa("li")[0].textContent.replace("$1500", "")));
+      check("danh sách rỗng hiện thông báo, không có ul", (t) => t.text("#rong") === "Không có sản phẩm" && !t.q("#rong ul"));
+      check("không bị cảnh báo thiếu key", (t) => t.qa("li").length > 0 && !t.logs.some((x) => x.includes('unique "key"')));
+    </textarea>
+    <textarea data-part="sol">
+      const products = [
+        { id: "p1", name: "Laptop", price: 1500, stock: 3 },
+        { id: "p2", name: "Chuột", price: 35, stock: 0 },
+        { id: "p3", name: "Bàn phím", price: 90, stock: 8 },
+      ];
+
+      function ProductList({ items }) {
+        if (items.length === 0) return <p>Không có sản phẩm</p>;
+        return (
+          <ul>
+            {items.map((p) => (
+              <li key={p.id}>
+                {p.name} - ${p.price} {p.stock === 0 && <em>Hết hàng</em>}
+              </li>
+            ))}
+          </ul>
+        );
+      }
+
+      function App() {
+        return (
+          <>
+            <ProductList items={products} />
+            <div id="rong"><ProductList items={[]} /></div>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="props" data-title="Props: dữ liệu cha → con">
+  <h2>Props: dữ liệu cha → con</h2>
+  <p>Props giống <b>tham số</b> của hàm: cha quyết định giá trị, con dùng để hiển thị. Một component viết một lần, dùng lại với dữ liệu khác nhau.</p>
+  <div class="play" data-title="Đủ kiểu props: chuỗi, số, boolean, children, giá trị mặc định" data-h="360">
+    <textarea data-part="jsx">
+      // destructuring ngay ở tham số + giá trị mặc định
+      function ProductCard({ name, price, isAvailable = true, children }) {
+        return (
+          <article className="card">
+            <h3>{name}</h3>
+            <p>Giá: {price.toLocaleString("vi-VN")}đ</p>
+            <p>{isAvailable ? "Còn hàng" : "Hết hàng"}</p>
+            {children}
+          </article>
+        );
+      }
+
+      export default function App() {
+        return (
+          <main>
+            <ProductCard name="Laptop Dell" price={15000000} />
+            <ProductCard name="Chuột Logitech" price={350000} isAvailable={false}>
+              <small>Nội dung giữa hai thẻ chính là children</small>
+            </ProductCard>
+          </main>
+        );
+      }
+    </textarea>
+    <textarea data-part="css">
+      main { display: flex; gap: 10px; flex-wrap: wrap; }
+      .card { border: 1px solid #bbb; border-radius: 10px; padding: 0 14px 12px; width: 190px; }
+    </textarea>
+  </div>
+  <ul>
+    <li>Chuỗi dùng nháy: <code>name="Lan"</code>. Mọi thứ khác dùng ngoặc: <code>price={350}</code>, <code>onSave={fn}</code>.</li>
+    <li>Giá trị mặc định chỉ áp dụng khi prop thiếu hoặc là <code>undefined</code>, không áp dụng cho <code>null</code>.</li>
+  </ul>
+</section>
+
+<section class="sec" id="callback-props" data-title="Props chỉ đọc & callback">
+  <h2>Props chỉ đọc &amp; callback</h2>
+  <p>Con <b>không được sửa</b> props. Muốn đổi dữ liệu, con gọi hàm mà cha truyền xuống; cha đổi state, dữ liệu mới lại chảy xuống.</p>
+  <div class="widget"><div class="widget-title">Dữ liệu đi xuống, sự kiện đi lên</div><p class="widget-sub">Theo một lần bấm nút “+” ở component con.</p><div id="simFlow"></div></div>
+  <div class="play" data-title="Thử thách 3: nối con với cha bằng callback" data-h="370">
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      // Con: hiển thị tên, số lượng và hai nút − +
+      function CartItem({ item }) {
+        function handleAdd() {
+          item.qty += 1;              // SAI: sửa thẳng props, giao diện không đổi
+        }
+        return (
+          <li>
+            {item.name}: <b>{item.qty}</b>{" "}
+            <button onClick={handleAdd}>+</button>
+          </li>
+        );
+      }
+
+      export default function App() {
+        const [items, setItems] = useState([
+          { id: 1, name: "Táo", qty: 1 }, { id: 2, name: "Cam", qty: 2 },
+        ]);
+        // TODO: viết hàm đổi số lượng (không cho xuống dưới 0), truyền xuống CartItem
+        return (
+          <>
+            <ul>{items.map((it) => <CartItem key={it.id} item={it} />)}</ul>
+            <p>Tổng: {items.reduce((s, it) => s + it.qty, 0)}</p>
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      const li = (t, i) => t.qa("li")[i];
+      const b = (t, i, c) => [...li(t, i).querySelectorAll("button")].find((x) => x.textContent.trim() === c);
+      check("bấm + ở Táo → Táo: 2, tổng 4", async (t) => { await t.click(b(t, 0, "+")); return li(t, 0).querySelector("b").textContent === "2" && t.text("p") === "Tổng: 4"; });
+      check("có nút − và bấm được ở Cam → 1", async (t) => { const x = b(t, 1, "−") || b(t, 1, "-"); await t.click(x); return li(t, 1).querySelector("b").textContent === "1"; });
+      check("không xuống dưới 0", async (t) => { const x = b(t, 1, "−") || b(t, 1, "-"); if (!x) return false; for (let i = 0; i < 3; i++) await t.click(x); return li(t, 1).querySelector("b").textContent === "0"; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState } from "react";
+
+      function CartItem({ item, onChange }) {
+        return (
+          <li>
+            {item.name}: <b>{item.qty}</b>{" "}
+            <button onClick={() => onChange(item.id, -1)}>−</button>
+            <button onClick={() => onChange(item.id, +1)}>+</button>
+          </li>
+        );
+      }
+
+      export default function App() {
+        const [items, setItems] = useState([
+          { id: 1, name: "Táo", qty: 1 }, { id: 2, name: "Cam", qty: 2 },
+        ]);
+        function changeQty(id, delta) {
+          setItems((prev) => prev.map((it) =>
+            it.id === id ? { ...it, qty: Math.max(0, it.qty + delta) } : it));
+        }
+        return (
+          <>
+            <ul>{items.map((it) => <CartItem key={it.id} item={it} onChange={changeQty} />)}</ul>
+            <p>Tổng: {items.reduce((s, it) => s + it.qty, 0)}</p>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tailwind" data-title="Styling & TailwindCSS">
+  <h2>Styling &amp; TailwindCSS</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Cách</th><th>Điểm mạnh</th><th>Điểm yếu</th></tr>
+    <tr><td>CSS / SASS thường</td><td>Quen thuộc</td><td>Tên class toàn cục, dễ xung đột khi lớn</td></tr>
+    <tr><td>CSS Modules</td><td>Class chỉ có hiệu lực trong component</td><td>Vẫn hai file, viết <code>styles.btn</code></td></tr>
+    <tr><td>CSS-in-JS</td><td>Style theo logic JS</td><td>Có thể tốn chi phí lúc chạy</td></tr>
+    <tr><td>Thư viện component</td><td>Nhanh, có sẵn</td><td>Khó tùy biến sâu, các trang giống nhau</td></tr>
+    <tr><td><b>Tailwind</b> (utility-first)</td><td>Không phải đặt tên, style nằm cạnh JSX, bản build chỉ giữ class đã dùng</td><td>JSX dài; tách thành component để gọn</td></tr>
+  </table></div>
+  <div class="widget">
+    <div class="widget-title">Mỗi class làm đúng một việc</div>
+    <p class="widget-sub">Bật tắt từng class để ghép thành thẻ hoàn chỉnh, xem CSS tương ứng.</p>
+    <div class="tw" id="tw"></div>
+    <div class="grid2" style="margin-top:12px"><div class="tw-stage"><div id="twBox">🐯 Dần</div></div><div class="out" id="twCss"></div></div>
+  </div>
+  <div class="play" data-title="Tailwind thật: responsive mobile-first và Badge theo variant" data-h="380" data-tailwind>
+    <textarea data-part="jsx">
+      function Badge({ label, variant = "default" }) {
+        const styles = {                       // viết trọn tên class để Tailwind tìm thấy
+          default: "bg-gray-100 text-gray-700",
+          success: "bg-green-100 text-green-700",
+          danger: "bg-red-100 text-red-700",
+        };
+        return <span className={`rounded-full px-3 py-1 text-sm ${styles[variant]}`}>{label}</span>;
+      }
+
+      export default function App() {
+        const items = [["Laptop", "success"], ["Chuột", "danger"], ["Phím", "default"]];
+        return (
+          // mặc định 1 cột; từ 24rem 2 cột; từ 48rem (md) 3 cột
+          <div className="grid grid-cols-1 min-[24rem]:grid-cols-2 md:grid-cols-3 gap-4 p-2">
+            {items.map(([name, v]) => (
+              <div key={name} className="p-4 rounded-xl shadow-md bg-white hover:shadow-xl transition">
+                <h3 className="text-lg font-bold mb-2">{name}</h3>
+                <Badge label={v} variant={v} />
+              </div>
+            ))}
+          </div>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="callout bad"><b class="t">Đừng ghép tên class từ mảnh</b><code>{`bg-${color}-100`}</code> không hoạt động khi build, vì Tailwind quét mã nguồn để tìm <b>tên class trọn vẹn</b>. Dùng bảng tra như <code>styles</code> ở trên.</div>
+  <textarea class="code-src" data-lang="js" data-title="Cài vào dự án Vite: npm install tailwindcss @tailwindcss/vite">
+    // vite.config.js
+    import { defineConfig } from "vite";
+    import react from "@vitejs/plugin-react";
+    import tailwindcss from "@tailwindcss/vite";
+    export default defineConfig({ plugins: [react(), tailwindcss()] });
+
+    // index.css chỉ cần một dòng:  @import "tailwindcss";
+  </textarea>
+</section>
+
+<section class="sec" id="module-hoa" data-title="Module hóa & tái sử dụng">
+  <h2>Module hóa &amp; tái sử dụng</h2>
+  <p>Tách một phần UI thành component khi nó <b>lặp lại</b>, <b>quá dài</b>, có <b>trách nhiệm riêng</b> và đặt được tên rõ ràng.</p>
+  <div class="grid2">
+    <div class="card"><h4>Presentational</h4>Chỉ nhận props và hiển thị: <code>ProductCard</code>, <code>Button</code>, <code>Badge</code>.</div>
+    <div class="card"><h4>Container</h4>Giữ dữ liệu, state, logic: <code>ProductPage</code>, <code>UserListContainer</code>.</div>
+  </div>
+  <textarea class="code-src" data-lang="text" data-title="Cấu trúc gợi ý (slide 48)">
+    src/
+    ├── assets/       ảnh, icon, font
+    ├── components/   dùng chung: Button.jsx, Card.jsx, Badge.jsx
+    ├── features/     theo nghiệp vụ
+    │   └── products/ ProductPage.jsx, ProductList.jsx, ProductCard.jsx
+    ├── hooks/        custom hook
+    ├── utils/        hàm tiện ích
+    ├── App.jsx
+    └── main.jsx
+  </textarea>
+  <div class="play" data-title="Thử thách 4: tách trang lặp code thành component" data-h="390">
+    <textarea data-part="jsx">
+      // Tách <article> lặp lại thành ProductCard nhận name, price, onDetail.
+      // Trang chỉ còn: dữ liệu + map.
+      export default function App() {
+        return (
+          <div>
+            <h1>Sản phẩm</h1>
+            <article>
+              <h2>Laptop Dell</h2>
+              <p>15.000.000đ</p>
+              <button onClick={() => console.log("Laptop Dell")}>Chi tiết</button>
+            </article>
+            <article>
+              <h2>Chuột Logitech</h2>
+              <p>350.000đ</p>
+              <button onClick={() => console.log("Chuột Logitech")}>Chi tiết</button>
+            </article>
+          </div>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("có component ProductCard", () => typeof ProductCard === "function");
+      check("ProductCard hiển thị theo props", async (t) => {
+        const box = document.createElement("div"); document.body.append(box);
+        ReactDOM.createRoot(box).render(React.createElement(ProductCard, { name: "Tai nghe", price: "99đ", onDetail: () => { box.dataset.hit = 1; } }));
+        await t.wait(80);
+        const ok = box.querySelector("article h2").textContent === "Tai nghe" && box.textContent.includes("99đ");
+        box.querySelector("button").click(); const hit = box.dataset.hit === "1"; box.remove(); return ok && hit;
+      });
+      check("trang vẫn có đủ 2 sản phẩm", (t) => t.qa("#root article").length === 2 && t.text("#root").includes("Chuột Logitech"));
+      check("App dùng map, không còn viết lặp", () => /\.map\(/.test(App.toString()));
+    </textarea>
+    <textarea data-part="sol">
+      function ProductCard({ name, price, onDetail }) {
+        return (
+          <article>
+            <h2>{name}</h2>
+            <p>{price}</p>
+            <button onClick={onDetail}>Chi tiết</button>
+          </article>
+        );
+      }
+
+      const products = [
+        { id: 1, name: "Laptop Dell", price: "15.000.000đ" },
+        { id: 2, name: "Chuột Logitech", price: "350.000đ" },
+      ];
+
+      export default function App() {
+        return (
+          <div>
+            <h1>Sản phẩm</h1>
+            {products.map((p) => (
+              <ProductCard key={p.id} name={p.name} price={p.price}
+                onDetail={() => console.log(p.name)} />
+            ))}
+          </div>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="bat-loi" data-title="Luyện bắt lỗi" data-kind="ex">
+  <h2>Luyện bắt lỗi</h2>
+  <div class="play" data-title="Thử thách 5: bốn lỗi kinh điển trong một file" data-h="330">
+    <textarea data-part="jsx">
+      // Mong muốn: hiện "Xin chào An", hai môn học, và bấm nút mới in "Đã bấm"
+      function welcome({ name }) {
+        return <h1>Xin chào {name}</h1>;
+      }
+
+      function App() {
+        const courses = ["React", "Node"];
+        return (
+          <div class="box">
+            <welcome name="An" />
+            <ul>{courses.map((c) => { <li>{c}</li> })}</ul>
+            <button onClick={console.log("Đã bấm")}>Bấm tôi</button>
+          </div>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("hiện h1 “Xin chào An”", (t) => t.q("h1")?.textContent === "Xin chào An");
+      check("hiện 2 môn học", (t) => t.qa("li").length === 2);
+      check("div có class box, không bị cảnh báo", (t) => !!t.q("div.box") && !t.logs.some((x) => x.includes("className")));
+      check("chỉ in khi bấm", async (t) => { const c = () => t.logs.filter((x) => x === "Đã bấm").length; if (c() !== 0) return false; await t.click("button"); return c() === 1; });
+    </textarea>
+    <textarea data-part="sol">
+      function Welcome({ name }) {                       // 1. viết hoa chữ đầu
+        return <h1>Xin chào {name}</h1>;
+      }
+
+      function App() {
+        const courses = ["React", "Node"];
+        return (
+          <div className="box">                          {/* 2. className */}
+            <Welcome name="An" />
+            <ul>{courses.map((c) => <li key={c}>{c}</li>)}</ul> {/* 3. thiếu return + key */}
+            <button onClick={() => console.log("Đã bấm")}>Bấm tôi</button> {/* 4. truyền hàm */}
+          </div>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>&lt;header /&gt;</code> khác <code>&lt;Header /&gt;</code> thế nào?","o":["Không khác","Chữ thường là thẻ HTML, chữ hoa là component","Chữ hoa chạy nhanh hơn","Chữ hoa là class component"],"a":1,"why":"React dựa vào chữ cái đầu để phân biệt."},
+    {"q":"JSX được biên dịch thành?","o":["Chuỗi HTML","Lời gọi React.createElement (hoặc jsx())","CSS","JSON"],"a":1,"why":"Kết quả là object mô tả giao diện, không phải chuỗi HTML."},
+    {"q":"<code>{list.length && &lt;List /&gt;}</code> khi list rỗng hiện gì?","o":["Không gì cả","Số 0","false","Lỗi"],"a":1,"why":"0 && … trả về 0, và React hiển thị số 0. Dùng list.length > 0."},
+    {"q":"Key tốt nhất cho danh sách sản phẩm?","o":["index","Math.random()","product.id","Tên màu"],"a":2,"why":"id ổn định và duy nhất."},
+    {"q":"Con muốn xóa một phần tử trong mảng của cha. Cách đúng?","o":["Con sửa props.items","Cha truyền onDelete, con gọi onDelete(id)","Con dùng document.querySelector","Không làm được"],"a":1,"why":"Dữ liệu đi xuống, sự kiện đi lên."},
+    {"q":"<code>children</code> là gì?","o":["Danh sách component con đã khai báo","Nội dung nằm giữa thẻ mở và thẻ đóng của component","Một hook","Số lượng con"],"a":1,"why":"&lt;Card&gt;nội dung&lt;/Card&gt; → children là nội dung."},
+    {"q":"<code>md:grid-cols-2</code> trong Tailwind nghĩa là?","o":["2 cột trên mọi màn hình","2 cột từ breakpoint md trở lên","2 cột chỉ ở đúng md","2 cột từ md trở xuống"],"a":1,"why":"Mobile-first: class không tiền tố là mặc định, tiền tố áp dụng từ breakpoint đó trở lên."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl, sim, compileJSX } = T;
+/* component map */
+const CT = [["App", 0, "Gốc của cây, ghép các vùng lớn."], ["Header", 1, "Thanh đầu trang."], ["Sidebar", 1, "Danh mục sản phẩm."], ["ProductList", 1, "Nhận mảng sản phẩm, dùng map tạo các ProductCard."], ["ProductCard", 2, "Một sản phẩm. Viết một lần, dùng 2 lần với props khác nhau."], ["Footer", 1, "Thông tin cuối trang."]];
+$("#ctree").innerHTML = CT.map(([n, d], i) => `<button type="button" data-n="${n}">${"   ".repeat(d)}${d ? "└ " : ""}${n}</button>`).join("");
+const mark = (n) => { $$(".shop[data-c], .shop [data-c]").forEach((e) => e.classList.toggle("hit", e.dataset.c === n)); $$("#ctree button").forEach((b) => b.classList.toggle("hit", b.dataset.n === n)); $("#cNote").innerHTML = `<code>&lt;${n} /&gt;</code>: ${CT.find((c) => c[0] === n)[2]}`; };
+const shop = $(".shop");
+["mouseover", "click"].forEach((ev) => { shop.addEventListener(ev, (e) => mark(e.target.closest("[data-c]").dataset.c)); $("#ctree").addEventListener(ev, (e) => { const b = e.target.closest("button"); if (b) mark(b.dataset.n); }); });
+mark("ProductCard");
+
+/* live JSX compiler, loaded when scrolled near */
+const jin = $("#jsxIn"), jout = $("#jsxOut");
+jin.value = 'const user = { name: "An" };\n\nconst el = (\n  <div className="card">\n    <h2>Xin chào {user.name}</h2>\n    <Welcome level={3} />\n  </div>\n);';
+let jt = 0;
+const jrun = async () => { try { jout.textContent = await compileJSX(jin.value); } catch (e) { jout.textContent = "Lỗi: " + e.message.replace(/^unknown: /, ""); } };
+jin.addEventListener("input", () => { clearTimeout(jt); jt = setTimeout(jrun, 300); });
+const jo = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { jo.disconnect(); jrun(); } }, { rootMargin: "300px" }); jo.observe(jin);
+
+sim("#simFlow", [{ name: "", lang: "jsx", code: ["function App() {", "  const [count, setCount] = useState(0);", "  return (", "    <Counter value={count}", "      onAdd={() => setCount(count + 1)} />", "  );", "}", "", "function Counter({ value, onAdd }) {", "  return <button onClick={onAdd}>{value} +</button>;", "}"],
+  panels: [["app", "App (cha) giữ state"], ["pr", "Props truyền xuống"], ["ui", "Màn hình"]], steps: [
+    { l: [2, 4], n: "Cha giữ count = 0 và truyền xuống qua prop <code>value</code>.", p: { app: ["count = 0"], pr: ["value: 0", "onAdd: ƒ"], ui: ["[ 0 + ]"] } },
+    { l: 10, n: "Người dùng bấm nút. Con không tự đổi value, chỉ gọi <code>onAdd()</code>.", p: { pr: ["value: 0", ["onAdd() ↑", "pc"]] } },
+    { l: 5, n: "Hàm này nằm ở cha, nên chính cha đổi state của mình.", p: { app: [["setCount(1)", "pc"]] } },
+    { l: [2, 4], n: "Cha render lại, truyền value mới xuống.", p: { app: [["count = 1", "ok"]], pr: [["value: 1 ↓", "ok"], "onAdd: ƒ"] } },
+    { l: 10, n: "Con hiển thị giá trị mới. Dữ liệu luôn có <b>một nguồn duy nhất</b> là cha.", p: { ui: [["[ 1 + ]", "ok"]] } }] }]);
+
+/* tailwind toggles (own CSS so it works offline) */
+const TW = [["p-4", "padding:1rem"], ["rounded-xl", "border-radius:.75rem"], ["bg-white", "background-color:#fff"], ["shadow-md", "box-shadow:0 4px 6px -1px #0003"], ["text-lg", "font-size:1.125rem"], ["font-bold", "font-weight:700"], ["text-red-700", "color:#b91c1c"], ["border", "border:1px solid"], ["rotate-3", "rotate:3deg"]];
+const twOn = new Set(["p-4", "bg-white"]);
+function twDraw() {
+  $("#tw").innerHTML = TW.map(([c]) => `<button class="btn sm mono${twOn.has(c) ? " on" : ""}" type="button" aria-pressed="${twOn.has(c)}">${c}</button>`).join("");
+  const a = TW.filter(([c]) => twOn.has(c));
+  $("#twBox").style.cssText = a.map((x) => x[1]).join(";");
+  $("#twCss").textContent = `<div className="${a.map((x) => x[0]).join(" ")}">\n\n/* tương đương CSS */\n` + a.map(([c, v]) => `.${c} { ${v.replace(":", ": ")}; }`).join("\n");
+}
+$("#tw").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const c = b.textContent; twOn.has(c) ? twOn.delete(c) : twOn.add(c); twDraw(); });
+twDraw();
+})();
+</script>
+</body>
+</html>

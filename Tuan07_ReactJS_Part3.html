@@ -546,8 +546,8 @@ svg .lc-edge.on { stroke: var(--primary); stroke-width: 3.5; }
 
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
     <ul>
-      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part1-intro">Hạn chế của thao tác DOM thủ công &amp; UI = f(data)</a>: React đã cho ta “dữ liệu quyết định giao diện”. Flux đi tiếp một bước: quy định <b>dữ liệu được phép thay đổi theo đường nào</b>.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-1">Declarative UI</a>: trong React, dữ liệu vốn đã chảy một chiều <b>cha → con qua props</b>; con muốn đổi dữ liệu phải gọi callback của cha. Flux mở rộng nguyên tắc này cho dữ liệu dùng chung <b>toàn ứng dụng</b>.</li>
+      <li><span class="wk w5">T05</span> <a href="roadmap/15-tu-duy-react-vite.html#ui-f-data">Hạn chế của thao tác DOM thủ công &amp; UI = f(data)</a>: React đã cho ta “dữ liệu quyết định giao diện”. Flux đi tiếp một bước: quy định <b>dữ liệu được phép thay đổi theo đường nào</b>.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/15-tu-duy-react-vite.html#ui-f-data">Declarative UI</a>: trong React, dữ liệu vốn đã chảy một chiều <b>cha → con qua props</b>; con muốn đổi dữ liệu phải gọi callback của cha. Flux mở rộng nguyên tắc này cho dữ liệu dùng chung <b>toàn ứng dụng</b>.</li>
     </ul></div>
 
   <h3 id="flux-la-gi">1.2 Flux là gì? Kiến trúc, không phải thư viện <span class="slide-ref">Slide 4</span></h3>
@@ -775,9 +775,9 @@ items = items.filter((i) => i.productId !== 'p1');
   </div>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
     <ul>
-      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part6-state">3 quy tắc vàng của useState &amp; Tính bất biến</a>: <code>setItems(items)</code> sau khi <code>push</code> cũng không re-render — <b>cùng một lý do</b> <code>Object.is</code> như ở đây.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-4">Lỗi mutation biến toàn cục &amp; xử lý Date/random</a>: “cập nhật thuần” chính là khái niệm pure function đã học, áp dụng cho store.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">Hàm cleanup của useEffect</a>: <code>subscribe</code> trả về hàm hủy đúng như cleanup — <code>useSyncExternalStore</code> tự gọi hộ bạn, nên không bao giờ quên hủy đăng ký.</li>
+      <li><span class="wk w5">T05</span> <a href="roadmap/17-usestate.html#bat-bien">3 quy tắc vàng của useState &amp; Tính bất biến</a>: <code>setItems(items)</code> sau khi <code>push</code> cũng không re-render — <b>cùng một lý do</b> <code>Object.is</code> như ở đây.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/18-vong-doi-render.html#pure">Lỗi mutation biến toàn cục &amp; xử lý Date/random</a>: “cập nhật thuần” chính là khái niệm pure function đã học, áp dụng cho store.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#cleanup">Hàm cleanup của useEffect</a>: <code>subscribe</code> trả về hàm hủy đúng như cleanup — <code>useSyncExternalStore</code> tự gọi hộ bạn, nên không bao giờ quên hủy đăng ký.</li>
     </ul></div>
   <p><b>Cập nhật thuần</b> (pure update): state mới chỉ phụ thuộc <i>state cũ + action</i>. Không gọi API, không dùng <code>Date.now()</code>, <code>Math.random()</code> trong đó — vì chúng làm kết quả thay đổi mỗi lần chạy.</p>
 
@@ -807,7 +807,7 @@ items = items.filter((i) => i.productId !== 'p1');
     <tr><td>View</td><td>React component</td></tr>
   </table></div>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
-    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">useReducer &amp; useRef: Khi nào nên dùng?</a> — tuần trước bạn mới biết <code>useReducer</code> là “useState cho logic phức tạp”. Tuần này bạn hiểu <b>vì sao</b> nó có dạng <code>(state, action)</code>: nó là Store của Flux thu nhỏ. Mục <a href="#usereducer">③</a> sẽ đi sâu.</div>
+    <span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#ref-reducer">useReducer &amp; useRef: Khi nào nên dùng?</a> — tuần trước bạn mới biết <code>useReducer</code> là “useState cho logic phức tạp”. Tuần này bạn hiểu <b>vì sao</b> nó có dạng <code>(state, action)</code>: nó là Store của Flux thu nhỏ. Mục <a href="#usereducer">③</a> sẽ đi sâu.</div>
   <div class="callout warn"><b>Nhiều Store và quan hệ phụ thuộc</b>
     Flux truyền thống điều phối thứ tự giữa các store bằng <code>waitFor</code>. Nhưng: quá nhiều store phụ thuộc làm quan hệ khó quan sát; store mất tính độc lập; state bị chia nhỏ quá mức; một action tác động tới quá nhiều miền.</div>
 
@@ -926,8 +926,8 @@ items = items.filter((i) => i.productId !== 'p1');
   </div>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
     <ul>
-      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part4-props">Props, prop đặc biệt <code>children</code> &amp; truyền callback</a>: props là “kênh duy nhất” bạn biết đến giờ. Context là kênh thứ hai, dành cho dữ liệu dùng rộng.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">Composition thay kế thừa</a>: trước khi dùng Context, thử truyền sẵn component đã có dữ liệu qua <code>children</code> — ví dụ <code>&lt;Layout header={&lt;UserMenu user={user}/&gt;}&gt;</code> thì <code>Layout</code> không cần biết <code>user</code>.</li>
+      <li><span class="wk w5">T05</span> <a href="roadmap/16-components-jsx-props.html#props">Props, prop đặc biệt <code>children</code> &amp; truyền callback</a>: props là “kênh duy nhất” bạn biết đến giờ. Context là kênh thứ hai, dành cho dữ liệu dùng rộng.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#custom-hook">Composition thay kế thừa</a>: trước khi dùng Context, thử truyền sẵn component đã có dữ liệu qua <code>children</code> — ví dụ <code>&lt;Layout header={&lt;UserMenu user={user}/&gt;}&gt;</code> thì <code>Layout</code> không cần biết <code>user</code>.</li>
     </ul></div>
   <div class="callout"><b>Lưu ý</b> Truyền props qua 1–2 tầng vẫn ổn. Hãy thử <b>composition</b> (truyền component qua <code>children</code>) trước khi dùng Context.</div>
 
@@ -1022,7 +1022,7 @@ export function useAuth() {
 }
 </script>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
-    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">Tự xây dựng Custom Hook</a> (vd <code>useLocalStorage</code>, <code>useUsers</code>): <code>useAuth</code> cũng chỉ là một custom hook — tên bắt đầu bằng <code>use</code>, bên trong gọi hook khác (<code>useContext</code>), và tuân thủ <b>Rules of Hooks</b>.</div>
+    <span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#custom-hook">Tự xây dựng Custom Hook</a> (vd <code>useLocalStorage</code>, <code>useUsers</code>): <code>useAuth</code> cũng chỉ là một custom hook — tên bắt đầu bằng <code>use</code>, bên trong gọi hook khác (<code>useContext</code>), và tuân thủ <b>Rules of Hooks</b>.</div>
   <div class="grid4">
     <div class="card"><b>Đóng gói</b><br>Chỉ lộ <code>AuthProvider</code>, <code>useAuth</code>.</div>
     <div class="card"><b>API rõ ràng</b><br>Không lộ cách lưu state.</div>
@@ -1084,8 +1084,8 @@ function CartProvider({ children }) {
 
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
     <ul>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-1">Component identity &amp; 4 nguyên nhân gây re-render</a>: state đổi, cha re-render, <b>context đổi</b>, key đổi. Mục này giải thích kỹ nguyên nhân thứ ba.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">memo, useMemo, useCallback</a>: <code>{ items, setItems }</code> viết trong JSX giống hệt việc truyền object literal vào component đã <code>memo</code> — identity mới mỗi lần render. Cách chữa cũng giống: <code>useMemo</code>.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/18-vong-doi-render.html#re-render">Component identity &amp; 4 nguyên nhân gây re-render</a>: state đổi, cha re-render, <b>context đổi</b>, key đổi. Mục này giải thích kỹ nguyên nhân thứ ba.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#memo">memo, useMemo, useCallback</a>: <code>{ items, setItems }</code> viết trong JSX giống hệt việc truyền object literal vào component đã <code>memo</code> — identity mới mỗi lần render. Cách chữa cũng giống: <code>useMemo</code>.</li>
     </ul></div>
   <div class="demo" id="rrDemo">
     <h4>Mô phỏng: component nào re-render khi bấm “Thêm vào giỏ”?</h4>
@@ -1166,7 +1166,7 @@ function PriceTag({ price }) {
 }
 </script>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
-    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">Hai quy tắc vàng của Hooks</a>: “chỉ gọi Hook ở cấp cao nhất, không trong if/vòng lặp”. <code>use</code> là <b>ngoại lệ duy nhất</b> được gọi trong <code>if</code> hay sau <code>return</code> sớm — nhưng vẫn phải gọi trong lúc render.</div>
+    <span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#quy-tac">Hai quy tắc vàng của Hooks</a>: “chỉ gọi Hook ở cấp cao nhất, không trong if/vòng lặp”. <code>use</code> là <b>ngoại lệ duy nhất</b> được gọi trong <code>if</code> hay sau <code>return</code> sớm — nhưng vẫn phải gọi trong lúc render.</div>
   <ul>
     <li><code>use</code> vẫn chỉ gọi <b>khi render</b> (không gọi trong <code>onClick</code>). Cơ chế re-render không đổi.</li>
     <li><code>&lt;Context.Provider&gt;</code> vẫn chạy; React sẽ deprecate trong tương lai, có codemod chuyển đổi.</li>
@@ -1252,7 +1252,7 @@ function ProductList() {
   </div>
 
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
-    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">6.5 Công thức fetch dữ liệu chuẩn (loading · error · data)</a>: công thức đó dùng 3 <code>useState</code> riêng — vẫn chạy tốt nếu bạn cẩn thận đặt lại cả 3 ở mỗi nhánh. Ở đây ta thấy nó dễ hỏng thế nào khi quên một dòng, và <code>useReducer</code> chữa tận gốc ra sao.</div>
+    <span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#race">6.5 Công thức fetch dữ liệu chuẩn (loading · error · data)</a>: công thức đó dùng 3 <code>useState</code> riêng — vẫn chạy tốt nếu bạn cẩn thận đặt lại cả 3 ở mỗi nhánh. Ở đây ta thấy nó dễ hỏng thế nào khi quên một dòng, và <code>useReducer</code> chữa tận gốc ra sao.</div>
 
   <h3 id="red-la-gi">3.2 Reducer là gì? Hàm thuần (state, action) → state mới <span class="slide-ref">Slide 23</span></h3>
   <p>Tên “reducer” đến từ <code>Array.prototype.reduce</code>. Hàm reduce “gộp” một danh sách thành một giá trị bằng cách lặp lại: <code>(tích lũy, phần tử) → tích lũy mới</code>.</p>
@@ -1279,8 +1279,8 @@ actions.reduce(counterReducer, { count: 0 });  // { count: 1 }
 
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
     <ul>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-4">Pure function trong React</a>: component phải thuần với props/state; reducer phải thuần với state/action. Cùng một luật.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">useReducer &amp; useRef</a>: đã giới thiệu cú pháp; tuần này thêm thiết kế action, state enum, bất biến lồng sâu, lazy init, test và kết hợp Context.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/18-vong-doi-render.html#pure">Pure function trong React</a>: component phải thuần với props/state; reducer phải thuần với state/action. Cùng một luật.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#ref-reducer">useReducer &amp; useRef</a>: đã giới thiệu cú pháp; tuần này thêm thiết kế action, state enum, bất biến lồng sâu, lazy init, test và kết hợp Context.</li>
     </ul></div>
   <div class="demo" id="counterDemo">
     <h4>Reducer playground: mỗi nút = một action</h4>
@@ -1314,7 +1314,7 @@ dispatch({ type: 'incremented', payload: { step: 1 } });
   </table></div>
 
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
-    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-2">Automatic batching &amp; hàng đợi cập nhật</a>: <code>dispatch</code> hoạt động y như <code>setState</code> — chỉ xếp action vào hàng đợi; React gộp lại và áp dụng ở render kế tiếp. Vì vậy <code>console.log(state)</code> ngay sau <code>dispatch</code> vẫn in giá trị cũ.</div>
+    <span class="wk w6">T06</span> <a href="roadmap/17-usestate.html#snapshot">Automatic batching &amp; hàng đợi cập nhật</a>: <code>dispatch</code> hoạt động y như <code>setState</code> — chỉ xếp action vào hàng đợi; React gộp lại và áp dụng ở render kế tiếp. Vì vậy <code>console.log(state)</code> ngay sau <code>dispatch</code> vẫn in giá trị cũ.</div>
 
   <h3 id="red-thiet-ke">3.3 Thiết kế action và state <span class="slide-ref">Slide 24</span></h3>
   <div class="grid2">
@@ -1417,7 +1417,7 @@ const initialState = {
   </figure>
   <div class="callout bad"><b>Nếu mutate rồi return state?</b> <code>Object.is(cũ, mới)</code> bằng nhau → React <b>bỏ qua render</b>. Hơn nữa, Strict Mode gọi reducer 2 lần (để phát hiện code không thuần) → <code>push</code> sẽ thêm <b>đôi</b> phần tử.</div>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
-    <span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-4">React.StrictMode: kính hiển vi phát hiện bug sớm</a>: StrictMode cố ý gọi component (và reducer) hai lần trong môi trường dev. Code thuần thì gọi mấy lần cũng ra cùng kết quả; code mutate sẽ lộ lỗi ngay.</div>
+    <span class="wk w6">T06</span> <a href="roadmap/18-vong-doi-render.html#strict-mode">React.StrictMode: kính hiển vi phát hiện bug sớm</a>: StrictMode cố ý gọi component (và reducer) hai lần trong môi trường dev. Code thuần thì gọi mấy lần cũng ra cùng kết quả; code mutate sẽ lộ lỗi ngay.</div>
   <p>Mẹo: thư viện <b>Immer</b> (<code>useImmerReducer</code>) cho phép viết code kiểu “sửa bản nháp”, kết quả vẫn bất biến.</p>
 
   <h4>Ví dụ: cartReducer hoàn chỉnh</h4>
@@ -1509,8 +1509,8 @@ useEffect(() => {
 
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
     <ul>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">6.7 Logic nên đặt ở đâu? &amp; 6.8 Tự lưu state vào localStorage bằng effect</a>: đúng mẫu effect ở trên — bạn sẽ dùng lại để lưu phiên đăng nhập trong bài tập.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-1">Prop key &amp; component identity</a>: đổi <code>key</code> = React coi là component khác → hủy state cũ. Đó là lý do <code>&lt;Cart key={userId}/&gt;</code> reset được giỏ.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#custom-hook">6.7 Logic nên đặt ở đâu? &amp; 6.8 Tự lưu state vào localStorage bằng effect</a>: đúng mẫu effect ở trên — bạn sẽ dùng lại để lưu phiên đăng nhập trong bài tập.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/18-vong-doi-render.html#identity">Prop key &amp; component identity</a>: đổi <code>key</code> = React coi là component khác → hủy state cũ. Đó là lý do <code>&lt;Cart key={userId}/&gt;</code> reset được giỏ.</li>
     </ul></div>
 
   <h3 id="red-fetch-test">3.6 Ví dụ tải dữ liệu với máy trạng thái · Kiểm thử reducer <span class="slide-ref">Slide 27</span></h3>
@@ -1654,7 +1654,7 @@ function AddToCartButton({ productId }) {
   </div>
   <p><b>UI Library</b> là bộ sưu tập các component đã được code và tạo kiểu sẵn. Mục tiêu: <b>tăng tốc độ</b> phát triển, <b>giải quyết A11y</b>, <b>đảm bảo nhất quán</b>.</p>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
-    <span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part5-tailwind">Bốn giải pháp styling &amp; TailwindCSS</a>: bạn đã tự dựng card, navbar bằng class Tailwind. Thử nghĩ: tự làm một <b>dropdown</b> đúng chuẩn (đóng khi bấm ra ngoài, di chuyển bằng phím mũi tên, Esc để đóng, đọc được bằng screen reader) sẽ tốn bao nhiêu dòng? Đó là lý do cần UI library.</div>
+    <span class="wk w5">T05</span> <a href="roadmap/16-components-jsx-props.html#tailwind">Bốn giải pháp styling &amp; TailwindCSS</a>: bạn đã tự dựng card, navbar bằng class Tailwind. Thử nghĩ: tự làm một <b>dropdown</b> đúng chuẩn (đóng khi bấm ra ngoài, di chuyển bằng phím mũi tên, Esc để đóng, đọc được bằng screen reader) sẽ tốn bao nhiêu dòng? Đó là lý do cần UI library.</div>
 
   <h3 id="ui-3-cach">4.2 Ba cách tiếp cận: đóng gói, headless, open code <span class="slide-ref">Slide 31</span></h3>
   <figure class="diagram">
@@ -1915,8 +1915,8 @@ const inputRef = useRef(null);
   <div class="callout warn">Không chuyển uncontrolled → controlled giữa chừng: khởi tạo <code>useState("")</code>, <b>không</b> <code>useState()</code> (undefined).</div>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước</span>
     <ul>
-      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part6-state">State &amp; useState</a>: mọi input bạn làm đến giờ đều là <b>controlled</b>.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-3">useRef</a>: giữ giá trị qua các lần render mà <b>không gây re-render</b> — đó là chìa khóa của uncontrolled input và của react-hook-form.</li>
+      <li><span class="wk w5">T05</span> <a href="roadmap/17-usestate.html">State &amp; useState</a>: mọi input bạn làm đến giờ đều là <b>controlled</b>.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#ref-reducer">useRef</a>: giữ giá trị qua các lần render mà <b>không gây re-render</b> — đó là chìa khóa của uncontrolled input và của react-hook-form.</li>
     </ul></div>
   <div class="demo" id="ctrlDemo">
     <h4>Gõ thử và so sánh số lần render</h4>
@@ -2317,10 +2317,10 @@ async function onSubmit(values) {
   </table></div>
   <div class="recall"><span class="rh">🔗 Liên hệ tuần trước — bạn đã làm được một nửa bài này rồi!</span>
     <ul>
-      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#ex3-fakestore">Bài tập 3 FakeStore</a>: <code>ProductCard</code>, grid sản phẩm, sidebar, dữ liệu dạng FakeStore — dùng lại gần như nguyên vẹn (đổi sang Card của shadcn).</li>
-      <li><span class="wk w5">T05</span> <a href="Tuan05_ReactJS_Part1.html#part7-modular">Module hóa &amp; cấu trúc thư mục chuẩn</a>: áp dụng cho cây thư mục ở 6.3.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-6">Bài ReqRes User Directory</a>: component <code>Pagination({ currentPage, totalPages, onPageChange })</code> và custom hook <code>useUsers(page)</code> → đổi thành <code>useProducts()</code> + cắt trang ở client.</li>
-      <li><span class="wk w6">T06</span> <a href="Tuan06_ReactJS_Part2.html#module-5">6.6 Race condition &amp; 6.8 localStorage</a>: cờ <code>ignore</code> trong effect tải sản phẩm; lưu phiên đăng nhập.</li>
+      <li><span class="wk w5">T05</span> <a href="roadmap/17-usestate.html#bt-fakestore">Bài tập 3 FakeStore</a>: <code>ProductCard</code>, grid sản phẩm, sidebar, dữ liệu dạng FakeStore — dùng lại gần như nguyên vẹn (đổi sang Card của shadcn).</li>
+      <li><span class="wk w5">T05</span> <a href="roadmap/16-components-jsx-props.html#module-hoa">Module hóa &amp; cấu trúc thư mục chuẩn</a>: áp dụng cho cây thư mục ở 6.3.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#bt-reqres">Bài ReqRes User Directory</a>: component <code>Pagination({ currentPage, totalPages, onPageChange })</code> và custom hook <code>useUsers(page)</code> → đổi thành <code>useProducts()</code> + cắt trang ở client.</li>
+      <li><span class="wk w6">T06</span> <a href="roadmap/19-hooks-useeffect.html#race">6.6 Race condition &amp; 6.8 localStorage</a>: cờ <code>ignore</code> trong effect tải sản phẩm; lưu phiên đăng nhập.</li>
     </ul></div>
 
   <h3 id="bt-kien-truc">6.3 Kiến trúc &amp; cấu trúc thư mục</h3>
@@ -3185,7 +3185,7 @@ export default function ProductsPage() {
 </section>
 
 <p style="text-align:center;color:var(--muted);font-size:.85rem;margin-top:60px">Tuần 07 · ReactJS (part 3) — Phát triển ứng dụng web · Nội dung bám theo slide của môn học.<br>
-<a href="Tuan06_ReactJS_Part2.html">← Tuần 06: ReactJS part 2</a></p>
+<a href="roadmap/19-hooks-useeffect.html">← Tuần 06: ReactJS part 2</a></p>
 
 </main>
 </div>

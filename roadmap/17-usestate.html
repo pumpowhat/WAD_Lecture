@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State với useState</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lift{display:grid;gap:8px;justify-items:center}
+.lift .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lift button{font:600 12.5px var(--mono);border:1.5px solid var(--border-strong);border-radius:9px;background:var(--surface);padding:6px 12px}
+.lift button.need{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.lift button.home{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+</style>
+</head>
+<body class="p4" data-topic="17">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 4 · ReactJS · Tuần 05</div>
+  <h1>State với useState</h1>
+  <p class="lead"><b>State</b> là bộ nhớ của component. Đổi state thì React vẽ lại giao diện. Nghe đơn giản, nhưng ba điều dưới đây gây phần lớn lỗi cho người mới: state là <b>ảnh chụp</b>, cập nhật được <b>xếp hàng</b>, và phải <b>bất biến</b>.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 05 · tr. 40–44, 50–52</span><span class="chip">9 mục</span><span class="chip">3 bài tập lớn chạy trực tiếp</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Giải thích vì sao biến thường không làm UI đổi.</li>
+    <li>Dự đoán đúng kết quả khi gọi setState nhiều lần.</li>
+    <li>Cập nhật object, mảng mà không sửa trực tiếp.</li>
+    <li>Chọn đúng nơi đặt state và làm được 3 bài tập Tuần 05.</li>
+  </ol>
+</header>
+
+<section class="sec" id="vi-sao" data-title="Vì sao cần state?">
+  <h2>Vì sao cần state?</h2>
+  <div class="play" data-title="Bấm cả hai nút, nhìn Console và màn hình" data-h="290">
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      let normal = 0;                          // biến thường
+
+      export default function App() {
+        const [count, setCount] = useState(0); // state
+
+        return (
+          <>
+            <button onClick={() => { normal += 1; console.log("normal =", normal); }}>
+              Biến thường: {normal}
+            </button>{" "}
+            <button onClick={() => setCount(count + 1)}>State: {count}</button>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <p>Biến thường <b>có tăng</b> (xem Console) nhưng màn hình đứng yên, vì React không biết để vẽ lại. Bấm nút State, cả hai số cùng cập nhật: component được gọi lại và đọc giá trị mới của <code>normal</code>.</p>
+  <textarea class="code-src" data-lang="jsx" data-title="Cú pháp">
+    const [value, setValue] = useState(initialValue);
+    //     ↑ giá trị ở lần render này   ↑ yêu cầu render lại với giá trị mới
+  </textarea>
+</section>
+
+<section class="sec" id="snapshot" data-title="State là ảnh chụp">
+  <h2>State là ảnh chụp</h2>
+  <p>Mỗi lần render, component nhận một <b>ảnh chụp</b> của state. Trong lần render đó, giá trị không bao giờ đổi, kể cả sau khi gọi <code>setCount</code>.</p>
+  <div class="widget"><div class="widget-title">Bấm một lần, chuyện gì xảy ra?</div><p class="widget-sub">Mở lần lượt ba kịch bản. Đoán số cuối cùng trước khi bấm hết.</p><div id="simSnap"></div></div>
+  <div class="play" data-title="Tự kiểm chứng: +3 sai, +3 đúng, và in ngay sau khi set" data-h="300">
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      export default function App() {
+        const [n, setN] = useState(0);
+        return (
+          <>
+            <h2>{n}</h2>
+            <button onClick={() => { setN(n + 1); setN(n + 1); setN(n + 1); }}>
+              n + 1 ba lần
+            </button>{" "}
+            <button onClick={() => { setN((p) => p + 1); setN((p) => p + 1); setN((p) => p + 1); }}>
+              prev + 1 ba lần
+            </button>{" "}
+            <button onClick={() => { setN(n + 1); console.log("vừa set, n vẫn là", n); }}>
+              set rồi in
+            </button>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">Quy tắc</b>State mới tính từ state cũ → dùng dạng hàm <code>setN(prev =&gt; prev + 1)</code>. Cần dùng ngay giá trị mới → lưu vào biến: <code>const next = n + 1; setN(next); save(next);</code></div>
+</section>
+
+<section class="sec" id="bat-bien" data-title="Cập nhật object & mảng">
+  <h2>Cập nhật object &amp; mảng</h2>
+  <p>React so sánh state cũ và mới bằng <code>Object.is</code>. Với object, mảng, đó là so <b>địa chỉ</b>. Sửa bên trong rồi set lại đúng object đó thì React coi như <b>không có gì đổi</b>.</p>
+  <div class="widget"><div class="widget-title">push và spread khác nhau ở đâu?</div><p class="widget-sub">Để ý địa chỉ #1, #2.</p><div id="simRef"></div></div>
+  <div class="tablewrap"><table>
+    <tr><th>Việc</th><th>Tránh (sửa trực tiếp)</th><th>Dùng (tạo mới)</th></tr>
+    <tr><td>Thêm</td><td><code>arr.push(x)</code></td><td><code>[...arr, x]</code></td></tr>
+    <tr><td>Xóa</td><td><code>arr.splice(i, 1)</code></td><td><code>arr.filter(t =&gt; t.id !== id)</code></td></tr>
+    <tr><td>Sửa một phần tử</td><td><code>arr[i].done = true</code></td><td><code>arr.map(t =&gt; t.id === id ? { ...t, done: true } : t)</code></td></tr>
+    <tr><td>Sắp xếp</td><td><code>arr.sort()</code></td><td><code>[...arr].sort()</code></td></tr>
+    <tr><td>Sửa object</td><td><code>user.age++</code></td><td><code>{ ...user, age: user.age + 1 }</code></td></tr>
+    <tr><td>Sửa trường lồng</td><td><code>user.address.city = "HN"</code></td><td><code>{ ...user, address: { ...user.address, city: "HN" } }</code></td></tr>
+  </table></div>
+  <div class="play" data-title="Thử thách 1: Todo list" data-h="430">
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      export default function App() {
+        const [text, setText] = useState("");
+        const [todos, setTodos] = useState([{ id: 1, title: "Học useState", done: false }]);
+
+        function handleAdd(e) {
+          e.preventDefault();
+          todos.push({ id: Date.now(), title: text, done: false });  // SAI
+          setTodos(todos);
+        }
+        // TODO: bỏ qua nếu chỉ có khoảng trắng, thêm xong thì xóa ô nhập
+        // TODO: tích checkbox để đổi done; nút Xóa; hiện "Còn X việc"
+
+        return (
+          <>
+            <form onSubmit={handleAdd}>
+              <input value={text} onChange={(e) => setText(e.target.value)} />
+              <button>Thêm</button>
+            </form>
+            <ul>
+              {todos.map((t) => (
+                <li key={t.id}>{t.title}</li>
+              ))}
+            </ul>
+            <p id="left"></p>
+          </>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      const add = async (t, v) => { await t.type("form input", v); await t.click("form button"); };
+      check("thêm “Nấu cơm” → 2 dòng, ô nhập trống", async (t) => { await add(t, "Nấu cơm"); return t.qa("li").length === 2 && t.q("form input").value === ""; });
+      check("không thêm chuỗi toàn khoảng trắng", async (t) => { const n = t.qa("li").length; await add(t, "   "); return n === 2 && t.qa("li").length === n; });
+      check("tích checkbox việc đầu → “Còn 1 việc”", async (t) => { await t.click("li input[type=checkbox]"); return t.q("li input[type=checkbox]").checked && t.text("#left").includes("Còn 1 việc"); });
+      check("nút Xóa bỏ đúng dòng đầu", async (t) => { await t.click("li button"); return t.qa("li").length === 1 && t.text("li").includes("Nấu cơm"); });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState } from "react";
+
+      export default function App() {
+        const [text, setText] = useState("");
+        const [todos, setTodos] = useState([{ id: 1, title: "Học useState", done: false }]);
+        const left = todos.filter((t) => !t.done).length;   // tính được thì không tạo state
+
+        function handleAdd(e) {
+          e.preventDefault();
+          const title = text.trim();
+          if (!title) return;
+          setTodos((prev) => [...prev, { id: Date.now(), title, done: false }]);
+          setText("");
+        }
+        const toggle = (id) =>
+          setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+        const remove = (id) => setTodos((prev) => prev.filter((t) => t.id !== id));
+
+        return (
+          <>
+            <form onSubmit={handleAdd}>
+              <input value={text} onChange={(e) => setText(e.target.value)} />
+              <button>Thêm</button>
+            </form>
+            <ul>
+              {todos.map((t) => (
+                <li key={t.id}>
+                  <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} />
+                  {t.title} <button onClick={() => remove(t.id)}>Xóa</button>
+                </li>
+              ))}
+            </ul>
+            <p id="left">Còn {left} việc</p>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="dat-state" data-title="Đặt state ở đâu?">
+  <h2>Đặt state ở đâu?</h2>
+  <p>Đặt ở component <b>gần nhất</b> chứa mọi nơi cần dữ liệu đó. Nhiều con cùng cần thì đưa lên <b>cha chung gần nhất</b> (lifting state up).</p>
+  <div class="widget">
+    <div class="widget-title">Tìm nhà cho state</div>
+    <p class="widget-sub">Bấm chọn các component cần dùng <code>keyword</code> (xanh dương). Ô xanh lá là nơi nên đặt state.</p>
+    <div class="lift viz" id="lift"></div>
+    <p class="small" id="liftNote" aria-live="polite"></p>
+  </div>
+  <div class="play" data-title="Thử thách 2: đưa state lên cha để ô tìm kiếm lọc được danh sách" data-h="350">
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      function SearchInput() {
+        const [keyword, setKeyword] = useState("");   // chỉ mình nó biết keyword
+        return <input value={keyword} onChange={(e) => setKeyword(e.target.value)} />;
+      }
+
+      function SearchResult({ items }) {
+        return <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul>;
+      }
+
+      export default function SearchPage() {
+        const items = ["HTML", "CSS", "JavaScript", "React"];
+        return (
+          <>
+            <SearchInput />
+            <SearchResult items={items} />
+          </>
+        );
+      }
+      const App = SearchPage;
+    </textarea>
+    <textarea data-part="test">
+      check("ban đầu hiện đủ 4 mục", (t) => t.qa("li").length === 4);
+      check('gõ "css" → chỉ còn CSS (không phân biệt hoa thường)', async (t) => { await t.type("input", "css"); return t.qa("li").length === 1 && t.text("li") === "CSS"; });
+      check("xóa chữ → hiện lại 4 mục", async (t) => { const n = t.qa("li").length; await t.type("input", ""); return n === 1 && t.qa("li").length === 4; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState } from "react";
+
+      function SearchInput({ keyword, onChange }) {
+        return <input value={keyword} onChange={(e) => onChange(e.target.value)} />;
+      }
+
+      function SearchResult({ items, keyword }) {
+        const found = items.filter((x) => x.toLowerCase().includes(keyword.toLowerCase()));
+        return <ul>{found.map((x) => <li key={x}>{x}</li>)}</ul>;
+      }
+
+      export default function SearchPage() {
+        const [keyword, setKeyword] = useState("");
+        const items = ["HTML", "CSS", "JavaScript", "React"];
+        return (
+          <>
+            <SearchInput keyword={keyword} onChange={setKeyword} />
+            <SearchResult items={items} keyword={keyword} />
+          </>
+        );
+      }
+      const App = SearchPage;
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="loi-state" data-title="Lỗi thường gặp với state">
+  <h2>Lỗi thường gặp với state</h2>
+  <div class="cards">
+    <div class="fc"><div class="front">items.push(x); setItems(items)</div><div class="back">Cùng địa chỉ nên không render. Dùng <code>setItems([...items, x])</code>.</div></div>
+    <div class="fc"><div class="front">useState is not defined</div><div class="back">Quên <code>import { useState } from "react"</code>.</div></div>
+    <div class="fc"><div class="front">Too many re-renders</div><div class="back">Gọi setter ngay lúc render, thường do <code>onClick={setX(1)}</code>.</div></div>
+    <div class="fc"><div class="front">Lưu total vào state</div><div class="back">Tính được từ items thì tính ngay khi render, khỏi lo hai state lệch nhau.</div></div>
+    <div class="fc"><div class="front">Con sửa props</div><div class="back">Đưa state lên cha, truyền hàm xuống.</div></div>
+    <div class="fc"><div class="front">useState(props.value) rồi không đổi theo cha</div><div class="back">Giá trị khởi tạo chỉ dùng ở lần đầu. Dùng thẳng props, hoặc đổi <code>key</code> để tạo lại component.</div></div>
+  </div>
+</section>
+
+<section class="sec" id="bt-con-giap" data-title="Bài tập: 12 con giáp" data-kind="ex">
+  <h2>Bài tập: 12 con giáp</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 50)</b>Dùng React + Tailwind hiển thị 12 con giáp thành lưới, mỗi ô có nền gradient, bo góc, đổ bóng. Phần thêm ở đây: bấm vào một ô để chọn.</div>
+  <div class="play" data-title="Thử thách 3: lưới con giáp" data-h="440" data-tailwind>
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      const SIGNS = ["🐀 Tý", "🐃 Sửu", "🐅 Dần", "🐈 Mão", "🐉 Thìn", "🐍 Tỵ",
+                     "🐎 Ngọ", "🐐 Mùi", "🐒 Thân", "🐓 Dậu", "🐕 Tuất", "🐖 Hợi"];
+      const COLORS = ["from-red-400 to-pink-600", "from-sky-400 to-blue-700", "from-lime-400 to-green-700"];
+
+      // TODO: ZodiacSign nhận sign, color, selected, onSelect; là một <button>
+      //       có aria-pressed={selected}
+      // TODO: App giữ state con đang chọn, hiện "Bạn chọn: 🐅 Dần" trong #picked
+      //       bấm lại ô đang chọn thì bỏ chọn
+      export default function App() {
+        return (
+          <main className="grid grid-cols-4 gap-2">
+          </main>
+        );
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("có 12 nút, đủ 3 bộ màu", (t) => t.qa("main button").length === 12 && new Set(t.qa("main button").map((b) => (b.className.match(/from-\w+-\d+/) || [""])[0])).size === 3);
+      check("bấm Dần → #picked hiện tên, đúng 1 ô được chọn", async (t) => { await t.click(t.btn("Dần")); return t.text("#picked").includes("Dần") && t.qa('[aria-pressed="true"]').length === 1; });
+      check("bấm Hợi → chuyển sang Hợi", async (t) => { await t.click(t.btn("Hợi")); return t.text("#picked").includes("Hợi") && !t.text("#picked").includes("Dần"); });
+      check("bấm Hợi lần nữa → bỏ chọn", async (t) => { const had = t.qa('[aria-pressed="true"]').length; await t.click(t.btn("Hợi")); return had === 1 && t.qa('[aria-pressed="true"]').length === 0; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState } from "react";
+
+      const SIGNS = ["🐀 Tý", "🐃 Sửu", "🐅 Dần", "🐈 Mão", "🐉 Thìn", "🐍 Tỵ",
+                     "🐎 Ngọ", "🐐 Mùi", "🐒 Thân", "🐓 Dậu", "🐕 Tuất", "🐖 Hợi"];
+      const COLORS = ["from-red-400 to-pink-600", "from-sky-400 to-blue-700", "from-lime-400 to-green-700"];
+
+      function ZodiacSign({ sign, color, selected, onSelect }) {
+        return (
+          <button onClick={onSelect} aria-pressed={selected}
+            className={`bg-linear-to-b ${color} text-white font-bold p-3 rounded-2xl shadow-lg
+              transition hover:scale-105 ${selected ? "ring-4 ring-amber-400" : ""}`}>
+            {sign}
+          </button>
+        );
+      }
+
+      export default function App() {
+        const [picked, setPicked] = useState(null);
+        return (
+          <>
+            <main className="grid grid-cols-4 gap-2">
+              {SIGNS.map((s, i) => (
+                <ZodiacSign key={s} sign={s} color={COLORS[i % COLORS.length]}
+                  selected={picked === s}
+                  onSelect={() => setPicked(picked === s ? null : s)} />
+              ))}
+            </main>
+            <p id="picked" className="mt-3">{picked ? `Bạn chọn: ${picked}` : "Chưa chọn"}</p>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="bt-ban-co" data-title="Bài tập: bàn cờ" data-kind="ex">
+  <h2>Bài tập: bàn cờ</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 50)</b>Bàn cờ vua hoặc cờ tướng bằng React, dùng chuột di chuyển quân, chỉ được đi vào ô đúng luật.</div>
+  <p>Cách nghĩ: state chỉ gồm <b>vị trí các quân</b>, <b>ô đang chọn</b> và <b>lượt đi</b>. Các ô gợi ý được <b>tính ra</b> từ ba thứ đó, không lưu thêm.</p>
+  <div class="play" data-title="Thử thách 4: viết luật đi cho quân mã và quân xe" data-h="480" data-note="Phần giao diện đã xong. Bấm một quân để thấy ô gợi ý, bấm ô gợi ý để đi. Làm được rồi thì thêm tượng, hậu, tốt.">
+    <textarea data-part="jsx">
+      // board: { "r,c": { type, side } }, ví dụ board["7,0"] = { type: "rook", side: "w" }
+      // from, to: { r, c } từ 0 đến 7
+      function canMove(board, piece, from, to) {
+        const target = board[`${to.r},${to.c}`];
+        if (target && target.side === piece.side) return false;  // không ăn quân mình
+        const dr = Math.abs(to.r - from.r), dc = Math.abs(to.c - from.c);
+
+        if (piece.type === "king") return Math.max(dr, dc) === 1;
+        // TODO knight: đi hình chữ L, nhảy qua quân khác được
+        // TODO rook: đi thẳng, không được nhảy qua quân chắn đường
+        return false;
+      }
+    </textarea>
+    <textarea data-part="lib">
+      const ICON = { rook: "♜", knight: "♞", king: "♚" };
+      const START = {
+        "0,0": { type: "rook", side: "b" }, "0,1": { type: "knight", side: "b" }, "0,4": { type: "king", side: "b" },
+        "7,0": { type: "rook", side: "w" }, "7,1": { type: "knight", side: "w" }, "7,4": { type: "king", side: "w" },
+        "5,0": { type: "knight", side: "w" },
+      };
+      function App() {
+        const h = React.createElement;
+        const [board, setBoard] = React.useState(START);
+        const [sel, setSel] = React.useState(null);
+        const [turn, setTurn] = React.useState("w");
+        const pos = (k) => { const [r, c] = k.split(",").map(Number); return { r, c }; };
+        const ok = (k) => sel && canMove(board, board[sel], pos(sel), pos(k));
+        function click(k) {
+          if (sel && ok(k)) {
+            const next = { ...board, [k]: board[sel] };
+            delete next[sel];
+            setBoard(next); setSel(null); setTurn(turn === "w" ? "b" : "w");
+          } else setSel(board[k] && board[k].side === turn ? k : null);
+        }
+        const cells = [];
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const k = r + "," + c, p = board[k];
+          cells.push(h("button", { key: k, "data-k": k, onClick: () => click(k),
+            className: "cell" + ((r + c) % 2 ? " dark" : "") + (sel === k ? " sel" : "") + (ok(k) ? " hint" : "") },
+            p && h("span", { className: p.side }, ICON[p.type])));
+        }
+        return h("div", null, h("div", { className: "board" }, cells), h("p", null, "Lượt: ", turn === "w" ? "Trắng" : "Đen"));
+      }
+    </textarea>
+    <textarea data-part="css">
+      .board { display: grid; grid-template-columns: repeat(8, 40px); width: max-content; border: 2px solid #543; }
+      .cell { width: 40px; height: 40px; border: 0; padding: 0; background: #f3e3c3; font-size: 28px; line-height: 1; }
+      .dark { background: #b98b5e; }
+      .sel { outline: 3px solid #2455c3; outline-offset: -3px; }
+      .hint { box-shadow: inset 0 0 0 4px #2c7a3b; }
+      .w { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; } .b { color: #111; }
+    </textarea>
+    <textarea data-part="test">
+      const at = (r, c) => ({ r, c }), N = { type: "knight", side: "w" }, R = { type: "rook", side: "w" };
+      check("mã đi chữ L, không đi thẳng", () => canMove({}, N, at(7, 1), at(5, 2)) && canMove({}, N, at(4, 4), at(3, 6)) && !canMove({}, N, at(4, 4), at(4, 6)));
+      check("xe đi ngang và dọc, không đi chéo", () => canMove({}, R, at(7, 0), at(7, 5)) && canMove({}, R, at(7, 0), at(2, 0)) && !canMove({}, R, at(7, 0), at(5, 2)));
+      check("xe không đứng yên, không nhảy qua quân", () => !canMove({}, R, at(7, 0), at(7, 0)) && canMove({}, R, at(7, 0), at(7, 5)) && !canMove({ "7,3": { type: "king", side: "b" } }, R, at(7, 0), at(7, 5)));
+      check("xe ăn được quân địch, không ăn quân mình", () => canMove({ "7,3": { type: "king", side: "b" } }, R, at(7, 0), at(7, 3)) && !canMove({ "7,3": { type: "king", side: "w" } }, R, at(7, 0), at(7, 3)));
+      check("trên bàn cờ: chọn mã rồi đi được, đổi lượt", async (t) => { await t.click('[data-k="7,1"]'); await t.click('[data-k="5,2"]'); return !!t.q('[data-k="5,2"] span') && !t.q('[data-k="7,1"] span') && t.text("p").includes("Đen"); });
+    </textarea>
+    <textarea data-part="sol">
+      function canMove(board, piece, from, to) {
+        const target = board[`${to.r},${to.c}`];
+        if (target && target.side === piece.side) return false;
+        const dr = Math.abs(to.r - from.r), dc = Math.abs(to.c - from.c);
+
+        if (piece.type === "king") return Math.max(dr, dc) === 1;
+        if (piece.type === "knight") return dr * dc === 2;
+        if (piece.type === "rook") {
+          if ((dr === 0) === (dc === 0)) return false;      // phải đổi đúng một chiều
+          const sr = Math.sign(to.r - from.r), sc = Math.sign(to.c - from.c);
+          for (let i = 1; i < Math.max(dr, dc); i++) {
+            if (board[`${from.r + sr * i},${from.c + sc * i}`]) return false;
+          }
+          return true;
+        }
+        return false;
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="bt-fakestore" data-title="Bài tập: FakeStore" data-kind="ex">
+  <h2>Bài tập: FakeStore</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 51–52)</b>Từ dữ liệu có sẵn: trang Home hiện mọi sản phẩm; bấm danh mục thì lọc; bấm “Xem chi tiết” thì hiện trang chi tiết; bấm Home thì quay lại tất cả.</div>
+  <div class="grid2">
+    <div class="card"><h4>State tối thiểu</h4><code>category</code>: null hoặc tên danh mục<br><code>selectedId</code>: null hoặc id sản phẩm<br><span class="small muted">Danh sách đã lọc và sản phẩm đang xem đều <b>tính ra</b>.</span></div>
+    <div class="card"><h4>Cây component</h4><code>App</code> → <code>Navbar</code>, <code>Sidebar</code>, <code>ProductGrid</code> → <code>ProductCard</code>, <code>ProductDetail</code></div>
+  </div>
+  <div class="play" data-title="Thử thách 5: FakeStore" data-h="520" data-tailwind>
+    <textarea data-part="jsx">
+      import { useState } from "react";
+      // PRODUCTS (tab API): [{ id, title, price, category, icon, description }]
+
+      function ProductCard({ product, onView }) {
+        return (
+          <article className="border rounded-xl p-3">
+            <div className="text-4xl">{product.icon}</div>
+            <h3>{product.title}</h3>
+            <p>${product.price}</p>
+            <button onClick={onView}>Xem chi tiết</button>
+          </article>
+        );
+      }
+
+      export default function App() {
+        // TODO: state category, selectedId
+        // TODO: nút Home; các nút danh mục (lấy từ PRODUCTS, không viết tay)
+        // TODO: có selectedId thì hiện chi tiết kèm description và nút "Add to Cart"
+        return (
+          <div className="grid grid-cols-2 gap-3">
+            {PRODUCTS.map((p) => <ProductCard key={p.id} product={p} onView={() => {}} />)}
+          </div>
+        );
+      }
+    </textarea>
+    <textarea data-part="lib">
+      const PRODUCTS = [
+        { id: 1, title: "Balo laptop", price: 109, category: "phụ kiện", icon: "🎒", description: "Ngăn chống sốc, vừa laptop 15 inch." },
+        { id: 2, title: "Áo thun", price: 22, category: "quần áo", icon: "👕", description: "Vải cotton mềm, thoáng." },
+        { id: 3, title: "Áo khoác", price: 55, category: "quần áo", icon: "🧥", description: "Giữ ấm, hợp đi phượt." },
+        { id: 4, title: "Nhẫn bạc", price: 168, category: "trang sức", icon: "💍", description: "Bạc 925, bảo hành 1 năm." },
+        { id: 5, title: "Màn hình 27 inch", price: 599, category: "điện tử", icon: "🖥️", description: "Tấm nền IPS, 75 Hz." },
+        { id: 6, title: "Ổ cứng SSD", price: 64, category: "điện tử", icon: "💾", description: "Dung lượng 1 TB." },
+      ];
+    </textarea>
+    <textarea data-part="test">
+      const n = (t) => t.qa("article").length;
+      check("Home: 6 sản phẩm, 4 nút danh mục không trùng", (t) => n(t) === 6 && ["phụ kiện", "quần áo", "trang sức", "điện tử"].every((c) => t.qa("button").filter((b) => b.textContent.trim() === c).length === 1));
+      check("bấm “điện tử” → 2 sản phẩm", async (t) => { await t.click(t.btn("điện tử")); return n(t) === 2 && t.text().includes("SSD"); });
+      check("xem chi tiết → có mô tả và Add to Cart, ẩn danh sách", async (t) => { const before = n(t); await t.click(t.btn("Xem chi tiết")); return before === 2 && t.text("#root").includes("IPS") && !!t.btn("Add to Cart") && !t.text("#root").includes("SSD"); });
+      check("đang ở chi tiết, bấm “quần áo” → về danh sách đã lọc", async (t) => { await t.click(t.btn("quần áo")); return n(t) === 2 && t.text("#root").includes("Áo thun"); });
+      check("bấm Home → đủ 6 sản phẩm", async (t) => { await t.click(t.btn("Home")); return n(t) === 6; });
+    </textarea>
+    <textarea data-part="sol">
+      import { useState } from "react";
+
+      const CATEGORIES = [...new Set(PRODUCTS.map((p) => p.category))];
+      const btn = "px-3 py-1 rounded-lg bg-sky-600 text-white text-sm";
+
+      function ProductCard({ product, onView }) {
+        return (
+          <article className="border border-gray-300 rounded-xl p-3 shadow-sm">
+            <div className="text-4xl">{product.icon}</div>
+            <h3 className="font-bold">{product.title}</h3>
+            <p>${product.price}</p>
+            <button className={btn} onClick={onView}>Xem chi tiết</button>
+          </article>
+        );
+      }
+
+      function ProductDetail({ product }) {
+        return (
+          <section className="p-4">
+            <div className="text-8xl">{product.icon}</div>
+            <h2 className="text-2xl font-bold">{product.title}</h2>
+            <p>{product.description}</p>
+            <p className="text-xl my-2">${product.price}</p>
+            <button className={btn}>Add to Cart</button>
+          </section>
+        );
+      }
+
+      function Sidebar({ active, onSelect }) {
+        return (
+          <nav className="flex flex-col items-start gap-1">
+            {CATEGORIES.map((c) => (
+              <button key={c} onClick={() => onSelect(c)}
+                className={c === active ? "font-bold underline" : ""}>{c}</button>
+            ))}
+          </nav>
+        );
+      }
+
+      export default function App() {
+        const [category, setCategory] = useState(null);
+        const [selectedId, setSelectedId] = useState(null);
+
+        const visible = category ? PRODUCTS.filter((p) => p.category === category) : PRODUCTS;
+        const selected = PRODUCTS.find((p) => p.id === selectedId);
+
+        function go(nextCategory) {      // đổi danh mục thì luôn thoát trang chi tiết
+          setCategory(nextCategory);
+          setSelectedId(null);
+        }
+
+        return (
+          <>
+            <header className="mb-3">
+              <button className="font-bold" onClick={() => go(null)}>🏠 Home</button>
+            </header>
+            <div className="grid grid-cols-[90px_1fr] gap-3">
+              <Sidebar active={category} onSelect={go} />
+              {selected ? <ProductDetail product={selected} /> : (
+                <div className="grid grid-cols-2 gap-3">
+                  {visible.map((p) => (
+                    <ProductCard key={p.id} product={p} onView={() => setSelectedId(p.id)} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"count = 0. Một lần bấm chạy <code>setCount(count+1); setCount(count+1);</code>. Kết quả?","o":["0","1","2","Lỗi"],"a":1,"why":"Cả hai dòng đều đọc count = 0 trong cùng ảnh chụp nên đều yêu cầu thành 1."},
+    {"q":"count = 0. <code>setCount(c=>c+1); setCount(c=>c+1);</code>. Kết quả?","o":["0","1","2","3"],"a":2,"why":"Mỗi updater nhận kết quả của updater trước."},
+    {"q":"count = 5. <code>setCount(count + 1); setCount(c => c * 2);</code>?","o":["6","10","11","12"],"a":3,"why":"Hàng đợi: đặt thành 6, rồi 6 × 2 = 12."},
+    {"q":"<code>todos.push(x); setTodos(todos);</code> vì sao không render?","o":["push bị cấm trong React","Cùng địa chỉ mảng nên React coi là không đổi","Thiếu key","Phải dùng await"],"a":1,"why":"Object.is(cũ, mới) là true."},
+    {"q":"Giỏ hàng có <code>items</code>. Tổng tiền nên?","o":["Lưu vào state total","Tính trong lúc render từ items","Lưu vào biến toàn cục","Lưu ở localStorage"],"a":1,"why":"Tính được thì không lưu, tránh hai nguồn lệch nhau."},
+    {"q":"Hai component anh em cùng cần <code>keyword</code>. Đặt state ở?","o":["Mỗi bên một bản","Cha chung gần nhất","Biến toàn cục","Component bên trái"],"a":1,"why":"Lifting state up: một nguồn duy nhất, truyền xuống bằng props."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl, sim, compileJSX } = T;
+const SP = [["r", "Lần render hiện tại"], ["q", "Hàng đợi cập nhật"], ["ui", "Màn hình"]];
+sim("#simSnap", [
+  { name: "count + 1 ba lần", lang: "jsx", code: ["function handleClick() {", "  setCount(count + 1);", "  setCount(count + 1);", "  setCount(count + 1);", "}"], panels: SP, steps: [
+    { l: 1, n: "Người dùng bấm. Trong lần render này, <code>count</code> cố định là <b>0</b>.", p: { r: ["count = 0"], q: [], ui: ["0"] } },
+    { l: 2, n: "Thay chữ bằng số: <code>setCount(0 + 1)</code>.", p: { q: ["đặt thành 1"] } },
+    { l: 3, n: "count vẫn là 0 trong ảnh chụp này, nên lại là <code>0 + 1</code>.", p: { q: ["đặt thành 1", "đặt thành 1"] } },
+    { l: 4, n: "Lần ba cũng vậy.", p: { q: ["đặt thành 1", "đặt thành 1", "đặt thành 1"] } },
+    { l: 5, n: "Hàm chạy xong, React xử lý hàng đợi và render <b>một lần</b>. Kết quả là 1.", p: { r: [["count = 1", "pc"]], q: [], ui: [["1", "bad"]] } }] },
+  { name: "prev => prev + 1 ba lần", lang: "jsx", code: ["function handleClick() {", "  setCount((prev) => prev + 1);", "  setCount((prev) => prev + 1);", "  setCount((prev) => prev + 1);", "}"], panels: SP, steps: [
+    { l: 1, n: "Bấm nút, count = 0.", p: { r: ["count = 0"], q: [], ui: ["0"] } },
+    { l: [2, 3, 4], n: "Lần này hàng đợi chứa <b>ba hàm</b>, chưa hàm nào chạy.", p: { q: ["prev + 1", "prev + 1", "prev + 1"] } },
+    { l: 5, n: "React chạy lần lượt: 0 → 1 → 2 → 3.", p: { q: [["0→1", "ok"], ["1→2", "ok"], ["2→3", "ok"]] } },
+    { n: "Render một lần với giá trị cuối. Gộp nhiều cập nhật như vậy gọi là <b>batching</b>.", p: { r: [["count = 3", "pc"]], q: [], ui: [["3", "ok"]] } }] },
+  { name: "setTimeout đọc giá trị cũ", lang: "jsx", code: ["function handleClick() {", "  setCount(count + 1);", "  setTimeout(() => {", "    console.log(count);", "  }, 3000);", "}"], panels: [...SP, ["out", "Console"]], steps: [
+    { l: [1, 2], n: "count = 0, yêu cầu thành 1.", p: { r: ["count = 0"], q: ["đặt thành 1"], ui: ["0"], out: [] } },
+    { l: 3, n: "Hàm trong setTimeout được tạo ở lần render này nên <b>ghi nhớ count = 0</b>.", p: {} },
+    { l: 6, n: "React render lại, màn hình là 1.", p: { r: [["count = 1", "pc"]], q: [], ui: [["1", "ok"]] } },
+    { l: 4, n: "3 giây sau, hàm cũ chạy và in giá trị trong ảnh chụp của nó: <b>0</b>. Đây gọi là stale closure.", p: { out: [["0", "bad"]] } }] },
+]);
+
+sim("#simRef", [
+  { name: "push (sai)", lang: "jsx", code: ['const [todos, setTodos] = useState(["A"]);', 'todos.push("B");', "setTodos(todos);"], panels: [["m", "Bộ nhớ"], ["c", "React so sánh"], ["ui", "Màn hình"]], steps: [
+    { l: 1, n: "State trỏ tới mảng #1.", p: { m: ['#1 ["A"]'], c: [], ui: ["A"] } },
+    { l: 2, n: "push sửa ngay bên trong mảng #1.", p: { m: [['#1 ["A","B"]', "bad"]] } },
+    { l: 3, n: "Đưa lại đúng mảng #1. So địa chỉ: giống nhau → React <b>bỏ qua</b>, không render.", p: { c: [["Object.is(#1, #1) = true", "bad"]], ui: [["A (không đổi)", "bad"]] } }] },
+  { name: "spread (đúng)", lang: "jsx", code: ['const [todos, setTodos] = useState(["A"]);', 'const next = [...todos, "B"];', "setTodos(next);"], panels: [["m", "Bộ nhớ"], ["c", "React so sánh"], ["ui", "Màn hình"]], steps: [
+    { l: 1, n: "State trỏ tới mảng #1.", p: { m: ['#1 ["A"]'], c: [], ui: ["A"] } },
+    { l: 2, n: "Spread tạo mảng mới #2, mảng #1 còn nguyên.", p: { m: ['#1 ["A"]', ['#2 ["A","B"]', "ok"]] } },
+    { l: 3, n: "Khác địa chỉ → React render lại.", p: { c: [["Object.is(#1, #2) = false", "ok"]], ui: [["A, B", "ok"]] } }] },
+]);
+
+/* where should state live: lowest common ancestor */
+const LT = { App: null, Header: "App", SearchPage: "App", SearchInput: "SearchPage", SearchResult: "SearchPage", Logo: "Header" };
+const need = new Set(["SearchInput", "SearchResult"]);
+const path = (n) => { const r = []; for (; n; n = LT[n]) r.unshift(n); return r; };
+function liftDraw() {
+  const ps = [...need].map(path); let home = null;
+  if (ps.length) for (let i = 0; ps.every((p) => p[i] && p[i] === ps[0][i]); i++) home = ps[0][i];
+  const b = (n) => `<button type="button" data-n="${n}" class="${n === home ? "home" : need.has(n) ? "need" : ""}">${n}</button>`;
+  $("#lift").innerHTML = `<div class="r">${b("App")}</div><div class="muted">↓</div><div class="r">${b("Header")}${b("SearchPage")}</div><div class="muted">↓</div><div class="r">${b("Logo")}${b("SearchInput")}${b("SearchResult")}</div>`;
+  $("#liftNote").innerHTML = !home ? "Chưa component nào cần: không cần state này." : need.size === 1 ? `Chỉ <b>${home}</b> cần nên đặt ngay tại đó (colocation).` : `Đặt ở <b>${home}</b>, rồi truyền xuống bằng props.`;
+}
+$("#lift").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const n = b.dataset.n; need.has(n) ? need.delete(n) : need.add(n); liftDraw(); });
+liftDraw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tư duy React & Vite</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.uf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.uf .eq{font:700 1.1rem var(--mono);color:var(--pc);text-align:center}
+.uf-ui{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface);min-height:170px}
+.ftree{font:13px/1.9 var(--mono)}
+.ftree button{border:0;background:transparent;padding:0 8px;border-radius:6px;font:inherit;display:block;text-align:left;white-space:pre}
+.ftree button:hover{background:var(--surface2)}
+.ftree button.on{background:var(--pcs);color:var(--pc);font-weight:700}
+.term{background:var(--code-bg);color:var(--code-text);border-radius:12px;padding:14px 16px;font:13px/1.7 var(--mono);min-height:170px;white-space:pre-wrap}
+.term .p{color:#8fe1ff}.term .d{color:var(--code-muted)}.term .ok{color:#b5e08a}
+@media(max-width:760px){.uf{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="p4" data-topic="15">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 4 · ReactJS · Tuần 05</div>
+  <h1>Tư duy React &amp; Vite</h1>
+  <p class="lead">Với DOM thuần, bạn ra lệnh “sửa phần tử này”. Với React, bạn chỉ mô tả “với dữ liệu này, giao diện trông như thế này” và React lo phần còn lại. Bài này đổi cách nghĩ đó, rồi dựng dự án đầu tiên bằng <b>Vite</b>.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 05 · tr. 2–18</span><span class="chip">8 mục</span><span class="chip">React chạy trực tiếp trong trang</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Giải thích được vì sao sửa DOM thủ công dễ làm lệch giao diện.</li>
+    <li>Hiểu công thức UI = f(data).</li>
+    <li>Tạo và chạy dự án React bằng Vite, biết từng file làm gì.</li>
+    <li>Tự chẩn đoán các lỗi khởi tạo hay gặp.</li>
+  </ol>
+</header>
+
+<section class="sec" id="dom-thu-cong" data-title="Vấn đề của DOM thủ công">
+  <h2>Vấn đề của DOM thủ công</h2>
+  <p>Trang tĩnh ít đổi sau khi tải. <b>Ứng dụng web động</b> thì liên tục: đăng nhập, lọc, form, giỏ hàng. Một dữ liệu thường hiện ở <b>nhiều chỗ</b>, và bạn phải tự nhớ cập nhật từng chỗ.</p>
+  <div class="play" data-title="DOM thuần: bấm Thêm rồi bấm Xóa hết, chỗ nào bị lệch?" data-h="290">
+    <textarea data-part="js">
+      let count = 0;
+      const badge = document.querySelector("#badge");
+      const total = document.querySelector("#total");
+      const empty = document.querySelector("#empty");
+
+      document.querySelector("#add").addEventListener("click", () => {
+        count++;
+        badge.textContent = count;
+        total.textContent = count * 50 + "k";
+        empty.hidden = true;
+      });
+      document.querySelector("#clear").addEventListener("click", () => {
+        count = 0;
+        badge.textContent = count;
+        empty.hidden = false;
+        // Quên cập nhật total! Giao diện và dữ liệu đã lệch nhau.
+      });
+    </textarea>
+    <textarea data-part="html">
+      <p>🛒 Giỏ hàng (<b id="badge">0</b>)</p>
+      <p>Tổng tiền: <b id="total">0k</b></p>
+      <p id="empty">Giỏ hàng trống</p>
+      <button id="add">Thêm</button> <button id="clear">Xóa hết</button>
+    </textarea>
+  </div>
+  <div class="play" data-title="React: cùng chức năng, không thể lệch" data-h="290">
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      export default function App() {
+        const [count, setCount] = useState(0);
+        // Chỉ đổi dữ liệu. Giao diện được tính lại từ count.
+        return (
+          <div>
+            <p>🛒 Giỏ hàng (<b>{count}</b>)</p>
+            <p>Tổng tiền: <b>{count * 50}k</b></p>
+            {count === 0 && <p>Giỏ hàng trống</p>}
+            <button onClick={() => setCount(count + 1)}>Thêm</button>{" "}
+            <button onClick={() => setCount(0)}>Xóa hết</button>
+          </div>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>Mệnh lệnh (imperative)</h4>“Cần sửa phần tử DOM nào?” Bạn viết từng bước sửa.</div>
+    <div class="card"><h4>Khai báo (declarative)</h4>“Dữ liệu hiện tại là gì, UI tương ứng trông ra sao?” React tự tìm chỗ cần sửa.</div>
+  </div>
+</section>
+
+<section class="sec" id="ui-f-data" data-title="UI = f(data)">
+  <h2>UI = f(data)</h2>
+  <p>Component là một hàm: nhận dữ liệu, trả về giao diện. <b>Cùng dữ liệu thì luôn ra cùng giao diện.</b></p>
+  <div class="widget">
+    <div class="widget-title">Đổi dữ liệu, xem giao diện đổi theo</div>
+    <p class="widget-sub">Bạn không chạm vào giao diện bên phải, chỉ đổi dữ liệu bên trái.</p>
+    <div class="uf">
+      <div>
+        <label class="small">name <input id="ufName" value="An" style="width:100%"></label>
+        <div class="ctl" style="grid-template-columns:60px 1fr 40px"><label for="ufN">unread</label><input type="range" id="ufN" min="0" max="12" value="3"><output id="ufNo"></output></div>
+        <label class="small"><input type="checkbox" id="ufV" checked> isVip</label>
+        <div class="out" id="ufData" style="margin-top:8px"></div>
+      </div>
+      <div class="eq">→ f →</div>
+      <div class="uf-ui" id="ufUi" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="react-la-gi" data-title="React là gì, đứng ở đâu?">
+  <h2>React là gì, đứng ở đâu?</h2>
+  <p>React là <b>thư viện</b> JavaScript (không phải framework) do Meta phát triển, dùng để xây dựng giao diện từ các khối nhỏ gọi là <b>component</b>.</p>
+  <div class="flow">
+    <div class="fnode on"><b>React (trình duyệt)</b>Hiển thị UI, nhận tương tác, giữ state, gọi API</div>
+    <div class="fnode"><b>HTTP / API</b>Trao đổi JSON</div>
+    <div class="fnode"><b>Backend</b>Nghiệp vụ, kiểm tra quyền</div>
+    <div class="fnode"><b>Database</b>Lưu dữ liệu</div>
+  </div>
+  <div class="grid4">
+    <div class="card"><b>Declarative</b><br><span class="small">Đổi dữ liệu, DOM tự cập nhật.</span></div>
+    <div class="card"><b>Component-based</b><br><span class="small">Khối độc lập, dùng lại được.</span></div>
+    <div class="card"><b>Hệ sinh thái lớn</b><br><span class="small">Routing, state, UI kit.</span></div>
+    <div class="card"><b>Learn once</b><br><span class="small">React Native làm app di động.</span></div>
+  </div>
+  <div class="callout"><b class="t">React không thay HTML, CSS, JavaScript</b>Bạn vẫn cần semantic HTML, flexbox/grid và các phần JS: function, object, <code>map</code>, <code>filter</code>, destructuring, arrow, module. Chưa chắc phần nào thì ôn lại <a href="13-javascript-nang-cao.html">JavaScript nâng cao</a>.</div>
+</section>
+
+<section class="sec" id="build-tool" data-title="Vì sao cần Vite?">
+  <h2>Vì sao cần Vite?</h2>
+  <p>Trình duyệt không hiểu JSX, không import được CSS hay ảnh vào JavaScript, và không tự tìm gói npm. <b>Build tool</b> lo các việc đó, kèm dev server cập nhật nhanh khi bạn lưu file.</p>
+  <div class="widget"><div class="widget-title">Dev server: đóng gói tất cả hay chỉ gửi file cần?</div><p class="widget-sub">So sánh cách làm của Create React App và Vite khi mở dự án rồi sửa một file.</p><div id="simVite"></div></div>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Vite</th><th>Create React App</th></tr>
+    <tr><td>Trạng thái</td><td>Phổ biến cho dự án mới</td><td>React đã ngừng khuyến nghị</td></tr>
+    <tr><td>Tạo dự án</td><td><code>npm create vite@latest</code></td><td><code>npx create-react-app</code></td></tr>
+    <tr><td>Dev server</td><td>Dựa trên ES Modules gốc của trình duyệt</td><td>Webpack, đóng gói trước</td></tr>
+    <tr><td>Cấu hình</td><td><code>vite.config.js</code></td><td>Khó, phải eject hoặc dùng craco</td></tr>
+  </table></div>
+</section>
+
+<section class="sec" id="tao-du-an" data-title="Tạo dự án & cấu trúc thư mục">
+  <h2>Tạo dự án &amp; cấu trúc thư mục</h2>
+  <div class="widget">
+    <div class="widget-title">Terminal thực hành</div>
+    <p class="widget-sub">Chọn lệnh tiếp theo cho đúng thứ tự. Chọn sai sẽ thấy đúng lỗi bạn hay gặp.</p>
+    <div class="row" id="tmBtns" style="margin-bottom:10px"></div>
+    <div class="term" id="term" aria-live="polite"></div>
+    <button class="btn sm" id="tmReset" type="button" style="margin-top:10px">↺ Làm lại</button>
+  </div>
+  <p class="small muted">Slide ghi Node.js 18 trở lên. Các bản Vite mới đòi Node mới hơn, nên cài bản LTS hiện hành là an toàn nhất.</p>
+  <div class="widget">
+    <div class="widget-title">Bấm vào từng file để biết nó làm gì</div>
+    <p class="widget-sub">Phần lớn thời gian bạn chỉ làm việc trong src/.</p>
+    <div class="grid2"><div class="viz ftree" id="ftree"></div><div><h4 id="ftName" style="margin-top:0"></h4><p id="ftDesc"></p><div id="ftCode"></div></div></div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Script</th><th>Dùng khi</th></tr>
+    <tr><td><code>npm run dev</code></td><td>Đang lập trình</td></tr>
+    <tr><td><code>npm run build</code></td><td>Tạo bản tối ưu trong <code>dist/</code> để đưa lên mạng</td></tr>
+    <tr><td><code>npm run preview</code></td><td>Xem thử bản đã build trên máy mình</td></tr>
+  </table></div>
+</section>
+
+<section class="sec" id="khoi-dong" data-title="Từ index.html tới màn hình">
+  <h2>Từ index.html tới màn hình</h2>
+  <div class="widget"><div class="widget-title">Ứng dụng khởi động như thế nào?</div><p class="widget-sub">Ba file nối nhau: index.html → main.jsx → App.jsx.</p><div id="simBoot"></div></div>
+  <div class="play" data-title="Thử thách 1: tự gắn React vào trang" data-h="250" data-note="Khung này không tự render giúp bạn khi có createRoot. Hãy viết như trong main.jsx.">
+    <textarea data-part="jsx">
+      function App() {
+        return (
+          <main>
+            <h1>Xin chào React</h1>
+            <p>Tôi tên là ...</p>
+          </main>
+        );
+      }
+
+      // TODO: 1. sửa đoạn văn thành tên bạn
+      // TODO: 2. gắn <App /> vào phần tử có id "app"
+      const root = createRoot(document.getElementById("root"));
+    </textarea>
+    <textarea data-part="html">
+      <div id="app"></div>
+    </textarea>
+    <textarea data-part="test">
+      check("có h1 “Xin chào React” bên trong #app", (t) => t.q("#app h1")?.textContent === "Xin chào React");
+      check("đã thay dấu ... bằng tên", (t) => !!t.q("#app p") && !t.text("#app p").includes("..."));
+    </textarea>
+    <textarea data-part="sol">
+      function App() {
+        return (
+          <main>
+            <h1>Xin chào React</h1>
+            <p>Tôi tên là An</p>
+          </main>
+        );
+      }
+
+      const root = createRoot(document.getElementById("app"));
+      root.render(<App />);
+    </textarea>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4><code>public/</code></h4>File cần đường dẫn cố định, ví dụ favicon. Dùng: <code>&lt;img src="/logo.png"&gt;</code></div>
+    <div class="card"><h4><code>src/assets/</code></h4>Ảnh, icon dùng trong component. Dùng: <code>import logo from "./assets/logo.png"</code></div>
+  </div>
+</section>
+
+<section class="sec" id="loi-khoi-tao" data-title="Chẩn đoán lỗi thường gặp">
+  <h2>Chẩn đoán lỗi thường gặp</h2>
+  <p>Đọc triệu chứng, tự nghĩ nguyên nhân rồi lật thẻ.</p>
+  <div class="cards">
+    <div class="fc"><div class="front">“npm: command not found”</div><div class="back">Chưa cài Node.js hoặc PATH sai. Kiểm tra <code>node -v</code>, <code>npm -v</code>, rồi mở lại terminal.</div></div>
+    <div class="fc"><div class="front">“vite: not found” khi npm run dev</div><div class="back">Chưa chạy <code>npm install</code>, hoặc đang đứng sai thư mục.</div></div>
+    <div class="fc"><div class="front">Port 5173 is in use</div><div class="back">Có dev server khác đang chạy. Tắt nó, hoặc dùng địa chỉ mới mà Vite in ra.</div></div>
+    <div class="fc"><div class="front">Màn hình trắng</div><div class="back">Có lỗi JavaScript. Mở Console (F12) và đọc dòng đỏ đầu tiên.</div></div>
+    <div class="fc"><div class="front">“Failed to resolve import”</div><div class="back">Sai đường dẫn hoặc hoa/thường trong tên file. Linux và server phân biệt <code>Button.jsx</code> với <code>button.jsx</code>.</div></div>
+    <div class="fc"><div class="front">Component không hiện, không báo lỗi</div><div class="back">Viết thường tên component (<code>&lt;welcome /&gt;</code>) hoặc quên <code>return</code>.</div></div>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="order"><script type="application/json">{"q":"Xếp đúng thứ tự khi mở ứng dụng React","items":["React gọi hàm App()","Trình duyệt đọc index.html","main.jsx gọi createRoot","DOM trong #root được cập nhật"],"ans":[1,2,0,3],"why":"index.html nạp main.jsx, createRoot chọn vùng React quản lý, render gọi App để lấy JSX, rồi React ghi ra DOM."}</script></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"React là gì?","o":["Framework full-stack","Thư viện xây dựng giao diện","Cơ sở dữ liệu","Ngôn ngữ lập trình"],"a":1,"why":"React chỉ lo phần giao diện; routing, dữ liệu, backend do thư viện khác đảm nhận."},
+    {"q":"“Declarative” nghĩa là?","o":["Viết từng lệnh sửa DOM","Mô tả UI theo dữ liệu, React tự cập nhật DOM","Không cần JavaScript","Khai báo biến trước khi dùng"],"a":1,"why":"Bạn mô tả kết quả, không mô tả từng bước."},
+    {"q":"Vì sao Vite khởi động dev server nhanh?","o":["Viết bằng CSS","Không cần đóng gói toàn bộ ứng dụng trước, gửi module theo yêu cầu","Bỏ qua lỗi","Chạy trên server của Google"],"a":1,"why":"Vite tận dụng ES Modules có sẵn trong trình duyệt."},
+    {"q":"<code>&lt;div id=\"root\"&gt;</code> nằm ở file nào?","o":["App.jsx","main.jsx","index.html","package.json"],"a":2,"why":"main.jsx chỉ tìm nó bằng getElementById."},
+    {"q":"Vừa clone dự án về, chạy <code>npm run dev</code> báo thiếu gói. Làm gì?","o":["Cài lại hệ điều hành","npm install","Xóa src","npm run build"],"a":1,"why":"node_modules không được đưa lên Git, phải cài lại từ package.json."},
+    {"q":"Muốn đưa ứng dụng lên mạng thì chạy?","o":["npm run dev","npm run build","npm run preview","node index.html"],"a":1,"why":"build tạo thư mục dist đã tối ưu."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl, sim, compileJSX } = T;
+function uf() {
+  const d = { name: $("#ufName").value, unread: +$("#ufN").value, isVip: $("#ufV").checked };
+  $("#ufNo").textContent = d.unread;
+  $("#ufData").textContent = "data = " + JSON.stringify(d, null, 2);
+  $("#ufUi").innerHTML = `<b style="font-size:1.1rem">Xin chào, ${esc(d.name || "bạn")}</b> ${d.isVip ? '<span class="tag star">VIP</span>' : ""}<p>${d.unread === 0 ? "Bạn đã đọc hết thông báo." : `🔔 Bạn có <b>${d.unread > 9 ? "9+" : d.unread}</b> thông báo mới.`}</p>${d.isVip ? '<p class="small muted">Miễn phí giao hàng cho mọi đơn.</p>' : '<button class="btn sm" type="button">Nâng cấp VIP</button>'}`;
+}
+["ufName", "ufN", "ufV"].forEach((i) => $("#" + i).addEventListener("input", uf)); uf();
+
+const PV = [["srv", "Dev server"], ["br", "Trình duyệt"]];
+sim("#simVite", [
+  { name: "Create React App", panels: PV, steps: [
+    { n: "Chạy lệnh start. Webpack đọc <b>toàn bộ</b> file trong dự án.", p: { srv: ["App", "Home", "Cart", "Admin", "300 file khác…"], br: ["(chờ)"] } },
+    { n: "Đóng gói tất cả thành bundle. Dự án càng lớn càng chờ lâu.", p: { srv: [["bundle.js (rất lớn)", "bad"]] } },
+    { n: "Trình duyệt nhận bundle, trang hiện ra.", p: { br: ["bundle.js"] } },
+    { n: "Bạn sửa Cart.jsx: phải dựng lại phần bundle liên quan.", p: { srv: [["dựng lại bundle…", "bad"]] } }] },
+  { name: "Vite", panels: PV, steps: [
+    { n: "Chạy <code>npm run dev</code>. Server sẵn sàng gần như ngay, <b>chưa</b> xử lý file nào của bạn.", p: { srv: [["sẵn sàng", "ok"]], br: ["(mở trang)"] } },
+    { n: "Trình duyệt xin main.jsx, rồi các file được import. Vite dịch JSX đúng những file được xin.", p: { srv: [["dịch main, App, Home", "pc"]], br: ["main.jsx", "App.jsx", "Home.jsx"] } },
+    { n: "Cart, Admin chưa mở nên chưa tốn công dịch.", p: { srv: ["Cart, Admin: chưa cần"] } },
+    { n: "Bạn sửa Home.jsx: chỉ gửi lại đúng module đó (<b>HMR</b>), thường giữ nguyên state.", p: { srv: [["gửi Home.jsx mới", "ok"]], br: ["main.jsx", "App.jsx", ["Home.jsx (mới)", "ok"]] } }] },
+]);
+
+/* terminal */
+const CM = [
+  ["npm create vite@latest my-app", "◇ Select a framework: <span class=ok>React</span>\n◇ Select a variant: <span class=ok>JavaScript</span>\nDone. Đã tạo thư mục my-app"],
+  ["cd my-app", ""],
+  ["npm install", "added 152 packages in 9s"],
+  ["npm run dev", "<span class=ok>VITE ready in 310 ms</span>\n➜ Local: http://localhost:5173/"],
+];
+const ERR = {
+  "1:0": "cd: my-app: Không có thư mục này. Chưa tạo dự án.", "2:0": "npm error enoent: không tìm thấy package.json. Chưa có dự án.", "3:0": "npm error enoent: không tìm thấy package.json. Chưa có dự án.",
+  "2:1": "npm error enoent: không tìm thấy package.json. Bạn đang đứng ngoài thư mục my-app.", "3:1": "npm error enoent: không tìm thấy package.json. Bạn đang đứng ngoài thư mục my-app.", "3:2": "sh: vite: not found. Chưa cài các gói trong package.json.",
+};
+let tm = 0, tlog = "";
+const prompt = () => `<span class="p">${tm >= 2 ? "~/my-app" : "~"} $</span> `;
+function drawTerm() { $("#term").innerHTML = tlog + prompt() + (tm === 4 ? '<span class="ok"># Dự án đang chạy!</span>' : "▌"); }
+$("#tmBtns").innerHTML = [2, 0, 3, 1].map((i) => `<button class="btn sm mono" type="button" data-i="${i}">${CM[i][0]}</button>`).join("");
+$("#tmBtns").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || tm === 4) return;
+  const i = +b.dataset.i; tlog += prompt() + CM[i][0] + "\n";
+  if (i === tm) { tlog += CM[i][1] ? CM[i][1] + "\n" : ""; tm++; }
+  else tlog += `<span class="d">${ERR[i + ":" + tm] || "Bước này đã làm rồi."}</span>\n`;
+  drawTerm();
+});
+$("#tmReset").addEventListener("click", () => { tm = 0; tlog = ""; drawTerm(); }); drawTerm();
+
+/* file tree */
+const FT = [
+  [0, "node_modules/", "Các gói npm đã cài. Không sửa tay, không đưa lên Git."],
+  [0, "public/", "Tài nguyên tĩnh, giữ nguyên đường dẫn: /favicon.svg."],
+  [0, "src/", "Toàn bộ mã nguồn của bạn."],
+  [1, "assets/", "Ảnh, icon được import vào component."],
+  [1, "components/", "Bạn tự tạo: Header.jsx, Button.jsx, ProductCard.jsx… Tên file trùng tên component."],
+  [1, "App.jsx", "Component gốc, chứa layout tổng thể và gọi các component con.", 'export default function App() {\n  return <h1>Xin chào React</h1>;\n}'],
+  [1, "App.css", "Style của riêng App, import trong App.jsx."],
+  [1, "index.css", "Style toàn cục, import trong main.jsx."],
+  [1, "main.jsx", "Điểm vào: gắn App vào #root.", 'import { createRoot } from "react-dom/client";\nimport "./index.css";\nimport App from "./App.jsx";\n\ncreateRoot(document.getElementById("root")).render(<App />);'],
+  [0, "index.html", "Trang HTML duy nhất, có #root và thẻ nạp main.jsx.", '<div id="root"></div>\n<script type="module" src="/src/main.jsx"><\/script>', "html"],
+  [0, "package.json", "Tên dự án, danh sách gói (dependencies) và các script.", '{\n  "scripts": { "dev": "vite", "build": "vite build" },\n  "dependencies": { "react": "…", "react-dom": "…" }\n}', "json"],
+  [0, "vite.config.js", "Cấu hình Vite: plugin React, Tailwind…", 'import react from "@vitejs/plugin-react";\nexport default { plugins: [react()] };'],
+];
+$("#ftree").innerHTML = FT.map((f, i) => `<button type="button" data-i="${i}">${"   ".repeat(f[0])}${f[1].endsWith("/") ? "📁" : "📄"} ${f[1]}</button>`).join("");
+function ft(i) { $$("#ftree button").forEach((b, k) => b.classList.toggle("on", k === i)); $("#ftName").textContent = FT[i][1]; $("#ftDesc").textContent = FT[i][2]; $("#ftCode").replaceChildren(...(FT[i][3] ? [T.codeBlock(FT[i][3], FT[i][4] || "jsx")] : [])); }
+$("#ftree").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ft(+b.dataset.i); }); ft(8);
+
+sim("#simBoot", [{ name: "", lang: "jsx", code: ["// index.html", '<div id="root"></div>', '<script type="module" src="/src/main.jsx">', "", "// main.jsx", 'import App from "./App.jsx";', 'const root = createRoot(document.getElementById("root"));', "root.render(<App />);", "", "// App.jsx", "function App() {", "  return <h1>Xin chào React</h1>;", "}"],
+  panels: [["dom", "DOM thật"], ["react", "React"]], steps: [
+    { l: 2, n: "Trình duyệt đọc index.html. Trong body chỉ có một div rỗng.", p: { dom: ['<div id="root"></div>'], react: [] } },
+    { l: 3, n: "Nạp main.jsx (kiểu module) và các file nó import.", p: { react: ["đang nạp module"] } },
+    { l: 7, n: "createRoot nhận #root làm vùng do React quản lý.", p: { react: [["quản lý #root", "pc"]] } },
+    { l: [8, 11, 12], n: "render(&lt;App /&gt;) → React <b>gọi hàm App()</b> và nhận về mô tả giao diện.", p: { react: ["quản lý #root", ["App() → h1", "pc"]] } },
+    { l: 2, n: "React ghi kết quả ra DOM. Người dùng thấy chữ.", p: { dom: [['<div id="root"><h1>Xin chào React</h1></div>', "ok"]] } }] }]);
+})();
+</script>
+</body>
+</html>

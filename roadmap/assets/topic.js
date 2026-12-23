@@ -79,60 +79,251 @@ $$("textarea.code-src").forEach((ta) => {
 });
 
 /* ================= live playground =================
-   <div class="play" data-title="…" data-h="260" [data-submit]> <textarea data-part="html|css|js">…</textarea> … </div> */
+   <div class="play" data-title="…" data-h="260" [data-submit] [data-lib="jquery"] [data-tailwind] [data-strict]>
+     <textarea data-part="html|css|js|jsx">…</textarea>   editable tabs
+     <textarea data-part="lib">…</textarea>               helper code that runs first (tab "API")
+     <textarea data-part="test">check("…", (t) => …)</textarea>   auto-graded checks, hidden
+     <textarea data-part="sol">…</textarea>               solution for the first js/jsx tab, behind a button
+   </div>
+   jsx: "import … from 'react'" / "export default" lines are accepted; <App /> is rendered automatically. */
 const BASE_CSS = "html{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1f2421;line-height:1.5}body{margin:12px}";
+const CDN = {
+  babel: "https://unpkg.com/@babel/standalone@7.26.4/babel.min.js",
+  react: ["https://unpkg.com/react@18.3.1/umd/react.development.js", "https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"],
+  jquery: "https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js",
+  tailwind: "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11",
+};
+let babelP = null;
+const loadBabel = () => babelP || (babelP = new Promise((ok, no) => {
+  const sc = document.createElement("script");
+  sc.src = CDN.babel; sc.onload = () => ok(window.Babel);
+  sc.onerror = () => { babelP = null; no(new Error("Không tải được bộ biên dịch JSX (cần kết nối mạng)")); };
+  document.head.append(sc);
+}));
+const compileJSX = async (code) => (await loadBabel()).transform(code, { presets: [["react", { runtime: "classic" }]], sourceType: "script" }).code;
+const stripModules = (c) => c.replace(/^[ \t]*import\s[^;\n]*;?[ \t]*$/gm, "").replace(/^([ \t]*)export default (?=function|class)/gm, "$1").replace(/^[ \t]*export default \w+;?[ \t]*$/gm, "").replace(/^([ \t]*)export (?=function|const|let|class)/gm, "$1");
+// runs inside the sandboxed iframe: forwards console, errors and check results to this page
+function frameHook(id, run, keepSubmit) {
+  const post = (level, text, ok) => parent.postMessage({ __play: id, run, level, text, ok }, "*");
+  const show = (v, d = 0) => {
+    if (typeof v === "string") return d ? JSON.stringify(v) : v;
+    if (v === null || typeof v !== "object") return typeof v === "function" ? `ƒ ${v.name || "ẩn danh"}()` : String(v);
+    if (v instanceof Error) return String(v);
+    if (v instanceof Element) return v.outerHTML.slice(0, 120);
+    if (d > 3) return "…";
+    if (v instanceof Map) return `Map(${v.size}) {${[...v].map(([k, x]) => show(k, d + 1) + " => " + show(x, d + 1)).join(", ")}}`;
+    if (v instanceof Set) return `Set(${v.size}) {${[...v].map((x) => show(x, d + 1)).join(", ")}}`;
+    if (v instanceof Date) return v.toISOString();
+    if (v instanceof RegExp || v instanceof Promise) return String(v);
+    if (Array.isArray(v)) return `[${v.map((x) => show(x, d + 1)).join(", ")}]`;
+    const name = v.constructor && v.constructor !== Object ? v.constructor.name + " " : "";
+    return `${name}{${Object.keys(v).slice(0, 20).map((k) => `${k}: ${show(v[k], d + 1)}`).join(", ")}}`;
+  };
+  const logs = [];
+  ["log", "info", "warn", "error", "debug", "table", "group"].forEach((k) => {
+    console[k] = (...a) => {
+      if (typeof a[0] === "string" && a[0].includes("%s")) { const f = a.shift().replace(/%s/g, () => String(a.shift() ?? "")); a = [f]; }
+      const text = a.map((x) => show(x)).join(" ");
+      if (text.startsWith("The browser build of Tailwind")) return;
+      logs.push(text); post(k, text);
+    };
+  });
+  addEventListener("error", (e) => post("error", e.message ? "Lỗi: " + e.message : "Không tải được: " + (e.target.src || "")), true);
+  addEventListener("unhandledrejection", (e) => post("error", "Promise bị từ chối mà không có catch: " + show(e.reason)));
+  try { void localStorage; } catch (e) {
+    const m = new Map();
+    Object.defineProperty(window, "localStorage", { value: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: (k) => { m.delete(k); }, clear: () => m.clear() } });
+  }
+  if (!keepSubmit) document.addEventListener("submit", (e) => {
+    const handled = e.defaultPrevented; e.preventDefault(); if (handled) return;
+    const f = e.target, q = new URLSearchParams(new FormData(f)).toString();
+    post("log", "Gửi form → " + (f.method || "get").toUpperCase() + " " + (f.getAttribute("action") || "(trang hiện tại)") + (q ? "  dữ liệu: " + q : ""));
+  });
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !a.getAttribute("href").startsWith("#")) { e.preventDefault(); post("log", "Bấm link → " + a.getAttribute("href")); } }, true);
+  const wait = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+  const el = (x) => { const n = typeof x === "string" ? document.querySelector(x) : x; if (!n) throw new Error("không tìm thấy phần tử " + x); return n; };
+  const t = {
+    logs, wait, q: (s) => document.querySelector(s), qa: (s) => [...document.querySelectorAll(s)], text: (s = "body") => el(s).textContent,
+    btn: (label) => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.includes(label)); if (!b) throw new Error("không có nút " + label); return b; },
+    click: async (x) => { el(x).click(); await wait(); },
+    type: async (x, v) => { const n = el(x); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(n), "value").set.call(n, v); n.dispatchEvent(new Event(n.tagName === "SELECT" ? "change" : "input", { bubbles: true })); await wait(); },
+  };
+  window.__runTests = async (fn, delay) => {
+    const list = [];
+    fn((name, f) => list.push([name, f]));
+    await wait(delay);
+    for (const [name, f] of list) {
+      let ok = false, why = "";
+      try { ok = !!(await f(t)); } catch (e) { why = " (" + e.message + ")"; }
+      post("check", name + why, ok);
+    }
+    post("checked", "");
+  };
+}
 let playSeq = 0;
 const plays = {};
 addEventListener("message", (e) => {
-  const d = e.data;
-  if (!d || d.__play == null || !plays[d.__play]) return;
-  const con = plays[d.__play];
-  const line = document.createElement("div");
-  if (d.level === "error") line.className = "err";
-  line.textContent = d.text;
-  con.append(line);
-  con.scrollTop = con.scrollHeight;
+  const d = e.data, pl = d && d.__play != null && plays[d.__play];
+  if (!pl) return;
+  if (d.run === pl.run + "t") {                       // hidden grading frame: only its check results matter
+    if (d.level === "check") pl.results.push([d.ok, d.text]);
+    if (d.level === "checked") { pl.showChecks(); pl.dropGrader(); }
+    return;
+  }
+  if (d.run !== pl.run) return;
+  if (pl.con) pl.log(d.text, d.level);
 });
 function buildPlay(el) {
   const id = ++playSeq;
-  const parts = $$("textarea[data-part]", el).map((ta) => ({ part: ta.dataset.part, code: dedent(ta.value) }));
+  const raw = $$("textarea[data-part]", el).map((ta) => ({ part: ta.dataset.part, code: dedent(ta.value) }));
+  const pick = (p) => (raw.find((x) => x.part === p) || {}).code;
+  const test = pick("test"), sol = pick("sol");
+  const parts = raw.filter((p) => p.part !== "test" && p.part !== "sol");
   const orig = parts.map((p) => p.code);
-  const hasJs = parts.some((p) => p.part === "js") || el.hasAttribute("data-console");
-  const label = { html: "HTML", css: "CSS", js: "JS" };
+  const isReact = parts.some((p) => p.part === "jsx");
+  const mainIdx = parts.findIndex((p) => p.part === "js" || p.part === "jsx");
+  const hasCon = mainIdx >= 0 || el.hasAttribute("data-console");
+  const label = { html: "HTML", css: "CSS", js: "JS", jsx: "JSX", lib: "API" };
   el.style.setProperty("--ph", (el.dataset.h || 240) + "px");
+  if (test) el.classList.add("challenge");
   el.innerHTML = `<div class="play-head"><span class="pt">${esc(el.dataset.title || "Sửa code và xem kết quả")}</span>
     <div class="seg">${parts.map((p, i) => `<button type="button" data-i="${i}" class="${i === 0 ? "on" : ""}">${label[p.part]}</button>`).join("")}</div>
+    ${sol ? `<button class="btn sm" type="button" data-sol>Xem lời giải</button>` : ""}
     <button class="btn sm" type="button" data-reset>↺ Khôi phục</button></div>
     <div class="play-body"><div class="play-ed">${parts.map((p, i) => `<textarea spellcheck="false" aria-label="${label[p.part]}" data-i="${i}" ${i ? "hidden" : ""}>${esc(p.code)}</textarea>`).join("")}</div>
-    <div class="play-pv"><iframe sandbox="allow-scripts allow-modals allow-forms" title="Kết quả"></iframe>${hasJs ? `<div class="play-con" aria-live="polite"><div class="muted">Console</div></div>` : ""}</div></div>
+    <div class="play-pv"><iframe sandbox="allow-scripts allow-modals allow-forms" title="Kết quả"></iframe>${hasCon ? `<div class="play-con" aria-live="polite"><div class="muted">Console</div></div>` : ""}</div></div>
+    ${test ? `<div class="play-checks" aria-live="polite"></div>` : ""}
     ${el.dataset.note ? `<div class="play-note">${el.dataset.note}</div>` : ""}`;
-  const tas = $$(".play-ed textarea", el), iframe = $("iframe", el), con = $(".play-con", el);
-  if (con) plays[id] = con;
-  const hook = `<script>(function(){var id=${id};function s(v){try{if(typeof v==='string')return v;if(v instanceof Element)return v.outerHTML.slice(0,120);return JSON.stringify(v)}catch(e){return String(v)}}
-['log','info','warn','error','table'].forEach(function(k){console[k]=function(){parent.postMessage({__play:id,level:k,text:[].map.call(arguments,s).join(' ')},'*')}});
-addEventListener('error',function(e){parent.postMessage({__play:id,level:'error',text:'Lỗi: '+e.message},'*')});
-${el.hasAttribute("data-submit") ? "" : `document.addEventListener('submit',function(e){e.preventDefault();var f=e.target,fd=new FormData(f),q=new URLSearchParams(fd).toString();parent.postMessage({__play:id,level:'log',text:'Gửi form → '+(f.method||'get').toUpperCase()+' '+(f.getAttribute('action')||'(trang hiện tại)')+(q?'  dữ liệu: '+q:'')},'*')},true);`}
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#')){e.preventDefault();parent.postMessage({__play:id,level:'log',text:'Bấm link → '+a.getAttribute('href')},'*')}},true);})();<\/script>`;
-  function run() {
-    const get = (p) => parts.map((x, i) => (x.part === p ? tas[i].value : "")).join("\n");
+  const tas = $$(".play-ed textarea", el), iframe = $("iframe", el), con = $(".play-con", el), chk = $(".play-checks", el);
+  const pl = (plays[id] = {
+    run: 0, con, results: [], grader: null,
+    dropGrader() { if (pl.grader) pl.grader.remove(); pl.grader = null; },
+    log(text, level) {
+      const line = document.createElement("div");
+      if (level === "error") line.className = "err";
+      line.textContent = text;
+      con.append(line);
+      while (con.children.length > 200) con.children[1].remove();
+      con.scrollTop = con.scrollHeight;
+    },
+    showChecks() {
+      const ok = pl.results.filter((r) => r[0]).length, n = pl.results.length;
+      el.classList.toggle("passed", ok === n);
+      chk.innerHTML = `<b>${ok === n ? "Đạt hết yêu cầu" : "Yêu cầu cần đạt"} · ${ok}/${n}</b><ul>${pl.results.map(([o, t]) => `<li class="${o ? "ok" : ""}">${esc(t)}</li>`).join("")}</ul>`;
+    },
+  });
+  const tag = (code) => `<script>${code.replace(/<\/script/gi, "<\\/script")}<\/script>`;
+  async function run() {
+    const my = ++pl.run;
+    pl.results = [];
+    pl.dropGrader();
+    const get = (p) => parts.map((x, i) => (x.part === p ? tas[i].value : "")).join("\n").trim();
     if (con) con.innerHTML = `<div class="muted">Console</div>`;
-    iframe.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>${BASE_CSS}${get("css")}</style>${hook}</head><body>${get("html")}${get("js") ? `<script>${get("js").replace(/<\/script/gi, "<\\/script")}<\/script>` : ""}</body></html>`;
+    if (chk) chk.innerHTML = `<b>Đang kiểm tra…</b>`;
+    let js = get("js"), libs = "", html = get("html");
+    if (el.dataset.lib) libs += `<script src="${CDN[el.dataset.lib]}"><\/script>`;
+    if (el.hasAttribute("data-tailwind")) libs += `<script src="${CDN.tailwind}"><\/script>`;
+    if (isReact) {
+      const src = stripModules(get("jsx"));
+      try { js = await compileJSX(src); }
+      catch (e) { if (my === pl.run) { pl.log(e.message.replace(/^unknown: /, "Lỗi cú pháp JSX: "), "error"); if (chk) chk.innerHTML = `<b>Sửa lỗi cú pháp để được kiểm tra</b>`; } return; }
+      if (my !== pl.run) return;
+      libs += CDN.react.map((u) => `<script crossorigin src="${u}"><\/script>`).join("") + tag("const {useState,useEffect,useLayoutEffect,useRef,useReducer,useMemo,useCallback,useContext,createContext,memo,useId,useTransition,useDeferredValue,Fragment,StrictMode}=React;const {createRoot}=ReactDOM;");
+      html = html || `<div id="root"></div>`;
+      if (!/createRoot\s*\(/.test(src)) js += `\n;if(typeof App!=="undefined")ReactDOM.createRoot(document.getElementById("root")).render(${el.hasAttribute("data-strict") ? "React.createElement(React.StrictMode,null,React.createElement(App))" : "React.createElement(App)"});`;
+    }
+    const lib = get("lib");
+    const page = (runId, checks) => `<!doctype html><html><head><meta charset="utf-8"><style>${BASE_CSS}${get("css")}</style>${tag(`(${frameHook})(${id},${JSON.stringify(runId)},${el.hasAttribute("data-submit")})`)}${libs}</head><body>${html}${lib ? tag(lib) : ""}${js ? tag(js) : ""}${checks ? tag(`__runTests(function(check){${test}\n},${isReact ? 150 : 30})`) : ""}</body></html>`;
+    iframe.srcdoc = page(my, false);
+    if (test) {                                        // grade a separate copy so the visible one stays untouched
+      const g = (pl.grader = document.createElement("iframe"));
+      g.className = "grader"; g.tabIndex = -1; g.setAttribute("aria-hidden", "true"); g.setAttribute("sandbox", "allow-scripts allow-forms");
+      g.srcdoc = page(my + "t", true);
+      iframe.after(g);
+    }
   }
   let t = 0;
   tas.forEach((ta) => {
-    ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 350); });
+    ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, isReact ? 600 : 350); });
     ta.addEventListener("keydown", (e) => {
       if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("  ", s, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); }
     });
   });
-  $(".seg", el).addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    $$(".seg button", el).forEach((x) => x.classList.toggle("on", x === b));
-    tas.forEach((ta) => (ta.hidden = ta.dataset.i !== b.dataset.i));
+  const tab = (i) => { $$(".play-head .seg button", el).forEach((x) => x.classList.toggle("on", +x.dataset.i === i)); tas.forEach((ta) => (ta.hidden = +ta.dataset.i !== i)); };
+  $(".seg", el).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) tab(+b.dataset.i); });
+  const solBtn = $("[data-sol]", el);
+  let mine = null;
+  if (solBtn) solBtn.addEventListener("click", () => {
+    if (mine == null) { mine = tas[mainIdx].value; tas[mainIdx].value = sol; solBtn.textContent = "Về bài của tôi"; }
+    else { tas[mainIdx].value = mine; mine = null; solBtn.textContent = "Xem lời giải"; }
+    tab(mainIdx); run();
   });
-  $("[data-reset]", el).addEventListener("click", () => { tas.forEach((ta, i) => (ta.value = orig[i])); run(); });
-  run();
+  $("[data-reset]", el).addEventListener("click", () => { tas.forEach((ta, i) => (ta.value = orig[i])); mine = null; if (solBtn) solBtn.textContent = "Xem lời giải"; run(); });
+  // React playgrounds are heavy: start each one only when it comes near the viewport
+  if (isReact) { const seen = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { seen.disconnect(); run(); } }, { rootMargin: "300px" }); seen.observe(el); }
+  else run();
 }
+
+/* ================= step-by-step simulator =================
+   sim("#id", [{ name, lang, code: [lines], panels: [["key","Tên"]], steps: [{ l: line|[lines], n: "ghi chú (HTML)", p: { key: ["chip", ["chip","ok|bad|pc"]] } }] }])
+   Panel contents carry over until a step replaces them. */
+function sim(sel, scenarios) {
+  const el = $(sel);
+  el.classList.add("sim");
+  el.innerHTML = `${scenarios.length > 1 ? `<div class="seg sim-tabs">${scenarios.map((s, i) => `<button type="button" data-i="${i}">${esc(s.name)}</button>`).join("")}</div>` : ""}
+    <div class="sim-grid"><div class="sim-code"></div><div class="sim-panels"></div></div><div class="sim-note" aria-live="polite"></div>
+    <div class="row"><button class="btn sm" type="button" data-a="prev">← Lùi</button><button class="btn sm primary" type="button" data-a="next">Bước tiếp →</button><button class="btn sm" type="button" data-a="auto">▶ Tự chạy</button><button class="btn sm" type="button" data-a="reset">↺ Từ đầu</button><span class="small muted" data-pos></span></div>`;
+  let cur = 0, i = 0, timer = 0;
+  const stop = () => { clearInterval(timer); timer = 0; $('[data-a="auto"]', el).textContent = "▶ Tự chạy"; };
+  function draw() {
+    const s = scenarios[cur], st = s.steps[i], state = {};
+    for (let k = 0; k <= i; k++) Object.assign(state, s.steps[k].p);
+    const on = [].concat(st.l ?? []);
+    $$(".sim-tabs button", el).forEach((b, k) => b.classList.toggle("on", k === cur));
+    const code = $(".sim-code", el);
+    code.hidden = !s.code;
+    $(".sim-grid", el).classList.toggle("nocode", !s.code);
+    if (s.code) code.innerHTML = s.code.map((c, k) => `<div class="${on.includes(k + 1) ? "hl" : ""}">${hl(c, s.lang || "js") || " "}</div>`).join("");
+    $(".sim-panels", el).innerHTML = s.panels.map(([k, name]) => `<div class="sim-panel${st.p && k in st.p ? " chg" : ""}"><b>${esc(name)}</b><div>${(state[k] || []).map((c) => (Array.isArray(c) ? `<span class="bx ${c[1]}">${esc(c[0])}</span>` : `<span class="bx">${esc(c)}</span>`)).join("") || '<span class="muted small">trống</span>'}</div></div>`).join("");
+    $(".sim-note", el).innerHTML = st.n;
+    $("[data-pos]", el).textContent = `Bước ${i + 1}/${s.steps.length}`;
+    $('[data-a="prev"]', el).disabled = i === 0;
+    $('[data-a="next"]', el).disabled = i === s.steps.length - 1;
+  }
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const last = () => scenarios[cur].steps.length - 1;
+    if (b.dataset.i) { cur = +b.dataset.i; i = 0; stop(); }
+    else if (b.dataset.a === "next") { i = Math.min(last(), i + 1); stop(); }
+    else if (b.dataset.a === "prev") { i = Math.max(0, i - 1); stop(); }
+    else if (b.dataset.a === "reset") { i = 0; stop(); }
+    else if (b.dataset.a === "auto") {
+      if (timer) stop();
+      else { if (i === last()) i = 0; b.textContent = "⏸ Dừng"; timer = setInterval(() => { if (i >= last()) return stop(); i++; draw(); }, 1800); }
+    }
+    draw();
+  });
+  draw();
+}
+
+/* ================= order exercise =================
+   <div class="order"><script type="application/json">{"q":"…","code":"…","lang":"js","items":["A","B"],"ans":[1,0],"why":"…"}</script></div>
+   items are shown as written; ans lists item indexes in the right order. */
+$$(".order").forEach((el) => {
+  const d = JSON.parse($("script", el).textContent);
+  el.innerHTML = `<div class="qt">${d.q}</div><div data-code></div><div class="row ord-src">${d.items.map((x, i) => `<button class="btn sm mono" type="button" data-i="${i}">${esc(x)}</button>`).join("")}</div>
+    <div class="ord-out" aria-live="polite"></div><div class="row"><button class="btn sm" type="button" data-clear>Xóa chọn</button></div><div class="qwhy">${d.why}</div>`;
+  if (d.code) $("[data-code]", el).append(codeBlock(d.code, d.lang || "js"));
+  let sel = [];
+  const draw = () => {
+    const full = sel.length === d.ans.length;
+    $$(".ord-src button", el).forEach((b) => (b.disabled = sel.includes(+b.dataset.i)));
+    $(".ord-out", el).innerHTML = d.ans.map((a, k) => `<span class="${k < sel.length ? (full ? (d.items[sel[k]] === d.items[a] ? "ok" : "bad") : "set") : ""}">${k + 1}. ${k < sel.length ? esc(d.items[sel[k]]) : "?"}</span>`).join("");
+    el.classList.toggle("answered", full);
+  };
+  el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.i) sel.push(+b.dataset.i); else if ("clear" in b.dataset) sel = []; else return; draw(); });
+  draw();
+});
 
 /* ================= quiz =================
    <div class="quiz"><script type="application/json">[{"q":"…","o":["…"],"a":0,"why":"…"}]</script></div>  (q/o/why may contain HTML) */
@@ -254,8 +445,8 @@ secs.forEach((s, i) => {
 });
 const finish = document.createElement("div");
 const prev = TOPICS[idx - 1], next = TOPICS[idx + 1];
-// topics after LAST_READY have no page yet: send "next" to the week page instead of a 404
-const LAST_READY = "12", nextHref = next && (next.n <= LAST_READY ? `${next.file}.html` : "../Tuan04_JavaScript_Advanced.html");
+// topics after LAST_READY have no page yet: send "next" to that week's page instead of a 404
+const LAST_READY = "19", nextHref = next && (next.n <= LAST_READY ? `${next.file}.html` : "../Tuan07_ReactJS_Part3.html#flux");
 finish.innerHTML = `<div class="finish"><p><b>Xong chủ đề “${esc(topic.t)}”?</b><br><span class="muted small">Đánh dấu để roadmap tô xanh ô chủ đề này.</span></p><button class="btn" type="button" id="doneTopic"></button><a class="btn primary" href="${ROOT}">Về lộ trình</a></div>
   <nav class="pager">${prev ? `<a href="${prev.file}.html"><small>← Chủ đề trước</small><b>${esc(prev.t)}</b></a>` : ""}${next ? `<a class="nx" href="${nextHref}"><small>Chủ đề tiếp →</small><b>${esc(next.t)}</b></a>` : ""}</nav>`;
 main.append(finish);
@@ -300,6 +491,12 @@ document.addEventListener("click", (e) => {
   applyTheme(nt); store.set(THEME_KEY, nt);
 });
 document.title = document.title || topic.t;
+// widgets change the page height after the browser picked its scroll target: land exactly on the #section once loaded
+addEventListener("load", () => {
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target) target.scrollIntoView();
+  setTimeout(() => document.documentElement.classList.add("smooth"), 300);   // smooth only for later in-page jumps
+});
 
-window.T = { $, $$, esc, hl, codeBlock, dedent, store, topic, TOPICS, PHASES };
+window.T = { $, $$, esc, hl, codeBlock, dedent, store, topic, TOPICS, PHASES, sim, compileJSX };
 })();

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bất đồng bộ & AJAX</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.tline{display:flex;flex-direction:column;gap:6px;font:12px var(--mono)}
+.tline>div{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center}
+.tline .track{position:relative;height:24px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.tline .track i{position:absolute;top:0;bottom:0;display:grid;place-items:center;font-style:normal;font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden}
+.b1{background:#2455c3}.b2{background:#a3530b}.b3{background:#2c7a3b}.b4{background:#5f45b5}.b0{background:#64748b}
+.origin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.origin input{width:100%;font:13px var(--mono)}
+.ui4{border:1px solid var(--border);border-radius:12px;padding:18px;min-height:120px;background:var(--surface);display:grid;place-items:center;text-align:center}
+@media(max-width:760px){.origin{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="p3" data-topic="14">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 3 · JavaScript · Tuần 04</div>
+  <h1>Bất đồng bộ &amp; AJAX</h1>
+  <p class="lead">Gọi server mất thời gian, nhưng trang không được đứng hình. Bài này giải thích <b>event loop</b>, rồi đi từ callback, Promise tới <code>async/await</code>, <code>fetch</code> và cách trang web được render.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 04 · tr. 36–55</span><span class="chip">11 mục</span><span class="chip">liên quan Câu 3 đề ôn tập</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Đoán đúng thứ tự output của code có setTimeout và Promise.</li>
+    <li>Viết async/await có xử lý lỗi đầy đủ.</li>
+    <li>Gọi API bằng fetch và hiển thị đủ 4 trạng thái giao diện.</li>
+    <li>So sánh được CSR, SSR và hydration.</li>
+  </ol>
+</header>
+
+<section class="sec" id="event-loop" data-title="Đồng bộ, bất đồng bộ & event loop">
+  <h2>Đồng bộ, bất đồng bộ &amp; event loop</h2>
+  <p>JavaScript chỉ có <b>một luồng</b> chạy code. Việc phải chờ (timer, mạng, sự kiện) được giao cho trình duyệt; khi xong, callback xếp hàng và <b>event loop</b> đưa nó trở lại lúc call stack trống.</p>
+  <div class="widget"><div class="widget-title">Event loop từng bước</div><p class="widget-sub">Mở lần lượt ba kịch bản. Trước mỗi bước, thử đoán dòng nào được in tiếp.</p><div id="simLoop"></div></div>
+  <div class="callout key"><b class="t">Luật cần nhớ</b>Code đồng bộ chạy hết → <b>toàn bộ</b> microtask (<code>.then</code>, phần sau <code>await</code>) → <b>một</b> callback trong hàng đợi (<code>setTimeout</code>, sự kiện) → lặp lại.</div>
+  <div class="order"><script type="application/json">{"q":"Bấm các chữ theo đúng thứ tự được in ra","code":"console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");","items":["A","B","C","D"],"ans":[0,3,2,1],"why":"A, D là code đồng bộ. C là microtask nên chạy trước B, dù setTimeout đặt 0 ms."}</script></div>
+  <div class="order"><script type="application/json">{"q":"Khó hơn: có async/await","code":"async function run() {\n  console.log(\"1\");\n  await null;\n  console.log(\"2\");\n}\nsetTimeout(() => console.log(\"3\"), 0);\nrun();\nconsole.log(\"4\");","items":["1","2","3","4"],"ans":[0,3,1,2],"why":"Trước await, hàm async chạy đồng bộ nên in 1. Tới await, hàm tạm dừng, trả quyền cho dòng in 4. Phần sau await là microtask (2), rồi mới tới timer (3)."}</script></div>
+</section>
+
+<section class="sec" id="callback" data-title="Callback & timer">
+  <h2>Callback &amp; timer</h2>
+  <p><b>Callback</b> là hàm truyền vào hàm khác để được gọi sau. <code>setTimeout(fn, ms)</code> chạy một lần, <code>setInterval(fn, ms)</code> lặp lại; hủy bằng <code>clearTimeout</code>, <code>clearInterval</code>.</p>
+  <div class="play" data-title="Đồng hồ đếm và timer bị hủy" data-h="250">
+    <textarea data-part="js">
+      const out = document.querySelector("#out");
+      let id = null, s = 0;
+      document.querySelector("#start").addEventListener("click", () => {
+        if (id) return;                     // thử xóa dòng này rồi bấm Bắt đầu nhiều lần
+        id = setInterval(() => { out.textContent = ++s; }, 500);
+      });
+      document.querySelector("#stop").addEventListener("click", () => {
+        clearInterval(id);
+        id = null;
+      });
+
+      const t = setTimeout(() => console.log("Không bao giờ in"), 1000);
+      clearTimeout(t);
+      setTimeout(() => console.log("In sau 1 giây"), 1000);
+      console.log("In trước");
+    </textarea>
+    <textarea data-part="html">
+      <h2 id="out">0</h2>
+      <button id="start">Bắt đầu</button> <button id="stop">Dừng</button>
+    </textarea>
+  </div>
+  <h3>Callback hell: cùng một việc, ba cách viết</h3>
+  <div class="tabset">
+    <div data-tab="Callback lồng nhau"><textarea class="code-src" data-lang="js">
+      login(user, () => {
+        getProfile(() => {
+          getCourses(() => {
+            renderDashboard(() => console.log("Done"));
+          });
+        });
+      });
+      // Mỗi tầng phải tự xử lý lỗi, càng nhiều bước càng thụt vào
+    </textarea></div>
+    <div data-tab="Promise"><textarea class="code-src" data-lang="js">
+      login(user)
+        .then(getProfile)
+        .then(getCourses)
+        .then(renderDashboard)
+        .catch(showError);          // một chỗ bắt lỗi cho mọi bước
+    </textarea></div>
+    <div data-tab="async/await"><textarea class="code-src" data-lang="js">
+      try {
+        await login(user);
+        const profile = await getProfile();
+        const courses = await getCourses(profile);
+        renderDashboard(courses);
+      } catch (err) {
+        showError(err);
+      }
+    </textarea></div>
+  </div>
+</section>
+
+<section class="sec" id="promise" data-title="Promise">
+  <h2>Promise</h2>
+  <p>Promise đại diện cho một kết quả <b>sẽ có sau</b>. Nó chỉ đổi trạng thái <b>một lần</b>.</p>
+  <div class="widget"><div class="widget-title">Vòng đời của một Promise</div><p class="widget-sub">Chọn thành công hoặc thất bại và xem lời gọi đi qua đâu.</p><div id="simProm"></div></div>
+  <div class="play" data-title="Chuỗi then: giá trị trả về truyền sang bước sau" data-h="290">
+    <textarea data-part="js">
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      function doChore(chore) {
+        return new Promise((resolve, reject) => {
+          console.log(`Bắt đầu ${chore}...`);
+          setTimeout(() => {
+            if (chore) resolve(`Xong ${chore}!`);
+            else reject(new Error("không có việc"));
+          }, 600);
+        });
+      }
+
+      doChore("task-01")
+        .then((msg) => { console.log(msg); return doChore(""); })  // trả Promise: bước sau chờ nó
+        .then(() => console.log("Dòng này bị bỏ qua"))
+        .catch((err) => console.log("Bắt được:", err.message))
+        .finally(() => console.log("Luôn chạy"));
+      console.log("task-02");
+    </textarea>
+  </div>
+  <p class="small muted">Slide 40–41 dùng <code>sleep(2000)</code>, hàm này không có sẵn trong JavaScript; thay bằng <code>setTimeout</code> hoặc <code>await wait(2000)</code> như trên. Trong <code>.catch(error =&gt; …)</code> phải dùng đúng tên <code>error</code>.</p>
+</section>
+
+<section class="sec" id="async-await" data-title="async / await">
+  <h2>async / await</h2>
+  <ul>
+    <li><code>async</code> trước hàm: hàm luôn trả về Promise. <code>return x</code> thành resolve, <code>throw</code> thành reject.</li>
+    <li><code>await</code>: tạm dừng <b>hàm đó</b> tới khi Promise xong. Trang vẫn hoạt động bình thường.</li>
+  </ul>
+  <div class="widget">
+    <div class="widget-title">Chờ lần lượt hay chờ cùng lúc?</div>
+    <p class="widget-sub">Ba request độc lập. Kéo thời gian từng request để so tổng thời gian.</p>
+    <div id="parCtl"></div>
+    <div class="tline" id="parView" style="margin-top:10px"></div>
+    <div class="callout pc" id="parNote" style="margin-bottom:0"></div>
+  </div>
+  <div class="play" data-title="Thử thách 1: tải danh sách có xử lý lỗi (slide 42)" data-h="350">
+    <textarea data-part="js">
+      const list = document.querySelector("#list");
+      const msg = document.querySelector("#msg");
+
+      // Yêu cầu:
+      // - hiện "Đang tải..." ở #msg khi bắt đầu
+      // - thành công: thêm mỗi sinh viên thành một <li>, xóa thông báo
+      // - lỗi HTTP hoặc lỗi mạng: #msg = "Không tải được danh sách"
+      async function loadStudents(url) {
+        list.replaceChildren();
+        const response = fetch(url);
+        const students = response.json();
+      }
+
+      document.querySelector("#ok").onclick = () => loadStudents("/api/students");
+      document.querySelector("#bad").onclick = () => loadStudents("/api/khong-co");
+    </textarea>
+    <textarea data-part="html">
+      <button id="ok">Tải đúng</button> <button id="bad">Tải sai URL</button>
+      <p id="msg"></p>
+      <ul id="list"></ul>
+    </textarea>
+    <textarea data-part="lib">
+      // server giả lập: có độ trễ, trả về Response thật
+      window.fetch = async (url) => {
+        await new Promise((r) => setTimeout(r, 120));
+        if (url === "/api/loi-mang") throw new TypeError("Failed to fetch");
+        const ok = url === "/api/students";
+        return new Response(JSON.stringify(ok ? [{ name: "An" }, { name: "Bình" }] : { error: "Not found" }),
+          { status: ok ? 200 : 404 });
+      };
+    </textarea>
+    <textarea data-part="test">
+      const go = (u) => Promise.resolve(loadStudents(u)).catch(() => {});
+      check('đang tải: #msg có chữ "Đang tải"', async (t) => { const p = go("/api/students"); await t.wait(20); const ok = t.text("#msg").includes("Đang tải"); await p; await t.wait(200); return ok; });
+      check("thành công: 2 thẻ li, hết thông báo", async (t) => { await go("/api/students"); await t.wait(200); return t.qa("#list li").length === 2 && t.text("#list li") === "An" && t.text("#msg") === ""; });
+      check("HTTP 404: báo lỗi, không có li", async (t) => { await go("/api/khong-co"); await t.wait(200); return t.text("#msg") === "Không tải được danh sách" && !t.q("#list li"); });
+      check("lỗi mạng: cũng báo lỗi", async (t) => { await go("/api/loi-mang"); await t.wait(200); return t.text("#msg") === "Không tải được danh sách"; });
+    </textarea>
+    <textarea data-part="sol">
+      const list = document.querySelector("#list");
+      const msg = document.querySelector("#msg");
+
+      async function loadStudents(url) {
+        list.replaceChildren();
+        msg.textContent = "Đang tải...";
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);  // fetch không tự báo lỗi 404
+          const students = await response.json();
+          for (const s of students) {
+            const li = document.createElement("li");
+            li.textContent = s.name;
+            list.append(li);
+          }
+          msg.textContent = "";
+        } catch (err) {
+          console.error(err);                              // chi tiết cho lập trình viên
+          msg.textContent = "Không tải được danh sách";    // dễ hiểu cho người dùng
+        }
+      }
+
+      document.querySelector("#ok").onclick = () => loadStudents("/api/students");
+      document.querySelector("#bad").onclick = () => loadStudents("/api/khong-co");
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="http-json" data-title="Request, response & JSON">
+  <h2>Request, response &amp; JSON</h2>
+  <div class="widget">
+    <div class="widget-title">Xem thông điệp HTTP thật</div>
+    <p class="widget-sub">Chọn thao tác để xem request gửi đi và response trả về.</p>
+    <div class="seg" id="httpSeg" style="margin-bottom:10px"></div>
+    <div class="grid2"><div><div class="small muted">Request</div><div class="out" id="httpReq"></div></div><div><div class="small muted">Response</div><div class="out" id="httpRes"></div></div></div>
+    <p class="small" id="httpNote"></p>
+  </div>
+  <div class="play" data-title="JSON: chuỗi ↔ object" data-h="200">
+    <textarea data-part="js">
+      const text = '[{ "name": "ABC", "age": 30 }, { "name": "MNH", "age": 23 }]';
+      const people = JSON.parse(text);          // chuỗi → object
+      console.log(people[0].name, people.length);
+      console.log(JSON.stringify(people[1]));   // object → chuỗi
+      console.log(JSON.stringify({ a: undefined, f() {}, d: new Date(0) })); // mất undefined và hàm
+      try { JSON.parse("{ name: 'An' }"); }     // JSON bắt buộc dùng nháy kép
+      catch (e) { console.log("Lỗi:", e.name); }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="fetch" data-title="AJAX với fetch">
+  <h2>AJAX với fetch</h2>
+  <p><b>AJAX</b> là gửi request bằng JavaScript và cập nhật một phần trang, không tải lại cả trang. Cách cũ là <code>XMLHttpRequest</code> (gắn <code>onload</code>, <code>onerror</code> rồi <code>open</code>, <code>send</code>); cách hiện đại là <code>fetch</code>, trả về Promise.</p>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="js" data-title="GET">
+      const res = await fetch("/api/students");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const students = await res.json();
+    </textarea>
+    <textarea class="code-src" data-lang="js" data-title="POST">
+      const res = await fetch("/api/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(student),
+      });
+    </textarea>
+  </div>
+  <div class="callout bad"><b class="t">fetch không coi 404, 500 là lỗi</b>Promise của <code>fetch</code> chỉ reject khi <b>không nhận được phản hồi</b> (mất mạng, bị CORS chặn). Với 404 hay 500 nó vẫn resolve, nên luôn phải kiểm tra <code>res.ok</code>.</div>
+</section>
+
+<section class="sec" id="ui-states" data-title="4 trạng thái UI, CORS & bảo mật">
+  <h2>4 trạng thái UI, CORS &amp; bảo mật</h2>
+  <div class="widget">
+    <div class="widget-title">Một danh sách, bốn khuôn mặt</div>
+    <p class="widget-sub">Thiếu một trạng thái là người dùng gặp màn hình khó hiểu.</p>
+    <div class="seg" id="uiSeg" style="margin-bottom:10px"></div>
+    <div class="grid2"><div class="ui4" id="uiView"></div><div class="out" id="uiCode"></div></div>
+  </div>
+  <h3>CORS: hai địa chỉ có cùng origin không?</h3>
+  <div class="widget">
+    <div class="widget-title">Máy so origin</div>
+    <p class="widget-sub">Origin = giao thức + tên miền + cổng. Đường dẫn không tính.</p>
+    <div class="origin"><label class="small">Trang web<input id="o1" value="http://localhost:3000/home"></label><label class="small">API được gọi<input id="o2" value="http://localhost:8080/api/students"></label></div>
+    <div class="out" id="oOut" style="margin-top:10px" aria-live="polite"></div>
+  </div>
+  <p>Khác origin thì trình duyệt chỉ cho JavaScript đọc kết quả khi <b>server</b> trả header cho phép, ví dụ <code>Access-Control-Allow-Origin: http://localhost:3000</code>. Không thể “sửa thật” lỗi CORS chỉ bằng code frontend.</p>
+  <div class="grid2">
+    <div class="card do"><span class="lbl">NÊN</span><ul><li>Server luôn kiểm tra lại dữ liệu.</li><li>Dùng <code>textContent</code> cho dữ liệu người dùng.</li><li>Dùng HTTPS khi chạy thật.</li></ul></div>
+    <div class="card dont"><span class="lbl">TRÁNH</span><ul><li>Để secret key trong JavaScript frontend: ai cũng xem được.</li><li>Hiện lỗi kỹ thuật (câu SQL, stack trace) cho người dùng.</li><li><code>innerHTML = userInput</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec" id="csr-ssr" data-title="CSR, SSR & hydration">
+  <h2>CSR, SSR &amp; hydration</h2>
+  <p><b>Render</b> là biến dữ liệu thành cây HTML người dùng thấy được. Câu hỏi là <b>ai</b> làm việc đó.</p>
+  <div class="widget"><div class="widget-title">Người dùng thấy gì theo thời gian?</div><p class="widget-sub">Để ý lúc nào <b>thấy nội dung</b> và lúc nào <b>bấm được</b>.</p><div id="simRender"></div></div>
+  <div class="widget">
+    <div class="widget-title">Mạng chậm, JavaScript nặng thì sao?</div>
+    <p class="widget-sub">Mô hình đơn giản để so sánh, không phải số đo thật.</p>
+    <div class="ctl"><label for="rJs">Kích thước JS</label><input type="range" id="rJs" min="100" max="2000" step="100" value="800"><output id="rJsO"></output></div>
+    <div class="ctl"><label for="rNet">Tốc độ mạng</label><input type="range" id="rNet" min="1" max="20" value="4"><output id="rNetO"></output></div>
+    <div class="tline" id="rView" style="margin-top:8px"></div>
+    <div class="callout pc" id="rNote" style="margin-bottom:0"></div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Tiêu chí</th><th>CSR</th><th>SSR</th></tr>
+    <tr><td>Lần tải đầu</td><td>Chậm, có lúc trang trắng</td><td>Nội dung hiện sớm</td></tr>
+    <tr><td>Chuyển trang</td><td>Rất nhanh</td><td>Chậm hơn nếu phải tải lại trang</td></tr>
+    <tr><td>SEO</td><td>Kém thuận lợi</td><td>Tốt</td></tr>
+    <tr><td>Gánh nặng</td><td>Thiết bị người dùng</td><td>Server</td></tr>
+    <tr><td>Hợp với</td><td>App sau đăng nhập, dashboard</td><td>Trang công khai: báo, cửa hàng, blog</td></tr>
+    <tr><td>Ví dụ</td><td>React, Vue</td><td>Next.js, Nuxt.js, ASP.NET</td></tr>
+  </table></div>
+</section>
+
+<section class="sec" id="bt-mau-nen" data-title="Bài tập: Background Generator" data-kind="ex">
+  <h2>Bài tập: Background Generator</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 55)</b>Trang tạo màu nền đơn giản, chọn hai màu và thấy nền gradient đổi <b>ngay lập tức</b>, kèm dòng CSS để sao chép.</div>
+  <div class="play" data-title="Thử thách 2: Background Generator" data-h="340">
+    <textarea data-part="js">
+      const c1 = document.querySelector("#c1");
+      const c2 = document.querySelector("#c2");
+      const css = document.querySelector("#css");
+
+      function update() {
+        // TODO: đặt document.body.style.background là
+        // linear-gradient(to right, <màu 1>, <màu 2>) và ghi chuỗi đó vào #css
+      }
+
+      // TODO: gọi update khi người dùng kéo chọn màu (sự kiện nào chạy liên tục?)
+      // TODO: nút #random đặt hai màu ngẫu nhiên dạng #rrggbb
+      update();
+    </textarea>
+    <textarea data-part="html">
+      <h2>BACKGROUND GENERATOR</h2>
+      <input type="color" id="c1" value="#ff0000">
+      <input type="color" id="c2" value="#ffff00">
+      <button id="random">Ngẫu nhiên</button>
+      <p id="css"></p>
+    </textarea>
+    <textarea data-part="css">
+      body { text-align: center; min-height: 90vh; }
+      #css { background: #fffc; padding: 8px; font-family: monospace; }
+    </textarea>
+    <textarea data-part="test">
+      check("mở trang: #css có linear-gradient với 2 màu ban đầu", (t) => /linear-gradient\(to right,\s*#ff0000,\s*#ffff00\)/.test(t.text("#css")));
+      check("nền trang là gradient", () => document.body.style.background.includes("linear-gradient"));
+      check("đổi màu 1 → cập nhật ngay (sự kiện input)", async (t) => { await t.type("#c1", "#00ff00"); return t.text("#css").includes("#00ff00"); });
+      check("nút Ngẫu nhiên đổi màu, đúng dạng #rrggbb", async (t) => { const a = t.text("#css"); await t.click("#random"); return t.text("#css") !== a && (t.text("#css").match(/#[0-9a-f]{6}\b/g) || []).length === 2; });
+    </textarea>
+    <textarea data-part="sol">
+      const c1 = document.querySelector("#c1");
+      const c2 = document.querySelector("#c2");
+      const css = document.querySelector("#css");
+
+      function update() {
+        const value = `linear-gradient(to right, ${c1.value}, ${c2.value})`;
+        document.body.style.background = value;
+        css.textContent = value;
+      }
+
+      const randomColor = () =>
+        "#" + Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, "0");
+
+      c1.addEventListener("input", update);     // input: chạy liên tục khi kéo
+      c2.addEventListener("input", update);     // change: chỉ chạy khi đóng bảng màu
+      document.querySelector("#random").addEventListener("click", () => {
+        c1.value = randomColor();
+        c2.value = randomColor();
+        update();
+      });
+      update();
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="bt-users" data-title="Bài tập: AJAX danh sách user" data-kind="ex">
+  <h2>Bài tập: AJAX danh sách user</h2>
+  <div class="callout pc"><b class="t">Đề bài (slide 55)</b>Dùng dữ liệu từ <code>https://reqres.in</code>, trình bày bảng người dùng bằng AJAX, có phân trang và tìm kiếm.</div>
+  <p>Khung dưới dùng <b>server giả lập</b> trả đúng cấu trúc của reqres (<code>page, per_page, total, total_pages, data</code>), nên luôn chạy được. Khi nộp bài, bỏ phần API giả và gọi địa chỉ thật; reqres hiện yêu cầu header <code>x-api-key</code> lấy từ trang của họ.</p>
+  <div class="play" data-title="Thử thách 3: bảng user, phân trang, tìm kiếm" data-h="430">
+    <textarea data-part="js">
+      const tbody = document.querySelector("tbody");
+      const pages = document.querySelector("#pages");
+      const search = document.querySelector("#search");
+      let users = [];
+
+      function renderRows() {
+        // TODO: lọc users theo tên/email (không phân biệt hoa thường)
+        // rồi tạo mỗi user một <tr> gồm id, họ tên, email.
+        // Không có ai thì hiện một dòng "Không có kết quả"
+      }
+
+      function renderPages(current, total) {
+        // TODO: tạo total nút 1..total, nút hiện tại có class "on", bấm thì load(trang)
+      }
+
+      async function load(page) {
+        // TODO: gọi /api/users?page=…, kiểm tra res.ok, lưu users, vẽ bảng và nút
+      }
+
+      // TODO: gõ ở #search thì vẽ lại bảng
+      load(1);
+    </textarea>
+    <textarea data-part="html">
+      <input id="search" placeholder="Tìm tên hoặc email">
+      <table>
+        <thead><tr><th>ID</th><th>Họ tên</th><th>Email</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="pages"></div>
+    </textarea>
+    <textarea data-part="css">
+      table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+      td, th { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
+      #pages button { margin-right: 4px; }
+      #pages .on { background: #2455c3; color: #fff; }
+    </textarea>
+    <textarea data-part="lib">
+      const NAMES = ["George Bluth", "Janet Weaver", "Emma Wong", "Eve Holt", "Charles Morris", "Tracey Ramos",
+        "Michael Lawson", "Lindsay Ferguson", "Tobias Funke", "Byron Fields", "George Edwards", "Rachel Howell"];
+      const DB = NAMES.map((n, i) => {
+        const [first_name, last_name] = n.split(" ");
+        return { id: i + 1, first_name, last_name, email: `${first_name}.${last_name}@reqres.in`.toLowerCase() };
+      });
+      window.fetch = async (url) => {
+        await new Promise((r) => setTimeout(r, 60));
+        const page = Number(new URL(url, "https://reqres.in").searchParams.get("page") || 1);
+        const body = { page, per_page: 4, total: 12, total_pages: 3, data: DB.slice((page - 1) * 4, page * 4) };
+        return new Response(JSON.stringify(body), { status: 200 });
+      };
+    </textarea>
+    <textarea data-part="test">
+      check("trang 1 có 4 dòng, dòng đầu là George Bluth", async (t) => { await t.wait(250); return t.qa("tbody tr").length === 4 && t.text("tbody tr").includes("George Bluth"); });
+      check("có 3 nút trang, nút 1 đang chọn", (t) => t.qa("#pages button").length === 3 && t.text("#pages .on").trim() === "1");
+      check('gõ "WONG" → còn đúng 1 dòng', async (t) => { await t.type("#search", "WONG"); const ok = t.qa("tbody tr").length === 1 && t.text("tbody").includes("Emma"); await t.type("#search", ""); return ok; });
+      check("tìm không ra → báo Không có kết quả", async (t) => { await t.type("#search", "zzz"); const ok = t.text("tbody").includes("Không có kết quả"); await t.type("#search", ""); return ok; });
+      check("bấm trang 3 → có Rachel Howell", async (t) => { t.qa("#pages button")[2].click(); await t.wait(250); return t.text("tbody").includes("Rachel Howell") && t.text("#pages .on").trim() === "3"; });
+    </textarea>
+    <textarea data-part="sol">
+      const tbody = document.querySelector("tbody");
+      const pages = document.querySelector("#pages");
+      const search = document.querySelector("#search");
+      let users = [];
+
+      function row(...cells) {
+        const tr = document.createElement("tr");
+        for (const c of cells) tr.insertCell().textContent = c;   // textContent: an toàn
+        return tr;
+      }
+
+      function renderRows() {
+        const key = search.value.trim().toLowerCase();
+        const found = users.filter((u) =>
+          `${u.first_name} ${u.last_name} ${u.email}`.toLowerCase().includes(key));
+        const rows = found.map((u) => row(u.id, `${u.first_name} ${u.last_name}`, u.email));
+        tbody.replaceChildren(...(rows.length ? rows : [row("", "Không có kết quả", "")]));
+      }
+
+      function renderPages(current, total) {
+        pages.replaceChildren();
+        for (let p = 1; p <= total; p++) {
+          const b = document.createElement("button");
+          b.textContent = p;
+          b.classList.toggle("on", p === current);
+          b.addEventListener("click", () => load(p));
+          pages.append(b);
+        }
+      }
+
+      async function load(page) {
+        try {
+          const res = await fetch(`/api/users?page=${page}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const body = await res.json();
+          users = body.data;
+          renderRows();
+          renderPages(body.page, body.total_pages);
+        } catch (err) {
+          console.error(err);
+          tbody.replaceChildren(row("", "Không tải được dữ liệu", ""));
+        }
+      }
+
+      search.addEventListener("input", renderRows);
+      load(1);
+    </textarea>
+  </div>
+  <div class="callout"><b class="t">Nghĩ thêm</b>Ô tìm kiếm này chỉ lọc trong trang đang xem. Muốn tìm trong toàn bộ dữ liệu thì server phải hỗ trợ tham số tìm kiếm. Bấm trang 1 rồi trang 2 thật nhanh, nếu trang 1 về sau thì sao? Đó là <b>race condition</b>, học ở bài <a href="19-hooks-useeffect.html#race">Hooks &amp; useEffect</a>.</div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>setTimeout(fn, 0)</code> chạy fn khi nào?","o":["Ngay lập tức","Sau khi code đồng bộ và các microtask xong","Trước mọi Promise","Đúng 0 ms sau"],"a":1,"why":"Callback phải chờ stack trống và microtask queue cạn."},
+    {"q":"API trả 500. <code>await fetch(url)</code> sẽ?","o":["Ném lỗi, nhảy vào catch","Trả về Response có ok = false","Trả về null","Chờ mãi"],"a":1,"why":"fetch chỉ reject khi không nhận được phản hồi; phải tự kiểm tra res.ok."},
+    {"q":"Ba request độc lập, mỗi cái 1 giây. Dùng <code>Promise.all</code> mất khoảng?","o":["1 giây","2 giây","3 giây","0 giây"],"a":0,"why":"Chạy cùng lúc nên tổng thời gian bằng request lâu nhất."},
+    {"q":"Hàm <code>async</code> có <code>return 5</code> thì gọi hàm nhận được?","o":["5","Promise resolve với 5","undefined","Lỗi"],"a":1,"why":"Hàm async luôn trả về Promise, cần await để lấy 5."},
+    {"q":"Lỗi CORS được sửa ở đâu?","o":["Trong CSS","Trong fetch bằng cách thêm await","Cấu hình header ở server","Trong HTML meta"],"a":2,"why":"Server phải trả Access-Control-Allow-Origin phù hợp."},
+    {"q":"Trang SSR đã hiện nội dung nhưng bấm nút chưa ăn. Vì sao?","o":["Server lỗi","Chưa hydration xong","Sai CSS","Mất cookie"],"a":1,"why":"HTML hiện trước, JavaScript phải tải và gắn sự kiện xong mới tương tác được."},
+    {"q":"Danh sách tải xong nhưng không có phần tử nào. Nên hiển thị?","o":["Vòng xoay loading","Thông báo trống (empty state)","Thông báo lỗi","Màn hình trắng"],"a":1,"why":"Trống khác với lỗi và khác với đang tải."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl, sim, compileJSX } = T;
+const P5 = [["stack", "Call stack (đang chạy)"], ["web", "Web API (trình duyệt lo)"], ["micro", "Microtask queue"], ["queue", "Callback queue"], ["out", "Console"]];
+sim("#simLoop", [
+  { name: "setTimeout", code: ['console.log("A");', "setTimeout(() => {", '  console.log("B");', "}, 1000);", 'console.log("C");'], panels: P5.filter((x) => x[0] !== "micro"), steps: [
+    { l: 1, n: "Dòng 1 vào call stack, chạy, in A.", p: { stack: ['log("A")'], out: ["A"] } },
+    { l: [2, 4], n: "setTimeout giao timer 1 giây cho trình duyệt rồi <b>kết thúc ngay</b>.", p: { stack: ["setTimeout"], web: [["⏱ 1000 ms → in B", "pc"]] } },
+    { l: 5, n: "Không chờ: dòng 5 chạy luôn, in C.", p: { stack: ['log("C")'], out: ["A", "C"] } },
+    { n: "Code chính xong, stack trống. Trang vẫn nhận click trong lúc timer đếm.", p: { stack: [] } },
+    { n: "Hết 1 giây: callback được xếp vào hàng đợi.", p: { web: [], queue: [["in B", "pc"]] } },
+    { l: 3, n: "Event loop thấy stack trống, đưa callback vào chạy. In B.", p: { queue: [], stack: ['log("B")'], out: ["A", "C", ["B", "ok"]] } }] },
+  { name: "Promise và timer", code: ['console.log("A");', 'setTimeout(() => console.log("B"), 0);', "Promise.resolve()", '  .then(() => console.log("C"));', 'console.log("D");'], panels: P5, steps: [
+    { l: 1, n: "In A.", p: { stack: ['log("A")'], out: ["A"] } },
+    { l: 2, n: "Timer 0 ms hết gần như ngay, nhưng callback vẫn phải <b>xếp hàng</b>.", p: { stack: ["setTimeout"], queue: [["in B", "pc"]] } },
+    { l: [3, 4], n: "Promise đã xong, callback của <code>then</code> vào hàng <b>microtask</b>.", p: { stack: ["then"], micro: [["in C", "pc"]] } },
+    { l: 5, n: "Code đồng bộ chạy nốt, in D.", p: { stack: ['log("D")'], out: ["A", "D"] } },
+    { l: 4, n: "Stack trống: microtask được ưu tiên trước. In C.", p: { stack: ['log("C")'], micro: [], out: ["A", "D", ["C", "ok"]] } },
+    { l: 2, n: "Hết microtask mới tới callback queue. In B.", p: { stack: ['log("B")'], queue: [], out: ["A", "D", "C", ["B", "ok"]] } }] },
+  { name: "async / await", code: ["async function load() {", '  console.log("1");', "  const data = await getData();", '  console.log("3", data);', "}", "load();", 'console.log("2");'], panels: P5, steps: [
+    { l: [6, 2], n: "Gọi load(): phần trước await chạy <b>đồng bộ</b>, in 1.", p: { stack: ["load()"], out: ["1"] } },
+    { l: 3, n: "Gặp await: load() tạm dừng và rời khỏi stack, chờ dữ liệu.", p: { stack: [], web: [["getData đang tải", "pc"]] } },
+    { l: 7, n: "Dòng sau lời gọi load() chạy tiếp, in 2.", p: { stack: ['log("2")'], out: ["1", "2"] } },
+    { n: "Dữ liệu về: phần còn lại của load() thành microtask.", p: { stack: [], web: [], micro: [["tiếp tục load()", "pc"]] } },
+    { l: 4, n: "load() chạy tiếp từ chỗ dừng, in 3.", p: { micro: [], stack: ["load() tiếp"], out: ["1", "2", ["3 data", "ok"]] } }] },
+]);
+
+sim("#simProm", [["Thành công", 1], ["Thất bại", 0]].map(([name, ok]) => ({ name, code: ["const p = new Promise((resolve, reject) => {", "  setTimeout(() => " + (ok ? 'resolve("dữ liệu")' : 'reject(new Error("hỏng"))') + ", 1000);", "});", "p.then((v) => show(v))", " .catch((e) => showError(e))", " .finally(() => hideLoading());"],
+  panels: [["st", "Trạng thái"], ["val", "Kết quả"], ["run", "Hàm được gọi"]], steps: [
+    { l: [1, 2], n: "Hàm trong new Promise chạy ngay. Promise ở trạng thái <b>pending</b>.", p: { st: [["pending", "pc"]], val: [], run: [] } },
+    { l: [4, 5, 6], n: "Đăng ký trước các việc cần làm khi có kết quả. Chưa hàm nào chạy.", p: { run: ["(đang chờ)"] } },
+    ok ? { l: 2, n: "resolve được gọi → <b>fulfilled</b>, không đổi được nữa.", p: { st: [["fulfilled", "ok"]], val: ['"dữ liệu"'] } } : { l: 2, n: "reject được gọi → <b>rejected</b>.", p: { st: [["rejected", "bad"]], val: ["Error: hỏng"] } },
+    ok ? { l: 4, n: "then chạy với giá trị; catch bị bỏ qua.", p: { run: [["then: show", "ok"]] } } : { l: 5, n: "then bị bỏ qua, nhảy thẳng tới catch gần nhất phía sau.", p: { run: [["catch: showError", "bad"]] } },
+    { l: 6, n: "finally chạy trong cả hai trường hợp, hợp để tắt loading.", p: { run: [ok ? ["then: show", "ok"] : ["catch: showError", "bad"], "finally: hideLoading"] } }] })));
+
+/* sequential vs parallel */
+const par = [600, 1000, 400];
+$("#parCtl").innerHTML = par.map((v, i) => `<div class="ctl"><label for="par${i}">Request ${i + 1}</label><input type="range" id="par${i}" min="100" max="2000" step="100" value="${v}"><output></output></div>`).join("");
+const bar = (name, segs) => `<div><span>${name}</span><div class="track">${segs.map(([a, w, c, t]) => `<i class="${c}" style="left:${a}%;width:${w}%">${t}</i>`).join("")}</div></div>`;
+function drawPar() {
+  const v = par.map((_, i) => +$("#par" + i).value), sum = v[0] + v[1] + v[2], mx = Math.max(...v), k = 100 / sum;
+  $$("#parCtl output").forEach((o, i) => (o.textContent = v[i] + " ms"));
+  let a = 0;
+  $("#parView").innerHTML = bar("Lần lượt", v.map((x, i) => { const r = [a * k, x * k, "b" + (i + 1), "R" + (i + 1)]; a += x; return r; })) + v.map((x, i) => bar(i ? "" : "Cùng lúc", [[0, x * k, "b" + (i + 1), "R" + (i + 1)]])).join("");
+  $("#parNote").innerHTML = `Lần lượt (<code>await</code> từng cái): <b>${sum} ms</b>. Cùng lúc (<code>await Promise.all([…])</code>): <b>${mx} ms</b>, nhanh hơn ${(sum / mx).toFixed(1)} lần. Chỉ chờ lần lượt khi request sau <b>cần kết quả</b> của request trước.`;
+}
+$("#parCtl").addEventListener("input", drawPar); drawPar();
+
+/* http messages */
+const HT = {
+  "GET danh sách": ["GET /api/students?page=1 HTTP/1.1\nHost: example.com\nAccept: application/json", 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n[{ "id": 1, "name": "An" }]', "GET không có body; tham số nằm trong URL."],
+  "POST tạo mới": ['POST /api/students HTTP/1.1\nHost: example.com\nContent-Type: application/json\n\n{ "name": "Bình" }', 'HTTP/1.1 201 Created\nLocation: /api/students/2\n\n{ "id": 2, "name": "Bình" }', "Content-Type báo cho server biết body là JSON. Quên header này, server có thể đọc ra body rỗng."],
+  "Thiếu đăng nhập": ["GET /api/me HTTP/1.1\nHost: example.com", 'HTTP/1.1 401 Unauthorized\nContent-Type: application/json\n\n{ "error": "Cần đăng nhập" }', "Request thiếu cookie hoặc header Authorization."],
+  "Sai địa chỉ": ["GET /api/studnets HTTP/1.1\nHost: example.com", "HTTP/1.1 404 Not Found\nContent-Type: text/html\n\n<h1>Not Found</h1>", "Body là HTML: nếu gọi res.json() ngay sẽ lỗi “Unexpected token &lt;”. Kiểm tra res.ok trước."],
+};
+const segOf = (id, keys, fn) => { const el = $(id); el.innerHTML = keys.map((k) => `<button type="button">${k}</button>`).join(""); const go = (i) => { $$("button", el).forEach((b, k) => b.classList.toggle("on", k === i)); fn(keys[i]); }; el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go($$("button", el).indexOf(b)); }); go(0); };
+segOf("#httpSeg", Object.keys(HT), (k) => { $("#httpReq").textContent = HT[k][0]; $("#httpRes").textContent = HT[k][1]; $("#httpNote").innerHTML = HT[k][2]; });
+
+/* ui states */
+const UI = {
+  "Đang tải": ["<div>⏳<br><b>Đang tải danh sách…</b></div>", 'if (status === "loading")\n  // vòng xoay hoặc khung xám'],
+  "Có dữ liệu": ["<ul style='text-align:left'><li>An</li><li>Bình</li><li>Chi</li></ul>", 'if (status === "success" && items.length)\n  // vẽ danh sách'],
+  "Trống": ["<div>📭<br><b>Chưa có sinh viên nào</b><br><button class='btn sm' type='button'>Thêm sinh viên</button></div>", 'if (status === "success" && !items.length)\n  // nói rõ là trống, gợi ý bước tiếp'],
+  "Lỗi": ["<div>⚠️<br><b>Không tải được dữ liệu</b><br><button class='btn sm' type='button'>Thử lại</button></div>", 'if (status === "error")\n  // lời dễ hiểu + nút thử lại\n  // chi tiết ghi vào console'],
+};
+segOf("#uiSeg", Object.keys(UI), (k) => { $("#uiView").innerHTML = UI[k][0]; $("#uiCode").textContent = UI[k][1]; });
+
+/* origin */
+function origin() {
+  let a, b;
+  try { a = new URL($("#o1").value); b = new URL($("#o2").value); } catch (e) { $("#oOut").textContent = "Địa chỉ chưa hợp lệ"; return; }
+  const port = (u) => u.port || { "http:": "80", "https:": "443" }[u.protocol] || "";
+  const rows = [["Giao thức", a.protocol, b.protocol], ["Tên miền", a.hostname, b.hostname], ["Cổng", port(a), port(b)]];
+  const same = rows.every((r) => r[1] === r[2]);
+  $("#oOut").textContent = rows.map((r) => `${r[1] === r[2] ? "✓" : "✗"} ${r[0].padEnd(10)} ${r[1]}  |  ${r[2]}`).join("\n") + `\n\n→ ${same ? "CÙNG origin: gọi thoải mái" : "KHÁC origin: server phải cho phép bằng CORS"}`;
+}
+["o1", "o2"].forEach((i) => $("#" + i).addEventListener("input", origin)); origin();
+
+const PR = [["scr", "Màn hình người dùng"], ["net", "Đang diễn ra"], ["see", "Thấy nội dung?"], ["act", "Bấm được?"]], NO = [["chưa", "bad"]], YES = [["có", "ok"]];
+sim("#simRender", [
+  { name: "CSR", panels: PR, steps: [
+    { n: "Trình duyệt yêu cầu trang.", p: { scr: ["(trắng)"], net: ["GET /"], see: NO, act: NO } },
+    { n: 'Server trả HTML gần như rỗng: chỉ có <code>&lt;div id="root"&gt;</code> và thẻ script.', p: { net: ["nhận HTML rỗng"] } },
+    { n: "Tải file JavaScript. Người dùng vẫn nhìn trang trắng.", p: { net: ["tải app.js…"] } },
+    { n: "JavaScript chạy, dựng khung giao diện và gọi API.", p: { scr: ["Khung + vòng xoay"], net: ["GET /api/students"], act: [["một phần", "pc"]] } },
+    { n: "Dữ liệu về, React vẽ danh sách. Từ giờ chuyển trang rất nhanh.", p: { scr: [["Danh sách sinh viên", "ok"]], net: ["xong"], see: YES, act: YES } }] },
+  { name: "SSR + hydration", panels: PR, steps: [
+    { n: "Trình duyệt yêu cầu trang.", p: { scr: ["(trắng)"], net: ["GET /"], see: NO, act: NO } },
+    { n: "Server lấy dữ liệu và chạy code để tạo HTML đầy đủ. Byte đầu tiên về chậm hơn CSR.", p: { net: ["server đang render"] } },
+    { n: "HTML về, nội dung hiện ngay. Công cụ tìm kiếm cũng đọc được.", p: { scr: [["Danh sách sinh viên", "ok"]], net: ["tải app.js…"], see: YES } },
+    { n: "Đã thấy nút nhưng bấm chưa ăn: JavaScript còn đang tải.", p: { act: [["chưa, dù đã thấy nút", "bad"]] } },
+    { n: "<b>Hydration</b>: JavaScript gắn sự kiện và state vào HTML có sẵn. Trang tương tác được.", p: { net: ["hydration xong"], act: YES } }] },
+]);
+
+function rend() {
+  const kb = +$("#rJs").value, mbps = +$("#rNet").value, js = (kb * 8) / mbps, exec = kb * 0.4, api = 200 + 400 / mbps, html = 100 + 160 / mbps, srv = 250;
+  $("#rJsO").textContent = kb + " KB"; $("#rNetO").textContent = mbps + " Mbps";
+  const csr = html + js + exec + api, ssrSee = html + srv + 240 / mbps, ssrAct = ssrSee + js + exec, mx = Math.max(csr, ssrAct), k = 100 / mx;
+  $("#rView").innerHTML = bar("CSR", [[0, html * k, "b0", "HTML"], [html * k, js * k, "b2", "tải JS"], [(html + js) * k, exec * k, "b4", "chạy"], [(html + js + exec) * k, api * k, "b1", "API"]]) + bar("SSR", [[0, ssrSee * k, "b0", "server render"], [ssrSee * k, js * k, "b3", "đã thấy nội dung, tải JS"], [(ssrSee + js) * k, exec * k, "b4", "hydrate"]]);
+  const f = (x) => (x / 1000).toFixed(1) + "s";
+  $("#rNote").innerHTML = `<b>Thấy nội dung:</b> CSR ${f(csr)}, SSR ${f(ssrSee)}. <b>Bấm được:</b> CSR ${f(csr)}, SSR ${f(ssrAct)}. JS càng nặng, khoảng “thấy mà chưa bấm được” của SSR càng dài.`;
+}
+["rJs", "rNet"].forEach((i) => $("#" + i).addEventListener("input", rend)); rend();
+})();
+</script>
+</body>
+</html>

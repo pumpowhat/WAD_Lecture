@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript nâng cao</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.rx{display:grid;grid-template-columns:auto 1fr auto 90px;gap:6px;align-items:center;font:15px var(--mono)}
+.rx input{font:14px var(--mono);min-width:0;width:100%}
+#rxText{width:100%;font:13px/1.6 var(--mono);margin-top:8px}
+.rx-view{white-space:pre-wrap;overflow-wrap:anywhere}
+.rx-view mark{background:var(--pcs);color:var(--pc);border-radius:4px;box-shadow:0 0 0 1.5px var(--pc);font-weight:700}
+.arr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:56px}
+.arr .cell{border:2px solid var(--border-strong);border-radius:10px;padding:8px 14px;font:700 15px var(--mono);background:var(--surface);transition:all .25s}
+.arr .cell.now{border-color:var(--pc);transform:translateY(-4px)}
+.arr .cell.yes{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.arr .cell.no{opacity:.4;border-style:dashed}
+</style>
+</head>
+<body class="p3" data-topic="13">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 3 · JavaScript · Tuần 04</div>
+  <h1>JavaScript nâng cao</h1>
+  <p class="lead">Bộ công cụ bạn sẽ dùng hằng ngày khi viết React và Node: <b>regex</b> để kiểm tra chuỗi, <b>ES6+</b> để viết gọn, <b>module</b> để chia file, và <b>kỹ năng gỡ lỗi</b>.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 04 · tr. 2–35</span><span class="chip">10 mục</span><span class="chip">5 thử thách tự chấm</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Đọc và viết được regex kiểm tra, trích xuất, thay thế chuỗi.</li>
+    <li>Đọc được code jQuery và đổi sang JavaScript thuần.</li>
+    <li>Dùng thành thạo destructuring, spread, rest, class, phương thức mảng.</li>
+    <li>Chia code thành module và gỡ lỗi có hệ thống.</li>
+  </ol>
+</header>
+
+<section class="sec" id="regex" data-title="Regex: đọc và viết mẫu">
+  <h2>Regex: đọc và viết mẫu</h2>
+  <p><b>Regular expression</b> là một mẫu ký tự dùng để <b>kiểm tra</b>, <b>tìm</b>, <b>trích xuất</b> hoặc <b>thay thế</b> trong chuỗi. Cú pháp: <code>/pattern/flags</code>.</p>
+  <div class="widget">
+    <div class="widget-title">Phòng thí nghiệm regex</div>
+    <p class="widget-sub">Chọn một mẫu, xem phần khớp được tô sáng, rồi sửa pattern hoặc văn bản.</p>
+    <div class="row" id="rxPre" style="margin-bottom:10px"></div>
+    <div class="rx"><span>/</span><input id="rxP" aria-label="Pattern" spellcheck="false"><span>/</span><input id="rxF" aria-label="Flags" spellcheck="false"></div>
+    <textarea id="rxText" rows="4" aria-label="Văn bản thử" spellcheck="false"></textarea>
+    <div class="viz rx-view" id="rxView"></div>
+    <div class="out" id="rxOut" style="margin-top:8px" aria-live="polite"></div>
+  </div>
+  <div class="grid2">
+    <div class="tablewrap" style="margin:0"><table>
+      <tr><th>Ký hiệu</th><th>Khớp với</th></tr>
+      <tr><td><code>.</code></td><td>Một ký tự bất kỳ, trừ xuống dòng</td></tr>
+      <tr><td><code>\d</code> <code>\D</code></td><td>Chữ số / không phải chữ số</td></tr>
+      <tr><td><code>\w</code> <code>\W</code></td><td><code>[a-zA-Z0-9_]</code> / ngược lại</td></tr>
+      <tr><td><code>\s</code> <code>\S</code></td><td>Khoảng trắng / ngược lại</td></tr>
+      <tr><td><code>[abc]</code> <code>[^abc]</code></td><td>Một ký tự trong / ngoài nhóm</td></tr>
+      <tr><td><code>^</code> <code>$</code></td><td>Đầu / cuối chuỗi (hoặc dòng, với cờ m)</td></tr>
+    </table></div>
+    <div class="tablewrap" style="margin:0"><table>
+      <tr><th>Ký hiệu</th><th>Ý nghĩa</th></tr>
+      <tr><td><code>?</code> <code>*</code> <code>+</code></td><td>0–1 lần / từ 0 lần / từ 1 lần</td></tr>
+      <tr><td><code>{n}</code> <code>{m,n}</code></td><td>Đúng n lần / từ m đến n lần</td></tr>
+      <tr><td><code>a|b</code></td><td>a hoặc b</td></tr>
+      <tr><td><code>( )</code></td><td>Nhóm có lưu kết quả</td></tr>
+      <tr><td><code>(?: )</code></td><td>Nhóm chỉ để gom, không lưu</td></tr>
+      <tr><td>Cờ <code>g i m s u</code></td><td>Tất cả · không phân biệt hoa thường · nhiều dòng · <code>.</code> khớp xuống dòng · Unicode</td></tr>
+    </table></div>
+  </div>
+  <div class="callout bad"><b class="t">Lưu ý với slide 6</b><code>\A</code> và <code>\z</code> có trong ngôn ngữ khác, <b>JavaScript không hỗ trợ</b>. Hãy dùng <code>^</code> và <code>$</code>.</div>
+</section>
+
+<section class="sec" id="regex-ung-dung" data-title="Regex: ứng dụng">
+  <h2>Regex: ứng dụng</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Muốn</th><th>Dùng</th><th>Trả về</th></tr>
+    <tr><td>Kiểm tra có khớp không</td><td><code>regex.test(str)</code></td><td>true / false</td></tr>
+    <tr><td>Lấy phần khớp và các nhóm</td><td><code>str.match(regex)</code>, <code>regex.exec(str)</code></td><td>Mảng hoặc <code>null</code></td></tr>
+    <tr><td>Thay thế</td><td><code>str.replace(regex, "mới")</code></td><td>Chuỗi mới</td></tr>
+    <tr><td>Tách chuỗi, tìm vị trí</td><td><code>str.split(regex)</code>, <code>str.search(regex)</code></td><td>Mảng / chỉ số (-1 nếu không có)</td></tr>
+  </table></div>
+  <div class="play" data-title="Hai cách tạo regex và cách lấy nhóm" data-h="250">
+    <textarea data-part="js">
+      console.log(/web/i.test("Web Application"));        // mẫu cố định
+      const keyword = "react";
+      console.log(new RegExp(keyword, "i").test("ReactJS")); // mẫu lấy từ biến
+
+      const m = "2026-10-05".match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      console.log(m[0], "→ năm", m[1], "tháng", m[2]);
+
+      const email = "student@example.com".match(/^([^@]+)@([^@]+)$/);
+      console.log(email[1], email[2]);
+
+      console.log("Mon hoc phat trien Ung dung web".match(/ung/gi)); // cờ g: mọi kết quả
+      console.log("abc".match(/\d/));                     // không khớp → null
+    </textarea>
+  </div>
+  <div class="play" data-title="Thử thách 1: mã sinh viên và chuẩn hóa chuỗi" data-h="250" data-note="Kết quả kiểm tra cập nhật ngay khi bạn sửa code.">
+    <textarea data-part="js">
+      // Đúng khi: bắt đầu bằng SV, theo sau đúng 6 chữ số, không thừa ký tự
+      function isStudentId(value) {
+        return /SV/.test(value);
+      }
+
+      // Bỏ khoảng trắng hai đầu, gộp khoảng trắng liên tiếp thành một
+      function normalize(text) {
+        return text;
+      }
+    </textarea>
+    <textarea data-part="test">
+      check('isStudentId("SV123456") là true', () => isStudentId("SV123456") === true);
+      check('từ chối "sv123456" và "SV12345"', () => !isStudentId("sv123456") && !isStudentId("SV12345"));
+      check('từ chối ký tự thừa: "xSV123456", "SV1234567"', () => !isStudentId("xSV123456") && !isStudentId("SV1234567"));
+      check('normalize("   JavaScript   nâng cao   ") → "JavaScript nâng cao"', () => normalize("   JavaScript   nâng cao   ") === "JavaScript nâng cao");
+    </textarea>
+    <textarea data-part="sol">
+      function isStudentId(value) {
+        return /^SV\d{6}$/.test(value);   // ^ và $ chặn ký tự thừa hai đầu
+      }
+
+      function normalize(text) {
+        return text.trim().replace(/\s+/g, " ");
+      }
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">Giới hạn của regex</b>Regex chỉ kiểm tra <b>định dạng</b>. <code>SV999999</code> đúng mẫu nhưng chưa chắc có trong hệ thống; muốn biết phải hỏi server.</div>
+</section>
+
+<section class="sec" id="jquery" data-title="Thư viện jQuery">
+  <h2>Thư viện jQuery</h2>
+  <p>jQuery rút gọn thao tác DOM theo phương châm “write less, do more”. Dự án mới ít dùng, nhưng bạn sẽ gặp trong code cũ. Cú pháp chung: <code>$(selector).action()</code>.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Việc cần làm</th><th>jQuery</th><th>JavaScript thuần</th></tr>
+    <tr><td>Chờ DOM sẵn sàng</td><td><code>$(function () {…})</code></td><td><code>document.addEventListener("DOMContentLoaded", …)</code></td></tr>
+    <tr><td>Thêm class cho mọi p</td><td><code>$("p").addClass("hl")</code></td><td><code>querySelectorAll("p").forEach(p =&gt; p.classList.add("hl"))</code></td></tr>
+    <tr><td>Nội dung chữ / HTML</td><td><code>.text(v)</code> / <code>.html(v)</code></td><td><code>textContent</code> / <code>innerHTML</code></td></tr>
+    <tr><td>Giá trị ô nhập</td><td><code>.val(v)</code></td><td><code>.value</code></td></tr>
+    <tr><td>Thuộc tính, CSS</td><td><code>.attr(k, v)</code>, <code>.css(k, v)</code></td><td><code>setAttribute</code>, <code>style</code></td></tr>
+    <tr><td>Thêm / xóa node</td><td><code>.append() .prepend() .remove() .empty()</code></td><td><code>append() prepend() remove() replaceChildren()</code></td></tr>
+    <tr><td>Sự kiện</td><td><code>.on("click", fn)</code></td><td><code>addEventListener("click", fn)</code></td></tr>
+  </table></div>
+  <div class="play" data-title="Di chuyển trong cây DOM: bấm từng nút để thấy phần tử được chọn" data-h="330" data-lib="jquery">
+    <textarea data-part="js">
+      const moves = {
+        "parent()": ($x) => $x.parent(),
+        "parents()": ($x) => $x.parents("#tree, #tree *"),
+        "children()": ($x) => $x.children(),
+        "find('b')": ($x) => $x.find("b"),
+        "siblings()": ($x) => $x.siblings(),
+        "next()": ($x) => $x.next(),
+        "prev()": ($x) => $x.prev(),
+      };
+      $.each(moves, (name, move) => {
+        $("<button>").text(name).appendTo("#bar").on("click", function () {
+          $("#tree, #tree *").removeClass("hit");
+          const $found = move($("#start"));
+          $found.addClass("hit");
+          $(this).css("color", "blue");     // this = nút bị bấm (DOM), $(this) = đối tượng jQuery
+          console.log(name, "→", $found.length, "phần tử");
+        });
+      });
+    </textarea>
+    <textarea data-part="html">
+      <div id="bar"></div>
+      <ul id="tree">
+        <li>HTML</li>
+        <li id="start">★ Bắt đầu ở đây <span>gồm <b>CSS</b> và <b>JS</b></span></li>
+        <li>React</li>
+      </ul>
+    </textarea>
+    <textarea data-part="css">
+      #tree, #tree * { border: 1px solid #ccc; padding: 4px 8px; margin: 4px; }
+      #start { background: #fff3c4; }
+      .hit { outline: 3px solid #2c7a3b; }
+      button { margin: 2px; }
+    </textarea>
+  </div>
+  <p class="small muted">Hiệu ứng có sẵn: <code>.hide(speed, callback)</code>, <code>.show()</code>, <code>.toggle()</code>; speed là <code>"slow"</code>, <code>"fast"</code> hoặc số mili giây.</p>
+</section>
+
+<section class="sec" id="es6" data-title="Template literal, tham số mặc định, arrow">
+  <h2>Template literal, tham số mặc định, arrow</h2>
+  <div class="play" data-title="Ba cú pháp dùng nhiều nhất" data-h="330">
+    <textarea data-part="js">
+      const name = "An", score = 8.5;
+      console.log(`Sinh viên ${name} đạt ${score} điểm.`);   // dấu backtick
+
+      function greet(s, who = "bạn") { return `${s}, ${who}!`; }
+      console.log(greet("Xin chào"));            // undefined → dùng mặc định
+      console.log(greet("Xin chào", null));      // null KHÔNG dùng mặc định
+
+      const add = (a, b) => a + b;               // một biểu thức: tự return
+      const block = (a, b) => { return a + b; }; // có { } thì phải return
+      const makeUser = (n) => ({ name: n });     // trả object: bọc ( )
+      console.log(add(2, 3), block(2, 3), makeUser("Bình"));
+
+      const user = {
+        name: "Chi",
+        normal() { return this?.name; },         // this = object gọi hàm
+        arrow: () => typeof this,                // arrow không có this riêng
+      };
+      console.log(user.normal(), "|", user.arrow());
+      console.log(2 ** 3, ["admin", "editor"].includes("admin")); // ES7
+    </textarea>
+  </div>
+  <div class="callout bad"><b class="t">Bẫy hay gặp</b><code>const f = (a, b) =&gt; { a + b }</code> trả về <code>undefined</code> vì có ngoặc nhọn mà thiếu <code>return</code>.</div>
+</section>
+
+<section class="sec" id="class" data-title="Object, class & kế thừa">
+  <h2>Object, class &amp; kế thừa</h2>
+  <p>Class là khuôn để tạo nhiều object cùng cấu trúc. <code>constructor</code> chạy khi gọi <code>new</code>; <code>extends</code> kế thừa; <code>super(…)</code> gọi constructor của lớp cha và phải đứng <b>trước</b> khi dùng <code>this</code>.</p>
+  <div class="widget"><div class="widget-title">Chuyện gì xảy ra khi gọi new Admin(…)?</div><p class="widget-sub">Theo dõi object được dựng dần.</p><div id="simClass"></div></div>
+  <div class="play" data-title="Thử thách 2: hoàn thiện class Fraction (slide 21)" data-h="350">
+    <textarea data-part="js">
+      class Fraction {
+        constructor(numerator, denominator) {
+          this.numerator = numerator;
+          this.denominator = denominator;
+        }
+        plus(o) {
+          return new Fraction(
+            this.numerator * o.denominator + this.denominator * o.numerator,
+            this.denominator * o.denominator
+          );
+        }
+        minus(o) {
+          // TODO: trả về phân số hiệu
+        }
+        toString() {
+          // TODO: trả về dạng "tử/mẫu"
+        }
+      }
+      console.log(new Fraction(3, 5).plus(new Fraction(7, 11)));
+    </textarea>
+    <textarea data-part="test">
+      check("3/5 + 7/11 = 68/55", () => { const r = new Fraction(3, 5).plus(new Fraction(7, 11)); return r.numerator === 68 && r.denominator === 55; });
+      check("3/5 - 7/11 = -2/55", () => { const r = new Fraction(3, 5).minus(new Fraction(7, 11)); return r.numerator === -2 && r.denominator === 55; });
+      check('`${new Fraction(1, 2)}` ra "1/2"', () => `${new Fraction(1, 2)}` === "1/2");
+      check("minus không sửa phân số ban đầu", () => { const a = new Fraction(1, 2); a.minus(new Fraction(1, 3)); return a.numerator === 1 && a.denominator === 2; });
+    </textarea>
+    <textarea data-part="sol">
+      class Fraction {
+        constructor(numerator, denominator) {
+          this.numerator = numerator;
+          this.denominator = denominator;
+        }
+        plus(o) {
+          return new Fraction(
+            this.numerator * o.denominator + this.denominator * o.numerator,
+            this.denominator * o.denominator
+          );
+        }
+        minus(o) {
+          return new Fraction(
+            this.numerator * o.denominator - this.denominator * o.numerator,
+            this.denominator * o.denominator
+          );
+        }
+        toString() {
+          return `${this.numerator}/${this.denominator}`;
+        }
+      }
+      console.log(`${new Fraction(3, 5).plus(new Fraction(7, 11))}`);
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="spread" data-title="Destructuring, spread & rest">
+  <h2>Destructuring, spread &amp; rest</h2>
+  <div class="grid3">
+    <div class="card"><h4>Destructuring</h4><code>const { name, age = 18 } = user;</code><br><span class="small">Tách theo <b>tên</b> (object) hoặc <b>vị trí</b> (mảng).</span></div>
+    <div class="card"><h4>Spread: trải ra</h4><code>[...a, ...b]</code>, <code>{ ...user, role }</code><br><span class="small">Đứng ở nơi <b>truyền</b> dữ liệu.</span></div>
+    <div class="card"><h4>Rest: gom lại</h4><code>function sum(...nums)</code><br><span class="small">Đứng ở nơi <b>nhận</b> dữ liệu.</span></div>
+  </div>
+  <div class="widget"><div class="widget-title">Spread chỉ sao chép nông</div><p class="widget-sub">Xem biến nào trỏ tới object nào trong bộ nhớ.</p><div id="simCopy"></div></div>
+  <div class="play" data-title="Thử thách 3: viết gọn bằng destructuring, spread, rest" data-h="320">
+    <textarea data-part="js">
+      // 1. Trả về "An (basic)" từ { fullName: "An" }; level mặc định là "basic"
+      function label(student) {
+      }
+
+      // 2. Trả về object MỚI với score đã đổi, không sửa object cũ
+      function withScore(student, score) {
+      }
+
+      // 3. Tổng của số lượng tham số bất kỳ
+      function sum() {
+      }
+
+      // 4. Bỏ phần tử đầu tiên, trả về phần còn lại
+      function tail(arr) {
+      }
+    </textarea>
+    <textarea data-part="test">
+      check('label({ fullName: "An" }) → "An (basic)"', () => label({ fullName: "An" }) === "An (basic)" && label({ fullName: "Bình", level: "pro" }) === "Bình (pro)");
+      check("withScore trả object mới, object cũ giữ nguyên", () => { const s = { id: 1, score: 5 }; const r = withScore(s, 9); return r !== s && r.score === 9 && r.id === 1 && s.score === 5; });
+      check("sum(1, 2, 3, 4) → 10, sum() → 0", () => sum(1, 2, 3, 4) === 10 && sum() === 0);
+      check("tail([10, 20, 30]) → [20, 30]", () => JSON.stringify(tail([10, 20, 30])) === "[20,30]");
+    </textarea>
+    <textarea data-part="sol">
+      function label({ fullName, level = "basic" }) {
+        return `${fullName} (${level})`;
+      }
+
+      function withScore(student, score) {
+        return { ...student, score };          // { score } là viết tắt của { score: score }
+      }
+
+      function sum(...nums) {
+        return nums.reduce((total, n) => total + n, 0);
+      }
+
+      function tail([, ...others]) {
+        return others;
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="mang" data-title="Phương thức mảng, Map & Set">
+  <h2>Phương thức mảng, Map &amp; Set</h2>
+  <p>React hiển thị danh sách bằng <code>map</code>, lọc bằng <code>filter</code>. Các phương thức dưới đây đều <b>không sửa mảng gốc</b>.</p>
+  <div class="widget">
+    <div class="widget-title">Xem từng phần tử đi qua hàm</div>
+    <p class="widget-sub">Mảng gốc: [3, 8, 5, 10]. Chọn phương thức rồi bấm chạy.</p>
+    <div class="seg" id="arSeg"></div>
+    <div class="out" id="arCode" style="margin:10px 0"></div>
+    <div class="viz"><div class="small muted">Đầu vào</div><div class="arr" id="arIn"></div><div class="small muted" style="margin-top:8px">Kết quả</div><div class="arr" id="arOut"></div></div>
+    <p class="small" id="arNote" aria-live="polite"></p>
+    <button class="btn sm primary" id="arRun" type="button">▶ Chạy</button>
+  </div>
+  <div class="play" data-title="Map và Set" data-h="200">
+    <textarea data-part="js">
+      const roles = new Map();            // cặp key → value, key kiểu gì cũng được
+      roles.set("SV001", "student").set("GV01", "teacher");
+      console.log(roles.get("SV001"), roles.has("SV999"), roles.size);
+
+      const tags = new Set(["js", "web", "js"]);   // chỉ giữ giá trị duy nhất
+      console.log(tags, tags.size);
+      console.log([...new Set([1, 1, 2, 3, 3])]);  // mẹo bỏ trùng trong mảng
+    </textarea>
+  </div>
+  <div class="play" data-title="Thử thách 4: xử lý bảng điểm bằng chuỗi phương thức" data-h="300">
+    <textarea data-part="js">
+      const students = [
+        { name: "An", score: 8 }, { name: "Bình", score: 4 },
+        { name: "Chi", score: 9 }, { name: "Dũng", score: 5 },
+      ];
+      // Tên các bạn đạt (score >= 5), giữ thứ tự
+      const passedNames = (list) => list;
+      // Điểm trung bình
+      const average = (list) => 0;
+      // Bạn đầu tiên có điểm từ 9, không có thì undefined
+      const firstExcellent = (list) => list[0];
+
+      console.log(passedNames(students), average(students), firstExcellent(students));
+    </textarea>
+    <textarea data-part="test">
+      check('passedNames → ["An", "Chi", "Dũng"]', () => JSON.stringify(passedNames(students)) === '["An","Chi","Dũng"]');
+      check("average → 6.5", () => average(students) === 6.5);
+      check("firstExcellent → Chi", () => firstExcellent(students).name === "Chi" && firstExcellent([{ score: 1 }]) === undefined);
+      check("mảng gốc vẫn còn 4 phần tử", () => students.length === 4);
+    </textarea>
+    <textarea data-part="sol">
+      const students = [
+        { name: "An", score: 8 }, { name: "Bình", score: 4 },
+        { name: "Chi", score: 9 }, { name: "Dũng", score: 5 },
+      ];
+      const passedNames = (list) => list.filter((s) => s.score >= 5).map((s) => s.name);
+      const average = (list) => list.reduce((sum, s) => sum + s.score, 0) / list.length;
+      const firstExcellent = (list) => list.find((s) => s.score >= 9);
+
+      console.log(passedNames(students), average(students), firstExcellent(students));
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="modules" data-title="JavaScript Modules">
+  <h2>JavaScript Modules</h2>
+  <div class="grid2">
+    <textarea class="code-src" data-lang="js" data-title="Named export: nhiều cái mỗi file">
+      // format.js
+      export const VND = "đ";
+      export function money(n) { return n + VND; }
+
+      // app.js: đúng tên, có ngoặc nhọn
+      import { VND, money } from "./format.js";
+    </textarea>
+    <textarea class="code-src" data-lang="js" data-title="Default export: một cái mỗi file">
+      // api.js
+      export default function getStudents() { /* … */ }
+
+      // app.js: tự đặt tên, không ngoặc nhọn
+      import loadStudents from "./api.js";
+    </textarea>
+  </div>
+  <div class="widget"><div class="widget-title">Trình duyệt nạp module theo thứ tự nào?</div><p class="widget-sub">HTML chỉ khai báo <code>&lt;script type="module" src="app.js"&gt;</code>.</p><div id="simMod"></div></div>
+  <div class="tablewrap"><table>
+    <tr><th>Nhiều thẻ script truyền thống</th><th>Module</th></tr>
+    <tr><td>Phải tự xếp đúng thứ tự nạp</td><td>Phụ thuộc khai báo bằng <code>import</code></td></tr>
+    <tr><td>Biến dễ thành toàn cục, trùng tên</td><td>Mỗi file có phạm vi riêng, tự ở strict mode</td></tr>
+    <tr><td>Khó thấy file nào cần file nào</td><td>Nhìn đầu file là biết; mặc định chạy như <code>defer</code></td></tr>
+  </table></div>
+  <div class="callout"><b class="t">Chia theo trách nhiệm (slide 29)</b><code>api.js</code> gọi server · <code>render.js</code> tạo giao diện · <code>validate.js</code> kiểm tra form · <code>state.js</code> lưu trạng thái · <code>app.js</code> điều phối. Module cấp thấp <b>không</b> import ngược module điều phối.</div>
+</section>
+
+<section class="sec" id="debug" data-title="Gỡ lỗi & try/catch">
+  <h2>Gỡ lỗi &amp; try/catch</h2>
+  <div class="grid3">
+    <div class="card"><h4>Syntax error</h4><code>const name = "An;</code><br><span class="small">Sai cú pháp, cả file không chạy.</span></div>
+    <div class="card"><h4>Runtime error</h4><code>null.name</code><br><span class="small">Vỡ khi chạy tới dòng đó.</span></div>
+    <div class="card"><h4>Logic error</h4><code>score &gt; 5</code> thay vì <code>&gt;= 5</code><br><span class="small">Không báo lỗi, kết quả sai. Khó tìm nhất.</span></div>
+  </div>
+  <div class="widget"><div class="widget-title">try, catch, finally chạy theo đường nào?</div><p class="widget-sub">So sánh khi có lỗi và khi không có lỗi.</p><div id="simTry"></div></div>
+  <div class="play" data-title="Thử thách 5: ba lỗi thuộc ba loại, tìm và sửa" data-h="330" data-note="Mẹo: mở DevTools (F12), đặt breakpoint hoặc viết debugger; để dừng và xem giá trị biến.">
+    <textarea data-part="js">
+      // 1. Logic: 5 điểm phải là "đạt"
+      function result(score) {
+        return score > 5 ? "đạt" : "chưa đạt";
+      }
+
+      // 2. Runtime: user có thể là null → trả về "Khách"
+      function displayName(user) {
+        return user.name;
+      }
+
+      // 3. JSON hỏng → trả về [] và ghi lỗi bằng console.error, không làm sập trang
+      function parseList(text) {
+        return JSON.parse(text);
+      }
+    </textarea>
+    <textarea data-part="test">
+      check('result(5) → "đạt", result(4) → "chưa đạt"', () => result(5) === "đạt" && result(4) === "chưa đạt");
+      check('displayName(null) → "Khách"', () => displayName(null) === "Khách" && displayName({ name: "An" }) === "An");
+      check('parseList("[1,2]") → [1, 2]', () => parseList("[1,2]").length === 2);
+      check('parseList("{hỏng") → []', () => Array.isArray(parseList("{hỏng")) && parseList("{hỏng").length === 0);
+      check("lỗi được ghi ra console, không nuốt im lặng", (t) => { const n = t.logs.length; parseList("{hỏng"); return t.logs.length > n; });
+    </textarea>
+    <textarea data-part="sol">
+      function result(score) {
+        return score >= 5 ? "đạt" : "chưa đạt";
+      }
+
+      function displayName(user) {
+        return user?.name ?? "Khách";
+      }
+
+      function parseList(text) {
+        try {
+          return JSON.parse(text);
+        } catch (err) {
+          console.error("Dữ liệu hỏng:", err.message);
+          return [];
+        }
+      }
+    </textarea>
+  </div>
+  <h3>Lỗi nằm ở network: đọc status code trước</h3>
+  <div class="cards">
+    <div class="fc"><div class="front">2xx</div><div class="back">Thành công: 200 OK, 201 Created.</div></div>
+    <div class="fc"><div class="front">3xx</div><div class="back">Chuyển hướng tới địa chỉ khác.</div></div>
+    <div class="fc"><div class="front">400 · 401 · 403 · 404</div><div class="back">Lỗi phía request: dữ liệu sai · chưa đăng nhập · không có quyền · không tìm thấy.</div></div>
+    <div class="fc"><div class="front">500</div><div class="back">Lỗi trong server. Xem log của backend, không sửa ở frontend.</div></div>
+  </div>
+  <p><b>Quy trình:</b> tái hiện → đọc thông báo → khoanh vùng → đặt giả thuyết → quan sát (console, breakpoint, tab Network) → sửa nhỏ nhất → kiểm tra lại cả trường hợp liên quan.</p>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>/^(jpg|png)$/.test(\"anh.png\")</code> cho kết quả?","o":["true","false","\"png\"","Lỗi"],"a":1,"why":"^ và $ bắt buộc cả chuỗi phải đúng bằng jpg hoặc png."},
+    {"q":"Khi nào nên dùng <code>new RegExp(x, \"i\")</code>?","o":["Mẫu cố định","Mẫu lấy từ biến lúc chạy","Khi cần chạy nhanh hơn","Khi không có flag"],"a":1,"why":"Dạng /…/ không chèn biến được."},
+    {"q":"Trong handler jQuery, <code>this.css(\"color\",\"red\")</code> lỗi vì?","o":["this là DOM element, phải dùng $(this)","css không tồn tại trong jQuery","Thiếu dấu chấm phẩy","this là undefined"],"a":0,"why":"Phương thức jQuery chỉ có trên đối tượng jQuery."},
+    {"q":"<code>const b = { ...a }; b.address.city = \"HN\"</code>. <code>a.address.city</code>?","o":["Giữ nguyên","Cũng thành \"HN\"","undefined","Lỗi"],"a":1,"why":"Spread sao chép nông: address vẫn là cùng một object."},
+    {"q":"<code>function f(...args)</code> là spread hay rest?","o":["Spread","Rest","Cả hai","Không phải"],"a":1,"why":"Nằm ở nơi khai báo nhận dữ liệu nên là rest: gom tham số thành mảng."},
+    {"q":"Cách import đúng với <code>export default Button</code>?","o":["import { Button } from \"./Button.js\"","import MyButton from \"./Button.js\"","import * Button from \"./Button.js\"","require Button"],"a":1,"why":"Default import không có ngoặc nhọn và được tự đặt tên."},
+    {"q":"Khối <code>finally</code> chạy khi nào?","o":["Chỉ khi có lỗi","Chỉ khi không lỗi","Luôn chạy","Khi catch không có return"],"a":2,"why":"finally luôn chạy, hợp để tắt loading hoặc giải phóng tài nguyên."},
+    {"q":"API trả 401. Việc đầu tiên nên nghi ngờ?","o":["Server hết bộ nhớ","Chưa đăng nhập hoặc token sai/hết hạn","Sai URL","CSS lỗi"],"a":1,"why":"401 là chưa xác thực; 403 mới là đã đăng nhập nhưng thiếu quyền."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl, sim, compileJSX } = T;
+/* regex lab */
+const RX = [
+  ["Mã SV", "^SV\\d{6}$", "m", "SV123456\nsv123456\nSV12\nSV654321"],
+  ["Ngày", "(\\d{4})-(\\d{2})-(\\d{2})", "g", "Khai giảng 2026-10-05, thi ngày 2026-12-28."],
+  ["Mã đơn", "#([A-Z]\\d+)", "g", "Order: #A102, hủy #b77, giao #C9"],
+  ["Email", "[^\\s@]+@[^\\s@]+\\.[^\\s@,]+", "g", "matuan@gmail.com, matuan.yahoo.com, sv@fit.hcmus.edu.vn"],
+  ["Khoảng trắng thừa", "\\s{2,}", "g", "JavaScript    nâng   cao"],
+  ["Đuôi ảnh", "\\.(?:jpg|png|gif)$", "im", "logo.PNG\nbaocao.pdf\nanh.jpg"],
+];
+$("#rxPre").innerHTML = RX.map((r, i) => `<button class="btn sm" type="button" data-i="${i}">${r[0]}</button>`).join("");
+function rx() {
+  const text = $("#rxText").value, view = $("#rxView"), out = $("#rxOut");
+  let re, flags = $("#rxF").value;
+  try { re = new RegExp($("#rxP").value, flags.includes("g") ? flags : flags + "g"); }
+  catch (e) { view.textContent = text; out.textContent = "Regex không hợp lệ: " + e.message; return; }
+  let ms = [...text.matchAll(re)].filter((m) => m[0]);
+  const total = ms.length;
+  if (!flags.includes("g")) ms = ms.slice(0, 1);
+  let h = "", last = 0;
+  ms.forEach((m) => { h += esc(text.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`; last = m.index + m[0].length; });
+  view.innerHTML = h + esc(text.slice(last));
+  out.textContent = ms.length ? ms.slice(0, 6).map((m, i) => `Khớp ${i + 1}: ${JSON.stringify(m[0])} tại ${m.index}${m.length > 1 ? "  · nhóm: " + m.slice(1).map((g, k) => `[${k + 1}] ${g}`).join("  ") : ""}`).join("\n") + (total > ms.length ? "\n(Thiếu cờ g nên chỉ lấy kết quả đầu tiên)" : "") : "Không khớp → match() trả về null";
+}
+const loadRx = (i) => { [, $("#rxP").value, $("#rxF").value, $("#rxText").value] = RX[i]; rx(); };
+$("#rxPre").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) loadRx(+b.dataset.i); });
+["rxP", "rxF", "rxText"].forEach((id) => $("#" + id).addEventListener("input", rx));
+loadRx(1);
+
+sim("#simClass", [{ name: "new Admin", code: ["class User {", "  constructor(name) { this.name = name; }", "  login() { return `${this.name} logged in`; }", "}", "class Admin extends User {", "  constructor(name, permission) {", "    super(name);", "    this.permission = permission;", "  }", "}", 'const a = new Admin("An", "all");', "a.login();"],
+  panels: [["o", "Object đang dựng"], ["c", "Đang chạy"], ["out", "Kết quả"]],
+  steps: [
+    { l: 11, n: "<code>new</code> tạo một object rỗng, liên kết với prototype của Admin.", p: { o: ["{ }"], c: ["new Admin"] } },
+    { l: [6, 7], n: "Constructor của Admin chạy. Dòng đầu là <code>super(name)</code>: chuyển sang constructor của lớp cha.", p: { c: ["Admin.constructor", "User.constructor"] } },
+    { l: 2, n: "User gán <code>this.name</code> lên chính object đó.", p: { o: [['name: "An"', "pc"]] } },
+    { l: 8, n: "Quay lại Admin, gán thêm <code>permission</code>. Bỏ <code>super()</code> thì dòng này báo ReferenceError.", p: { o: ['name: "An"', ['permission: "all"', "pc"]], c: ["Admin.constructor"] } },
+    { l: [12, 3], n: "<code>a.login</code> không có trên object, JS tìm lên prototype: Admin rồi User, thấy ở User.", p: { c: ["User.prototype.login"], out: [["An logged in", "ok"]] } },
+  ] }]);
+
+sim("#simCopy", [
+  { name: "Trường ở lớp ngoài", code: ['const a = { name: "An", address: { city: "HCM" } };', "const b = { ...a };", 'b.name = "Bình";', "console.log(a.name);"],
+    panels: [["a", "a trỏ tới"], ["b", "b trỏ tới"], ["ad", "object address"], ["out", "Console"]],
+    steps: [
+      { l: 1, n: "a có trường <code>address</code> trỏ sang một object khác (gọi là ①).", p: { a: ['name: "An"', ["address → ①", "pc"]], ad: ['① city: "HCM"'] } },
+      { l: 2, n: "Spread tạo object mới, chép từng trường lớp ngoài. Trường address chép <b>địa chỉ</b> ①.", p: { b: ['name: "An"', ["address → ①", "pc"]] } },
+      { l: 3, n: "Đổi name của b: chỉ b đổi.", p: { b: [['name: "Bình"', "ok"], ["address → ①", "pc"]] } },
+      { l: 4, n: "a không bị ảnh hưởng.", p: { out: [["An", "ok"]] } }] },
+  { name: "Trường lồng bên trong", code: ['const a = { name: "An", address: { city: "HCM" } };', "const b = { ...a };", 'b.address.city = "HN";', "console.log(a.address.city);", 'const c = { ...a, address: { ...a.address, city: "ĐN" } };'],
+    panels: [["a", "a trỏ tới"], ["b", "b trỏ tới"], ["c", "c trỏ tới"], ["ad", "object address"], ["out", "Console"]],
+    steps: [
+      { l: [1, 2], n: "a và b dùng chung object ①.", p: { a: ['name: "An"', ["address → ①", "pc"]], b: ['name: "An"', ["address → ①", "pc"]], ad: ['① city: "HCM"'] } },
+      { l: 3, n: "Sửa qua b nhưng object ① là của chung.", p: { ad: [['① city: "HN"', "bad"]] } },
+      { l: 4, n: "a cũng bị đổi! Đây là lỗi rất hay gặp khi cập nhật state React.", p: { out: [["HN", "bad"]] } },
+      { l: 5, n: "Cách đúng: spread <b>từng tầng</b> cần sửa, tạo object ② riêng.", p: { c: ['name: "An"', ["address → ②", "ok"]], ad: ['① city: "HN"', ['② city: "ĐN"', "ok"]] } }] },
+]);
+
+sim("#simMod", [
+  { name: "Thứ tự nạp", code: ["// app.js", 'import { render } from "./render.js";', 'import { getAll } from "./api.js";', "render(getAll());", "", "// render.js", 'import { money } from "./format.js";', "", "// api.js, format.js: không import gì"],
+    panels: [["net", "Tải file"], ["run", "Đã chạy (theo thứ tự)"]],
+    steps: [
+      { l: 1, n: "Trình duyệt tải app.js và đọc các dòng import <b>trước khi chạy</b>.", p: { net: ["app.js"] } },
+      { l: [2, 3], n: "Tải tiếp hai file app.js cần.", p: { net: ["app.js", ["render.js", "pc"], ["api.js", "pc"]] } },
+      { l: 7, n: "render.js lại cần format.js. Khi tải đủ cây phụ thuộc mới bắt đầu chạy.", p: { net: ["app.js", "render.js", "api.js", ["format.js", "pc"]] } },
+      { l: 7, n: "Chạy từ lá lên gốc: format.js trước, vì render.js cần nó.", p: { run: ["1. format.js"] } },
+      { l: [2, 3], n: "Rồi render.js, api.js.", p: { run: ["1. format.js", "2. render.js", "3. api.js"] } },
+      { l: 4, n: "app.js chạy cuối cùng, mọi thứ nó cần đã sẵn sàng. Mỗi module chỉ chạy <b>một lần</b> dù được import nhiều nơi.", p: { run: ["1. format.js", "2. render.js", "3. api.js", ["4. app.js", "ok"]] } }] },
+  { name: "Phụ thuộc vòng", code: ["// a.js", 'import { b } from "./b.js";', "export const a = 1;", "", "// b.js", 'import { a } from "./a.js";', "export const b = a + 1;"],
+    panels: [["run", "Trạng thái"]],
+    steps: [
+      { l: 2, n: "a.js cần b.js nên b.js phải chạy trước.", p: { run: ["a.js: chờ b.js"] } },
+      { l: 6, n: "b.js lại cần a.js, nhưng a.js đang chờ: tạo thành vòng.", p: { run: ["a.js: chờ b.js", ["b.js: cần a.js", "bad"]] } },
+      { l: 7, n: "b.js chạy khi <code>a</code> chưa có giá trị → <b>ReferenceError</b>. Cách sửa: tách phần dùng chung sang module thứ ba.", p: { run: [["Cannot access 'a' before initialization", "bad"]] } }] },
+]);
+
+sim("#simTry", ["Có lỗi", "Không lỗi"].map((name, k) => ({ name, code: ["function load(text) {", "  try {", "    const data = JSON.parse(text);", "    return data;", "  } catch (err) {", '    console.error("Lỗi:", err.message);', "    return [];", "  } finally {", '    console.log("Tắt loading");', "  }", "}", k ? "load('[1,2]');" : "load('{hỏng');"],
+  panels: [["out", "Console"], ["ret", "Giá trị trả về"]],
+  steps: k ? [
+    { l: [12, 2, 3], n: "Parse thành công.", p: { out: [] } },
+    { l: 4, n: "Gặp return, nhưng hàm <b>chưa thoát ngay</b> vì còn finally. Khối catch bị bỏ qua.", p: { ret: ["[1, 2] (chờ)"] } },
+    { l: 9, n: "finally chạy.", p: { out: ["Tắt loading"] } },
+    { l: 12, n: "Bây giờ hàm mới trả về.", p: { ret: [["[1, 2]", "ok"]] } }] : [
+    { l: [12, 2, 3], n: "JSON.parse ném lỗi. Các dòng còn lại trong try bị bỏ qua.", p: { out: [] } },
+    { l: 6, n: "Nhảy vào catch, <code>err</code> chứa thông tin lỗi.", p: { out: [["Lỗi: Expected property name…", "bad"]] } },
+    { l: 7, n: "catch chuẩn bị trả về mảng rỗng.", p: { ret: ["[] (chờ)"] } },
+    { l: 9, n: "finally vẫn chạy.", p: { out: [["Lỗi: Expected property name…", "bad"], "Tắt loading"] } },
+    { l: 12, n: "Trang không sập, người dùng thấy danh sách rỗng.", p: { ret: [["[]", "ok"]] } }] })));
+
+/* array method visualizer */
+const SRC = [3, 8, 5, 10];
+const AR = {
+  map: { c: "arr.map(n => n * 2)", d: "Biến đổi từng phần tử, kết quả luôn cùng độ dài.", f: (n, r) => { r.push(n * 2); return [1, `${n} × 2 = ${n * 2}`]; } },
+  filter: { c: "arr.filter(n => n > 4)", d: "Giữ phần tử thỏa điều kiện.", f: (n, r) => { if (n > 4) r.push(n); return [n > 4, `${n} > 4? ${n > 4}`]; } },
+  find: { c: "arr.find(n => n > 4)", d: "Phần tử đầu tiên thỏa, dừng ngay khi thấy.", f: (n, r) => { const y = n > 4; if (y) r.push(n); return [y, `${n} > 4? ${y}`, y]; } },
+  some: { c: "arr.some(n => n > 4)", d: "Có ít nhất một phần tử thỏa? Dừng khi gặp true.", f: (n, r) => { const y = n > 4; r[0] = y; return [y, `${n} > 4? ${y}`, y]; } },
+  every: { c: "arr.every(n => n > 4)", d: "Tất cả đều thỏa? Dừng khi gặp false.", f: (n, r) => { const y = n > 4; r[0] = y; return [y, `${n} > 4? ${y}`, !y]; } },
+  reduce: { c: "arr.reduce((sum, n) => sum + n, 0)", d: "Gom cả mảng thành một giá trị.", f: (n, r) => { const s = r[0] || 0; r[0] = s + n; return [1, `sum: ${s} + ${n} = ${s + n}`]; } },
+};
+let arM = "map", arT = 0;
+$("#arSeg").innerHTML = Object.keys(AR).map((k) => `<button type="button" data-m="${k}">${k}</button>`).join("");
+function arReset() {
+  clearInterval(arT);
+  $$("#arSeg button").forEach((b) => b.classList.toggle("on", b.dataset.m === arM));
+  $("#arCode").textContent = AR[arM].c; $("#arNote").textContent = AR[arM].d; $("#arOut").innerHTML = "";
+  $("#arIn").innerHTML = SRC.map((n) => `<span class="cell">${n}</span>`).join("");
+}
+$("#arSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { arM = b.dataset.m; arReset(); } });
+$("#arRun").addEventListener("click", () => {
+  arReset(); const r = [], cells = $$("#arIn .cell"); let i = 0;
+  const step = () => {
+    cells.forEach((c) => c.classList.remove("now"));
+    if (i >= SRC.length) { clearInterval(arT); return; }
+    const [ok, note, end] = AR[arM].f(SRC[i], r);
+    cells[i].classList.add("now", ok ? "yes" : "no");
+    $("#arNote").textContent = note + (end ? " → dừng tại đây" : "");
+    $("#arOut").innerHTML = r.map((x) => `<span class="cell yes">${x}</span>`).join("");
+    i = end ? SRC.length : i + 1;
+  };
+  step(); arT = setInterval(step, 800);
+});
+arReset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vòng đời & cơ chế render</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.rt{display:grid;gap:10px;justify-items:center}
+.rt .r{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rt button{border:1.5px solid var(--border-strong);border-radius:10px;background:var(--surface);padding:7px 12px;font:600 12.5px var(--mono)}
+.rt button small{display:block;font:500 10.5px var(--mono);color:var(--muted)}
+.rt button.hit{border-color:var(--red);background:var(--red-soft)}
+.rt button.src{box-shadow:0 0 0 3px var(--pc)}
+.kd{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kd .col{display:flex;flex-direction:column;gap:5px}
+.kd .it{display:flex;justify-content:space-between;gap:8px;border:1.5px solid var(--border);border-radius:8px;padding:4px 10px;font:12.5px var(--mono);background:var(--surface)}
+.kd .it.new{border-color:var(--ok);background:var(--ok-soft)}.kd .it.edit{border-color:var(--red);background:var(--red-soft)}.kd .it.move{border-color:var(--blue);background:var(--blue-soft)}
+</style>
+</head>
+<body class="p4" data-topic="18">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 4 · ReactJS · Tuần 06</div>
+  <h1>Vòng đời &amp; cơ chế render</h1>
+  <p class="lead">Component <b>xuất hiện</b>, <b>cập nhật</b> rồi <b>biến mất</b>. Mỗi lần cập nhật, React đi qua hai pha: <b>render</b> (tính toán) và <b>commit</b> (ghi ra DOM). Hiểu chuỗi này thì bạn giải thích được hầu hết lỗi React.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 06 · tr. 2–16, 31–36</span><span class="chip">8 mục</span><span class="chip">4 mô phỏng</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Kể đúng thứ tự: trigger → render → commit → paint → effect.</li>
+    <li>Phân biệt re-render với remount, biết khi nào state bị mất.</li>
+    <li>Tìm ra vì sao một component render lại.</li>
+    <li>Viết component thuần khiết và hiểu StrictMode.</li>
+  </ol>
+</header>
+
+<section class="sec" id="lifecycle" data-title="Vòng đời component">
+  <h2>Vòng đời component</h2>
+  <div class="grid3">
+    <div class="card"><h4>Mount</h4>Component xuất hiện lần đầu trên trang.</div>
+    <div class="card"><h4>Update</h4>State, props hoặc context đổi, component tính lại UI. Có thể lặp nhiều lần.</div>
+    <div class="card"><h4>Unmount</h4>Component bị gỡ khỏi trang. Phải dọn timer, listener, kết nối.</div>
+  </div>
+  <div class="play" data-title="Xem vòng đời thật: class bên trái, function bên phải" data-h="430">
+    <textarea data-part="jsx">
+      import React, { useState, useEffect } from "react";
+
+      class ClassBox extends React.Component {
+        componentDidMount() { console.log("class: didMount"); }
+        componentDidUpdate(prev) {
+          if (prev.n !== this.props.n) console.log("class: didUpdate", prev.n, "→", this.props.n);
+        }
+        componentWillUnmount() { console.log("class: willUnmount"); }
+        render() { console.log("class: render"); return <p>Class n = {this.props.n}</p>; }
+      }
+
+      function FnBox({ n }) {
+        console.log("hàm: render");
+        useEffect(() => {
+          console.log("hàm: effect với n =", n);
+          return () => console.log("hàm: cleanup của n =", n);
+        }, [n]);
+        return <p>Function n = {n}</p>;
+      }
+
+      export default function App() {
+        const [n, setN] = useState(0);
+        const [show, setShow] = useState(true);
+        return (
+          <>
+            <button onClick={() => setN(n + 1)}>Update</button>{" "}
+            <button onClick={() => setShow(!show)}>{show ? "Unmount" : "Mount"}</button>
+            {show && <ClassBox n={n} />}
+            {show && <FnBox n={n} />}
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Giai đoạn</th><th>Class (trước React 16.8)</th><th>Function + Hooks</th></tr>
+    <tr><td>Mount</td><td>constructor → render → componentDidMount</td><td>gọi hàm → <code>useEffect(…, [])</code></td></tr>
+    <tr><td>Update</td><td>shouldComponentUpdate → render → componentDidUpdate</td><td>gọi hàm → cleanup cũ → effect mới (theo deps)</td></tr>
+    <tr><td>Unmount</td><td>componentWillUnmount</td><td>hàm cleanup</td></tr>
+  </table></div>
+  <details class="deep"><summary>Vì sao bỏ dần class component?</summary>
+    <p>Logic của cùng một việc bị xé ra nhiều method: bật timer ở <code>componentDidMount</code>, tắt ở <code>componentWillUnmount</code>. Với hooks, bật và tắt nằm cạnh nhau trong một effect. Ngoài ra không còn phải <code>bind(this)</code>, và logic tách được thành custom hook để dùng lại.</p>
+    <p>Bốn nhầm lẫn hay gặp: componentDidUpdate <b>không phải</b> render; update <b>không phải</b> mount mới; không phải logic nào cũng nhét vào didUpdate; và lifecycle methods chỉ là API của class, không phải bản chất vòng đời.</p>
+  </details>
+</section>
+
+<section class="sec" id="pipeline" data-title="Hai pha: render và commit">
+  <h2>Hai pha: render và commit</h2>
+  <div class="widget"><div class="widget-title">Từ cú bấm chuột tới pixel trên màn hình</div><p class="widget-sub">Để ý DOM thật chỉ đổi ở đúng một bước.</p><div id="simPipe"></div></div>
+  <div class="grid2">
+    <div class="card"><h4>Render phase: lên kế hoạch</h4><ul><li>React gọi component, nhận cây mô tả mới, so với cây cũ.</li><li>Phải <b>thuần khiết</b>: không fetch, không sửa DOM.</li><li>Có thể bị ngắt, bỏ đi, chạy lại.</li></ul></div>
+    <div class="card"><h4>Commit phase: thi công</h4><ul><li>Ghi thay đổi vào DOM thật, chạy một mạch.</li><li><code>useLayoutEffect</code> chạy ngay sau đó, <b>trước</b> khi vẽ.</li><li><code>useEffect</code> thường chạy <b>sau</b> khi vẽ.</li></ul></div>
+  </div>
+  <div class="order"><script type="application/json">{"q":"Component mount lần đầu. Xếp thứ tự các dòng được in","code":"function App() {\n  console.log(\"render\");\n  useEffect(() => console.log(\"effect\"));\n  useLayoutEffect(() => console.log(\"layout effect\"));\n  return <p ref={() => console.log(\"DOM đã có\")}>Hi</p>;\n}","lang":"jsx","items":["effect","layout effect","render","DOM đã có"],"ans":[2,3,1,0],"why":"Render trước. Commit ghi DOM và gắn ref, rồi useLayoutEffect, trình duyệt vẽ, cuối cùng là useEffect. (Trong cùng một phần tử, ref được gắn trước layout effect của component cha.)"}</script></div>
+</section>
+
+<section class="sec" id="re-render" data-title="Khi nào component render lại?">
+  <h2>Khi nào component render lại?</h2>
+  <p>Bốn nguyên nhân: <b>state</b> của nó đổi, <b>cha</b> render lại, <b>props</b> mới (do cha render), <b>context</b> nó đang dùng đổi. Mặc định, cha render thì <b>cả nhánh con</b> render theo.</p>
+  <div class="widget">
+    <div class="widget-title">Bản đồ lan truyền render</div>
+    <p class="widget-sub">Bấm vào một component để giả lập nó gọi setState. Ô đỏ là các component phải render lại.</p>
+    <div class="viz rt" id="rt"></div>
+    <div class="row" style="margin-top:10px;font-size:.88rem"><label><input type="checkbox" id="rtMemo"> Bọc List bằng <code>memo</code></label><label><input type="checkbox" id="rtObj"> Main truyền <code>style={{…}}</code> mới cho List</label><button class="btn sm" id="rtCtx" type="button">Context user đổi</button></div>
+    <p class="small" id="rtNote" aria-live="polite"></p>
+  </div>
+  <div class="callout"><b class="t">Render lại không có nghĩa là DOM bị vẽ lại</b>React gọi lại hàm, so sánh, rồi chỉ sửa chỗ thật sự khác. Phần lớn lần render rất rẻ. Chỉ tối ưu khi <b>đo thấy chậm</b>.</div>
+</section>
+
+<section class="sec" id="identity" data-title="Danh tính, key & mất state">
+  <h2>Danh tính, key &amp; mất state</h2>
+  <p>State gắn với <b>danh tính</b> của component, gồm: vị trí trong cây, loại component và <code>key</code>. Danh tính giữ nguyên thì chỉ re-render, <b>state còn</b>. Danh tính đổi thì remount, <b>state mất</b>.</p>
+  <div class="play" data-title="Gõ vào cả hai ô rồi đổi người dùng" data-h="340">
+    <textarea data-part="jsx">
+      import { useState, useEffect } from "react";
+
+      function Note({ user, label }) {
+        const [text, setText] = useState("");
+        useEffect(() => {
+          console.log(label, "mount");
+          return () => console.log(label, "unmount");
+        }, []);
+        return (
+          <p>
+            {label}, ghi chú cho <b>{user}</b>:<br />
+            <input value={text} onChange={(e) => setText(e.target.value)} />
+          </p>
+        );
+      }
+
+      export default function App() {
+        const [user, setUser] = useState("An");
+        return (
+          <>
+            <button onClick={() => setUser(user === "An" ? "Bình" : "An")}>Đổi người dùng</button>
+            <Note user={user} label="Không key" />
+            <Note key={user} user={user} label="Có key" />
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <p>Ô “Không key” giữ nguyên ghi chú của An khi đã sang Bình, rất nguy hiểm trong ứng dụng thật. Ô “Có key” tạo lại từ đầu cho mỗi người.</p>
+  <h3>Đối chiếu danh sách (reconciliation)</h3>
+  <div class="widget">
+    <div class="widget-title">React phải làm bao nhiêu việc trên DOM?</div>
+    <p class="widget-sub">Danh sách cũ: A, B, C, D. Chọn thay đổi và loại key.</p>
+    <div class="row"><div class="seg" id="kdOp"></div><div class="seg" id="kdKey"></div></div>
+    <div class="kd" style="margin-top:12px"><div class="col" id="kdOld"></div><div class="col" id="kdNew"></div></div>
+    <p class="small" id="kdNote" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="sec" id="pure" data-title="Component thuần khiết">
+  <h2>Component thuần khiết</h2>
+  <p>Một hàm là <b>pure</b> khi cùng đầu vào thì luôn cùng đầu ra, và không làm thay đổi gì bên ngoài nó. Với component, đầu vào là <b>props, state, context</b>.</p>
+  <div class="play" data-title="Tách trà của khách: bấm Render lại vài lần" data-h="350" data-strict>
+    <textarea data-part="jsx">
+      import { useState } from "react";
+
+      let guest = 0;
+      function BadCup() {
+        guest = guest + 1;                      // sửa biến bên ngoài khi render
+        return <li>Khách số {guest}</li>;
+      }
+
+      function GoodCup({ guest }) {             // chỉ phụ thuộc props
+        return <li>Khách số {guest}</li>;
+      }
+
+      export default function App() {
+        const [, setTick] = useState(0);
+        return (
+          <>
+            <button onClick={() => setTick((t) => t + 1)}>Render lại</button>
+            <p>Không thuần khiết:</p>
+            <ul><BadCup /><BadCup /><BadCup /></ul>
+            <p>Thuần khiết:</p>
+            <ul><GoodCup guest={1} /><GoodCup guest={2} /><GoodCup guest={3} /></ul>
+          </>
+        );
+      }
+    </textarea>
+  </div>
+  <p>Khung này bật <b>StrictMode</b> nên component chạy hai lần: bản lỗi ra 2, 4, 6 thay vì 1, 2, 3.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Trong lúc render</th><th>Được không?</th><th>Làm thế nào cho đúng</th></tr>
+    <tr><td>Tính <code>items.filter(…)</code>, ghép chuỗi</td><td>Được</td><td>Cứ tính trực tiếp</td></tr>
+    <tr><td>Tạo mảng cục bộ rồi <code>push</code> vào nó</td><td>Được</td><td>Mảng mới sinh trong lần render này, không ai khác dùng</td></tr>
+    <tr><td><code>props.user.name = …</code>, <code>props.items.sort()</code></td><td>Không</td><td>Tạo bản sao: <code>[...items].sort()</code></td></tr>
+    <tr><td><code>fetch</code>, <code>document.title = …</code></td><td>Không</td><td>Đặt trong event handler hoặc <code>useEffect</code></td></tr>
+    <tr><td><code>new Date()</code>, <code>Math.random()</code></td><td>Không</td><td><code>useState(() =&gt; new Date())</code>; cần chạy tiếp thì cập nhật bằng timer trong effect</td></tr>
+  </table></div>
+  <p><b>Event handler không cần thuần khiết</b>: nó chạy khi người dùng thao tác, không phải lúc render, nên được set state, gọi API.</p>
+  <div class="play" data-title="Thử thách: sửa bảng xếp hạng cho thuần khiết" data-h="380" data-strict>
+    <textarea data-part="jsx">
+      const players = [{ name: "An", score: 5 }, { name: "Bình", score: 9 }, { name: "Chi", score: 7 }];
+      let rank = 0;
+
+      function Row({ player }) {
+        rank++;                                        // lỗi 1
+        player.name = player.name.toUpperCase();       // lỗi 2
+        return <li>#{rank} {player.name}: {player.score}</li>;
+      }
+
+      function Board({ players }) {
+        const sorted = players.sort((a, b) => b.score - a.score);   // lỗi 3
+        return <ul>{sorted.map((p) => <Row key={p.name} player={p} />)}</ul>;
+      }
+
+      export default function App() {
+        return <Board players={players} />;
+      }
+    </textarea>
+    <textarea data-part="test">
+      check("hiện đúng #1 BÌNH, #2 CHI, #3 AN", (t) => t.qa("li").map((x) => x.textContent).join("|") === "#1 BÌNH: 9|#2 CHI: 7|#3 AN: 5");
+      check("dữ liệu gốc không bị đổi tên", () => players.some((p) => p.name === "An") && players.some((p) => p.name === "Chi"));
+      check("mảng gốc giữ nguyên thứ tự", () => players.map((p) => p.score).join() === "5,9,7");
+    </textarea>
+    <textarea data-part="sol">
+      const players = [{ name: "An", score: 5 }, { name: "Bình", score: 9 }, { name: "Chi", score: 7 }];
+
+      function Row({ player, rank }) {
+        return <li>#{rank} {player.name.toUpperCase()}: {player.score}</li>;
+      }
+
+      function Board({ players }) {
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        return <ul>{sorted.map((p, i) => <Row key={p.name} player={p} rank={i + 1} />)}</ul>;
+      }
+
+      export default function App() {
+        return <Board players={players} />;
+      }
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="strict-mode" data-title="StrictMode">
+  <h2>StrictMode</h2>
+  <p><code>&lt;StrictMode&gt;</code> chỉ hoạt động khi phát triển, không ảnh hưởng bản production. Nó cố ý:</p>
+  <ul>
+    <li><b>render mỗi component thêm một lần</b>, để lộ component không thuần khiết;</li>
+    <li>chạy thêm một vòng <b>setup → cleanup → setup</b> của effect khi mount, để lộ effect quên dọn dẹp;</li>
+    <li>gọi thêm lần nữa hàm khởi tạo state, updater và reducer.</li>
+  </ul>
+  <div class="play" data-title="Effect quên cleanup bị StrictMode bắt quả tang" data-h="300" data-strict>
+    <textarea data-part="jsx">
+      import { useEffect } from "react";
+
+      let connections = 0;
+
+      function ChatRoom() {
+        useEffect(() => {
+          connections++;
+          console.log("kết nối, đang mở:", connections);
+          // Bỏ comment dòng dưới: số kết nối sẽ về đúng 1
+          // return () => { connections--; console.log("ngắt, đang mở:", connections); };
+        }, []);
+        return <h3>Phòng chat</h3>;
+      }
+
+      export default function App() {
+        return <ChatRoom />;
+      }
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">Thấy log in hai lần?</b>Đừng tắt StrictMode. Hãy kiểm tra: code có chạy đúng khi lặp lại không? Đúng thì không cần sửa gì.</div>
+</section>
+
+<section class="sec" id="the-ghi-nho" data-title="Thẻ ghi nhớ" data-kind="qz">
+  <h2>Thẻ ghi nhớ</h2>
+  <div class="cards">
+    <div class="fc"><div class="front">Re-render và remount?</div><div class="back">Re-render: gọi lại hàm, giữ state. Remount: hủy bản cũ, tạo bản mới, state về ban đầu.</div></div>
+    <div class="fc"><div class="front">Reconciliation?</div><div class="back">So cây mới với cây cũ để biết phần nào giữ, sửa, thêm, xóa.</div></div>
+    <div class="fc"><div class="front">Batching?</div><div class="back">Gộp nhiều lần set state trong một sự kiện thành một lần render. Xem mô phỏng ở bài useState.</div></div>
+    <div class="fc"><div class="front">Vì sao tách hai pha?</div><div class="back">Render có thể tạm dừng để ưu tiên việc gấp; commit chạy một mạch nên người dùng không thấy UI nửa vời.</div></div>
+    <div class="fc"><div class="front">useLayoutEffect khi nào?</div><div class="back">Cần đo kích thước rồi chỉnh vị trí trước khi người dùng thấy (tooltip). Mặc định dùng useEffect.</div></div>
+    <div class="fc"><div class="front">Ba cấp độ lifecycle?</div><div class="back">Của component (mount → unmount), của một lần render, và của một effect (setup → cleanup).</div></div>
+  </div>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"DOM thật được sửa ở pha nào?","o":["Trigger","Render","Commit","Effect"],"a":2,"why":"Render chỉ tính toán, commit mới ghi vào DOM."},
+    {"q":"Cha render lại, con không đổi props và không bọc memo. Con có render không?","o":["Có","Không","Chỉ khi có state","Chỉ ở production"],"a":0,"why":"Mặc định cả nhánh con render theo cha."},
+    {"q":"Đổi <code>key</code> của <code>&lt;Profile&gt;</code> từ 1 sang 2 thì?","o":["Chỉ render lại","Unmount bản cũ, mount bản mới, state reset","Báo lỗi","Không có gì"],"a":1,"why":"key khác nghĩa là danh tính khác."},
+    {"q":"Việc nào được phép trong lúc render?","o":["fetch dữ liệu","document.title = \"…\"","items.filter(…)","localStorage.setItem"],"a":2,"why":"filter là phép tính thuần, không động vào bên ngoài."},
+    {"q":"<code>{isA ? &lt;Form /&gt; : &lt;Form /&gt;}</code> khi isA đổi, state của Form?","o":["Mất","Giữ nguyên","Ngẫu nhiên","Lỗi"],"a":1,"why":"Cùng vị trí, cùng loại, không key nên là cùng một danh tính. Muốn tách thì đặt key khác nhau."},
+    {"q":"Production có render hai lần vì StrictMode không?","o":["Có","Không"],"a":1,"why":"StrictMode chỉ kiểm tra khi phát triển."},
+    {"q":"<code>useEffect</code> so với lúc trình duyệt vẽ?","o":["Thường chạy sau khi vẽ","Luôn chạy trước khi render","Chạy trong render","Chạy ở server"],"a":0,"why":"Nhờ vậy effect không chặn hiển thị."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc, hl, sim, compileJSX } = T;
+sim("#simPipe", [{ name: "", lang: "jsx", code: ["function Cart() {", "  const [n, setN] = useState(0);", "  useEffect(() => {", "    document.title = `Giỏ (${n})`;", "  }, [n]);", "  return (", "    <div>", "      <h1>Giỏ hàng</h1>", "      <button onClick={() => setN(n + 1)}>{n}</button>", "    </div>", "  );", "}"],
+  panels: [["ph", "Giai đoạn"], ["v", "Mô tả UI mới (cây React)"], ["d", "DOM thật"], ["s", "Người dùng thấy"]], steps: [
+    { l: 9, n: "<b>Trigger</b>: bấm nút, gọi setN(1). Chưa có gì thay đổi ngay, chỉ là yêu cầu render.", p: { ph: [["1. Trigger", "pc"]], v: [], d: ["h1: Giỏ hàng", "button: 0"], s: ["Giỏ hàng [0]"] } },
+    { l: [1, 2, 6, 7, 8, 9, 10], n: "<b>Render</b>: React gọi lại Cart() với n = 1 và nhận mô tả mới. DOM chưa đổi.", p: { ph: [["2. Render", "pc"]], v: ["h1: Giỏ hàng", "button: 1"] } },
+    { l: 9, n: "<b>Reconciliation</b>: so với cây cũ. h1 giống hệt, chỉ chữ trong button khác.", p: { ph: [["3. Đối chiếu", "pc"]], v: [["h1: giống", "ok"], ["button: 0 → 1", "bad"]] } },
+    { l: 9, n: "<b>Commit</b>: chỉ sửa đúng một text node trong button.", p: { ph: [["4. Commit", "pc"]], d: ["h1: Giỏ hàng", ["button: 1", "ok"]] } },
+    { n: "<b>Paint</b>: trình duyệt vẽ, người dùng thấy số mới.", p: { ph: [["5. Paint", "pc"]], s: [["Giỏ hàng [1]", "ok"]] } },
+    { l: [3, 4, 5], n: "<b>Effect</b>: n đổi nên effect chạy, cập nhật tiêu đề tab.", p: { ph: [["6. Effect", "pc"]], s: ["Giỏ hàng [1]", ["tab: Giỏ (1)", "ok"]] } }] }]);
+
+/* render propagation */
+const RT = { App: [], Header: ["App"], Main: ["App"], Avatar: ["Header"], Filter: ["Main"], List: ["Main"], Item1: ["List"], Item2: ["List"] };
+const kids = (n) => Object.keys(RT).filter((k) => RT[k][0] === n);
+const cnt = {}; Object.keys(RT).forEach((k) => (cnt[k] = 1));
+function rtGo(src, ctx) {
+  const memo = $("#rtMemo").checked, obj = $("#rtObj").checked, hit = new Set();
+  const walk = (n) => { hit.add(n); kids(n).forEach((k) => { if (k === "List" && memo && !(obj && n === "Main")) return; walk(k); }); };
+  if (ctx) walk("Avatar"); else if (src) walk(src);
+  hit.forEach((k) => cnt[k]++);
+  const b = (n) => `<button type="button" data-n="${n}" class="${hit.has(n) ? "hit" : ""}${n === src ? " src" : ""}">${n}${n === "Avatar" ? "<small>dùng context user</small>" : ""}${n === "List" && memo ? "<small>memo</small>" : ""}<small>đã render ${cnt[n]} lần</small></button>`;
+  $("#rt").innerHTML = [["App"], ["Header", "Main"], ["Avatar", "Filter", "List"], ["Item1", "Item2"]].map((r) => `<div class="r">${r.map(b).join("")}</div>`).join("");
+  if (ctx) $("#rtNote").innerHTML = "Chỉ component <b>đọc context</b> (và nhánh con của nó) render lại, dù cha không render.";
+  else if (src) $("#rtNote").innerHTML = `<b>${src}</b> đổi state → ${hit.size} component render.` + (hit.has("Main") && memo ? (obj ? " memo vô dụng: object <code>style</code> tạo mới mỗi lần nên props luôn khác. Khắc phục bằng <code>useMemo</code> hoặc đưa object ra ngoài." : " List được bỏ qua vì props không đổi.") : "");
+}
+$("#rt").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) rtGo(b.dataset.n); });
+$("#rtCtx").addEventListener("click", () => rtGo(null, true));
+["rtMemo", "rtObj"].forEach((i) => $("#" + i).addEventListener("change", () => { rtGo(null); $("#rtNote").textContent = "Bây giờ bấm Main hoặc App để so sánh."; }));
+rtGo(null); $("#rtNote").textContent = "Thử bấm Item1, rồi Main, rồi App.";
+
+/* keyed diff */
+const OPS = { "Thêm X lên đầu": ["X", "A", "B", "C", "D"], "Xóa B": ["A", "C", "D"], "Đảo ngược": ["D", "C", "B", "A"], "Thêm X xuống cuối": ["A", "B", "C", "D", "X"] };
+let kop = "Thêm X lên đầu", kkey = "key = index";
+const seg = (id, ks, cur, fn) => { $(id).innerHTML = ks.map((k) => `<button type="button">${k}</button>`).join(""); const set = () => $$(id + " button").forEach((b) => b.classList.toggle("on", b.textContent === cur())); $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { fn(b.textContent); set(); kdraw(); } }); set(); };
+function kdraw() {
+  const old = ["A", "B", "C", "D"], nw = OPS[kop], byId = kkey === "key = id";
+  let work = 0, last = -1;
+  const it = (t, c, m) => `<div class="it ${c}"><span>${t}</span><span>${m}</span></div>`;
+  $("#kdOld").innerHTML = `<b class="small">Cũ</b>` + old.map((x, i) => { const gone = byId ? !nw.includes(x) : i >= nw.length; if (gone) work++; return it(x, gone ? "edit" : "", (byId ? "key " + x : "key " + i) + (gone ? " · xóa" : "")); }).join("");
+  $("#kdNew").innerHTML = `<b class="small">Mới</b>` + nw.map((x, i) => {
+    let c = "", m = "giữ nguyên";
+    if (byId) { const o = old.indexOf(x); if (o < 0) { c = "new"; m = "tạo mới"; work++; } else if (o < last) { c = "move"; m = "di chuyển"; work++; } else last = o; }
+    else if (i >= old.length) { c = "new"; m = "tạo mới"; work++; } else if (old[i] !== x) { c = "edit"; m = `sửa ${old[i]} → ${x}`; work++; }
+    return it(x, c, (byId ? "key " + x : "key " + i) + " · " + m);
+  }).join("");
+  $("#kdNote").innerHTML = `<b>${work} thao tác DOM.</b> ` + (byId ? "React nhận ra đúng từng phần tử, state của dòng đi theo dữ liệu." : work > 1 ? "React tưởng dòng 0 vẫn là dòng 0 nên sửa chữ từng dòng, và <b>state (ô nhập, checkbox) ở lại sai dòng</b>." : "Trường hợp này index không gây hại.");
+}
+seg("#kdOp", Object.keys(OPS), () => kop, (v) => (kop = v)); seg("#kdKey", ["key = index", "key = id"], () => kkey, (v) => (kkey = v)); kdraw();
+})();
+</script>
+</body>
+</html>
