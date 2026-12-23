@@ -253,8 +253,10 @@ secs.forEach((s, i) => {
 });
 const finish = document.createElement("div");
 const prev = TOPICS[idx - 1], next = TOPICS[idx + 1];
+// topics after LAST_READY have no page yet: send "next" to the week page instead of a 404
+const LAST_READY = "12", nextHref = next && (next.n <= LAST_READY ? `${next.file}.html` : "../Tuan04_JavaScript_Advanced.html");
 finish.innerHTML = `<div class="finish"><p><b>Xong chủ đề “${esc(topic.t)}”?</b><br><span class="muted small">Đánh dấu để roadmap tô xanh ô chủ đề này.</span></p><button class="btn" type="button" id="doneTopic"></button><a class="btn primary" href="${ROOT}">Về lộ trình</a></div>
-  <nav class="pager">${prev ? `<a href="${prev.file}.html"><small>← Chủ đề trước</small><b>${esc(prev.t)}</b></a>` : ""}${next ? `<a class="nx" href="${next.file}.html"><small>Chủ đề tiếp →</small><b>${esc(next.t)}</b></a>` : ""}</nav>`;
+  <nav class="pager">${prev ? `<a href="${prev.file}.html"><small>← Chủ đề trước</small><b>${esc(prev.t)}</b></a>` : ""}${next ? `<a class="nx" href="${nextHref}"><small>Chủ đề tiếp →</small><b>${esc(next.t)}</b></a>` : ""}</nav>`;
 main.append(finish);
 
 function render() {

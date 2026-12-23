@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOM & Sự kiện</title>
+<script>try{var t=JSON.parse(localStorage.getItem('wad-roadmap-theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/topic.css">
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{padding-left:18px;margin-left:10px;border-left:1.5px solid var(--border-strong)}
+.tree li{margin:4px 0}
+.tree button{border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);border-radius:7px;padding:1px 9px;font:600 12px/1.7 var(--mono);text-align:left}
+.tree button.n3{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:500}
+.tree button.n8{border-color:var(--border-strong);background:var(--surface);color:var(--muted);font-weight:500}
+.tree button.on{outline:2px solid var(--pc);outline-offset:2px}
+.sel-line{font:12.5px/1.6 var(--mono);padding:2px 8px;border-left:3px solid transparent;white-space:pre-wrap;color:var(--muted)}
+.sel-line.hit{background:var(--pcs);border-left-color:var(--pc);color:var(--text)}
+.sel-line.first{background:var(--ok-soft);border-left-color:var(--ok)}
+#selIn{flex:1 1 200px;font:13px var(--mono)}
+.bub{border:2px solid var(--blue);background:var(--blue-soft);border-radius:12px;padding:10px 14px 14px;font:600 12.5px var(--mono);cursor:pointer;transition:box-shadow .2s}
+.bub .bub{border-color:var(--violet);background:var(--violet-soft);margin-top:8px}
+.bub>button{margin-top:8px}
+.bub.lit,.bub button.lit{box-shadow:0 0 0 4px var(--pc)}
+.checks{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:.88rem}
+@media (max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="p3" data-topic="12">
+<main>
+<header class="hero">
+  <div class="crumb">Giai đoạn 3 · JavaScript · Tuần 03</div>
+  <h1>DOM &amp; Sự kiện</h1>
+  <p class="lead">Trình duyệt biến file HTML thành một <b>cây đối tượng</b> gọi là DOM. JavaScript <b>tìm</b> phần tử trên cây, <b>sửa</b> nó và <b>lắng nghe</b> sự kiện của người dùng. Mọi giao diện tương tác đều xây trên ba việc này.</p>
+  <div class="chips"><span class="chip pc">Slide Tuần 03 · tr. 30–48, 70–72</span><span class="chip">10 mục</span><span class="chip">mọi ví dụ đều chạy được</span></div>
+  <p class="goals-label">Sau trang này bạn sẽ</p>
+  <ol class="goals">
+    <li>Đọc được cây DOM, phân biệt các loại node, window và document.</li>
+    <li>Truy xuất, đổi nội dung, thuộc tính, class và tạo node mới an toàn.</li>
+    <li>Gắn listener đúng cách, dùng event object, tránh lỗi <code>null</code>.</li>
+    <li>Hiểu bubbling và dùng event delegation cho danh sách động.</li>
+  </ol>
+</header>
+
+<section class="sec" id="mo-hinh-dom" data-title="Mô hình DOM, window, document">
+  <h2>Mô hình DOM, window, document</h2>
+  <p><b>DOM</b> (Document Object Model) là giao diện lập trình cho tài liệu HTML: trình duyệt đọc file HTML, dựng một <b>cây đối tượng</b>, và JavaScript dùng cây đó để truy xuất, thay đổi trang. Sửa DOM là sửa trang đang hiển thị, <b>không sửa file HTML gốc</b>.</p>
+  <div class="grid2">
+    <div class="card"><h4><code>window</code>: cửa sổ trình duyệt</h4>Tồn tại khi mở một tài liệu. Có <code>document</code>, <code>location</code>, <code>history</code>, <code>navigator</code>, <code>screen</code>; các hàm <code>alert()</code>, <code>confirm()</code>, <code>prompt()</code>, <code>open()</code>, <code>close()</code>.</div>
+    <div class="card"><h4><code>document</code>: nội dung trang</h4>Điểm khởi đầu để đi tới mọi phần tử. Có <code>title</code>, <code>body</code>, <code>URL</code>, <code>cookie</code>, <code>forms</code>, <code>images</code>; các hàm <code>getElementById()</code>, <code>createElement()</code>.</div>
+  </div>
+  <p class="small muted"><code>window</code> là đối tượng toàn cục nên có thể bỏ tiền tố: <code>alert("Hi")</code> chính là <code>window.alert("Hi")</code>. Các thuộc tính <code>bgColor</code>, <code>fgColor</code>, <code>linkColor</code> trong slide đã lỗi thời, hãy dùng CSS.</p>
+  <div class="widget">
+    <div class="widget-title">Khám phá cây DOM (ví dụ slide 34)</div>
+    <p class="widget-sub">Bấm vào một node để xem thông tin. Xanh dương = element, xanh lá = text, xám = comment.</p>
+    <div class="split"><div class="viz"><ul class="tree" id="tree"></ul></div><div class="out" id="treeOut" aria-live="polite"></div></div>
+    <label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="treeWs"> Hiện cả text node chỉ chứa khoảng trắng và xuống dòng</label>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Loại node</th><th><code>nodeType</code></th><th>Ví dụ</th></tr>
+    <tr><td>Element</td><td>1</td><td><code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code></td></tr>
+    <tr><td>Text</td><td>3</td><td>Chữ bên trong thẻ, kể cả khoảng trắng giữa hai thẻ</td></tr>
+    <tr><td>Comment</td><td>8</td><td><code>&lt;!-- ghi chú --&gt;</code></td></tr>
+    <tr><td>Document</td><td>9</td><td><code>document</code>, gốc của cây</td></tr>
+  </table></div>
+  <div class="callout"><b class="t">childNodes khác children</b><code>childNodes</code> gồm mọi loại node, kể cả text xuống dòng; <code>children</code> chỉ gồm element. Phần lớn trường hợp bạn cần <code>children</code>.</div>
+</section>
+
+<section class="sec" id="truy-xuat" data-title="Truy xuất phần tử">
+  <h2>Truy xuất phần tử</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Phương thức</th><th>Trả về</th><th>Không tìm thấy</th></tr>
+    <tr><td><code>getElementById("id")</code></td><td>Một phần tử</td><td><code>null</code></td></tr>
+    <tr><td><code>getElementsByTagName("p")</code></td><td>HTMLCollection (tự cập nhật)</td><td>Danh sách rỗng</td></tr>
+    <tr><td><code>getElementsByClassName("c1")</code></td><td>HTMLCollection (tự cập nhật)</td><td>Danh sách rỗng</td></tr>
+    <tr><td><code>querySelector("css")</code></td><td>Phần tử <b>đầu tiên</b> khớp</td><td><code>null</code></td></tr>
+    <tr><td><code>querySelectorAll("css")</code></td><td>NodeList <b>mọi</b> phần tử khớp (chụp tại thời điểm gọi)</td><td>Danh sách rỗng</td></tr>
+  </table></div>
+  <div class="callout bad"><b class="t">Lỗi chính tả trong slide 35</b>Slide ghi <code>getElementByClassName</code>. Tên đúng là <code>getElement<b>s</b>ByClassName</code>, có chữ <b>s</b>, vì hàm trả về một danh sách.</div>
+  <div class="widget">
+    <div class="widget-title">Thử selector</div>
+    <p class="widget-sub">Gõ CSS selector. Mọi dòng tô màu nằm trong querySelectorAll; dòng xanh lá là kết quả của querySelector.</p>
+    <div class="row"><input id="selIn" value=".item" aria-label="CSS selector" spellcheck="false" autocomplete="off"></div>
+    <div class="row" id="selPre" style="margin:8px 0"></div>
+    <div class="viz" id="selView"></div>
+    <div class="out" id="selOut" style="margin-top:10px" aria-live="polite"></div>
+  </div>
+  <div class="play" data-title="Duyệt danh sách và khác biệt giữa hai loại danh sách" data-h="270">
+    <textarea data-part="js">
+      const title = document.querySelector("#page-title");
+      console.log(title.textContent);
+
+      const items = document.querySelectorAll(".item");
+      items.forEach((item) => console.log(item.textContent));
+
+      const live = document.getElementsByClassName("item");
+      const li = document.createElement("li");
+      li.className = "item";
+      li.textContent = "React";
+      document.querySelector("ul").appendChild(li);
+
+      console.log("live:", live.length);     // 4: tự cập nhật
+      console.log("static:", items.length);  // 3: giữ như lúc gọi
+      // live.forEach(...)  → lỗi, HTMLCollection không có forEach
+      console.log([...live].map((x) => x.textContent));
+    </textarea>
+    <textarea data-part="html">
+      <h1 id="page-title">Khóa học Web</h1>
+      <ul>
+        <li class="item">HTML</li>
+        <li class="item">CSS</li>
+        <li class="item">JavaScript</li>
+      </ul>
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="thay-doi" data-title="Đổi nội dung, attribute, class">
+  <h2>Đổi nội dung, attribute, class</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Cách ghi</th><th>Chuỗi <code>"&lt;b&gt;mới&lt;/b&gt;"</code> thành</th><th>Dùng khi</th></tr>
+    <tr><td><code>innerHTML</code></td><td><b>mới</b> (thẻ được phân tích)</td><td>HTML do chính bạn viết</td></tr>
+    <tr><td><code>textContent</code></td><td>&lt;b&gt;mới&lt;/b&gt; (chữ nguyên văn)</td><td><b>Mặc định</b>, nhất là với dữ liệu người dùng</td></tr>
+    <tr><td><code>innerText</code></td><td>&lt;b&gt;mới&lt;/b&gt; (chữ nguyên văn)</td><td>Khi đọc, chỉ lấy phần chữ đang hiển thị</td></tr>
+  </table></div>
+  <div class="play" data-title="Attribute, style và classList" data-h="290">
+    <textarea data-part="js">
+      const a = document.querySelector("a");
+      a.href = "https://www.example.com";     // attribute
+      a.target = "_blank";
+      a.style.color = "red";                  // style nội tuyến
+      a.style.textDecoration = "none";        // text-decoration → camelCase
+
+      const box = document.querySelector(".box");
+      box.classList.add("big");
+      box.classList.remove("old");
+      console.log(box.className);
+
+      document.querySelector("#toggle").addEventListener("click", () => {
+        const on = box.classList.toggle("active");
+        console.log("active =", on);          // toggle trả về true/false
+      });
+    </textarea>
+    <textarea data-part="html">
+      <a href="#">Click me!</a>
+      <div class="box old">Hộp</div>
+      <button id="toggle">Bật/tắt .active</button>
+    </textarea>
+    <textarea data-part="css">
+      .box { padding: 10px; margin: 10px 0; border: 2px solid #999; }
+      .big { font-size: 1.4rem; }
+      .active { background: gold; border-color: orange; }
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">Nên đổi class, không viết nhiều style trong JS</b>CSS giữ phần trình bày, JavaScript chỉ bật/tắt class. Gán <code>className = "active"</code> sẽ <b>xóa hết class cũ</b>, còn <code>classList</code> thì không.</div>
+  <h3>Gắn dữ liệu riêng bằng <code>data-*</code></h3>
+  <p>Thuộc tính <code>data-course-id</code> trong HTML đọc bằng <code>dataset.courseId</code> trong JS (gạch nối đổi thành camelCase). Giá trị luôn là <b>chuỗi</b>.</p>
+  <div class="play" data-title="Đọc data-* từ nút được bấm" data-h="150">
+    <textarea data-part="js">
+      const button = document.querySelector("button");
+      button.addEventListener("click", () => {
+        console.log(button.dataset.courseId);
+        console.log(typeof button.dataset.price);   // "string"
+        console.log(Number(button.dataset.price) + 1);
+      });
+    </textarea>
+    <textarea data-part="html">
+      <button data-course-id="web101" data-price="500">Xem chi tiết</button>
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="tao-node" data-title="Tạo & thêm node an toàn">
+  <h2>Tạo &amp; thêm node an toàn</h2>
+  <div class="flow">
+    <div class="fnode"><b>1. Tạo</b><code>createElement("li")</code></div>
+    <div class="fnode"><b>2. Điền</b><code>li.textContent = name</code></div>
+    <div class="fnode"><b>3. Gắn vào cây</b><code>list.appendChild(li)</code></div>
+  </div>
+  <p>Node mới <b>chưa hiện trên trang</b> cho đến bước 3. <code>appendChild</code> chèn vào <b>cuối</b> danh sách con. Nếu node đã nằm trong trang, nó sẽ được <b>chuyển chỗ</b> chứ không nhân đôi.</p>
+  <div class="play" data-title="Thêm mục con: hai cách trong slide 47" data-h="280">
+    <textarea data-part="js">
+      const sub = document.querySelector("ul li:nth-child(2) > ul");
+
+      document.querySelector("#dom").addEventListener("click", () => {
+        const li = document.createElement("li");
+        li.textContent = "New Subitem";
+        sub.appendChild(li);
+      });
+
+      document.querySelector("#html").addEventListener("click", () => {
+        // gọn, nhưng chỉ dùng với chuỗi HTML do mình viết
+        sub.insertAdjacentHTML("beforeend", "<li>New Subitem (HTML)</li>");
+      });
+
+      document.querySelector("#del").addEventListener("click", () => {
+        sub.lastElementChild?.remove();   // xóa node
+      });
+    </textarea>
+    <textarea data-part="html">
+      <ul>
+        <li>Item 1</li>
+        <li>Item 2
+          <ul><li>Subitem 2.1</li><li>Subitem 2.2</li></ul>
+        </li>
+        <li>Item 3</li>
+      </ul>
+      <button id="dom">createElement</button>
+      <button id="html">insertAdjacentHTML</button>
+      <button id="del">Xóa cuối</button>
+    </textarea>
+  </div>
+  <h3>Vì sao <code>innerHTML</code> nguy hiểm với dữ liệu người dùng?</h3>
+  <p>Chuỗi đưa vào <code>innerHTML</code> được đọc như HTML, nên người gửi bình luận có thể chèn mã chạy trên máy người xem. Đó là lỗi <b>XSS</b>.</p>
+  <div class="play" data-title="Bấm từng nút và nhìn Console" data-h="250">
+    <textarea data-part="js">
+      const comment = document.querySelector("#comment");
+      const output = document.querySelector("#output");
+
+      document.querySelector("#bad").addEventListener("click", () => {
+        output.innerHTML = comment.value;     // KHÔNG an toàn
+      });
+      document.querySelector("#good").addEventListener("click", () => {
+        output.textContent = comment.value;   // chỉ là chữ
+      });
+    </textarea>
+    <textarea data-part="html">
+      <input id="comment" size="34"
+        value='<img src=x onerror="console.log(`Mã lạ đã chạy!`)">'>
+      <p>
+        <button id="bad">innerHTML</button>
+        <button id="good">textContent</button>
+      </p>
+      <div id="output"></div>
+    </textarea>
+  </div>
+  <div class="callout good"><b class="t">Ưu điểm của DOM API (slide 48)</b>Không phân tích dữ liệu thành HTML, rõ từng phần tử được tạo, dễ gán class, thuộc tính và sự kiện.</div>
+</section>
+
+<section class="sec" id="thoi-diem" data-title="Thời điểm chạy & lỗi null">
+  <h2>Thời điểm chạy &amp; lỗi null</h2>
+  <p>Script chạy trước khi trình duyệt đọc tới phần tử thì <code>querySelector</code> trả về <code>null</code>. Đọc hoặc ghi thuộc tính của <code>null</code> gây <b>TypeError</b> và phần còn lại của script không chạy.</p>
+  <div class="play" data-title="Script đứng trước h1: sớm quá thì null" data-h="250" data-console>
+    <textarea data-part="html">
+      <script>
+        console.log("Chạy ngay:", document.querySelector("h1"));
+
+        document.addEventListener("DOMContentLoaded", () => {
+          const title = document.querySelector("h1");
+          console.log("DOM sẵn sàng:", title.textContent);
+        });
+
+        // Bỏ comment để thấy lỗi:
+        // document.querySelector("h1").textContent = "Mới";
+      </script>
+      <h1>Tiêu đề</h1>
+    </textarea>
+  </div>
+  <div class="grid3">
+    <div class="card"><h4>1. Dùng <code>defer</code></h4><code>&lt;script src="app.js" defer&gt;</code><br><span class="small">Cách gọn nhất cho file ngoài.</span></div>
+    <div class="card"><h4>2. DOMContentLoaded</h4><span class="small">Đặt mã trong listener của <code>document</code>, chạy khi HTML đã đọc xong.</span></div>
+    <div class="card"><h4>3. Kiểm tra trước khi dùng</h4><code>if (button) { … }</code><br><span class="small">Khi phần tử có thể không có trên trang.</span></div>
+  </div>
+  <div class="callout bad"><b class="t">Gặp “… of null” thì kiểm tra</b>(1) selector có đúng không, có thiếu <code>#</code> hay <code>.</code> không; (2) script có chạy trước phần tử không; (3) phần tử có thật sự nằm trên trang này không.</div>
+</section>
+
+<section class="sec" id="su-kien" data-title="Event & event listener">
+  <h2>Event &amp; event listener</h2>
+  <p><b>Event</b> là hành động xảy ra trên trang mà JavaScript có thể phản ứng. <b>Event listener</b> là hàm được chạy khi sự kiện đó xảy ra trên một phần tử.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Nhóm</th><th>Tên sự kiện (dùng với addEventListener)</th></tr>
+    <tr><td>Chuột</td><td><code>click</code>, <code>mouseover</code>, <code>mouseout</code>, <code>mousedown</code>, <code>mouseup</code></td></tr>
+    <tr><td>Bàn phím</td><td><code>keydown</code>, <code>keyup</code></td></tr>
+    <tr><td>Form</td><td><code>input</code> (mỗi lần gõ), <code>change</code> (khi chốt giá trị), <code>focus</code>, <code>blur</code>, <code>submit</code></td></tr>
+    <tr><td>Trang</td><td><code>DOMContentLoaded</code>, <code>load</code>, <code>resize</code></td></tr>
+  </table></div>
+  <h3>Ba cách gắn xử lý</h3>
+  <div class="tabset">
+    <div data-tab="addEventListener (nên dùng)">
+      <textarea class="code-src" data-lang="js">
+        const button = document.querySelector("#save");
+        button.addEventListener("click", () => {
+          console.log("Người dùng đã click");
+        });
+      </textarea>
+      <p>Gắn được <b>nhiều</b> listener cho cùng một sự kiện, gỡ được bằng <code>removeEventListener</code>, tách JS khỏi HTML.</p>
+    </div>
+    <div data-tab="Thuộc tính đối tượng">
+      <textarea class="code-src" data-lang="js">
+        button.onclick = handleSave;   // chỉ giữ MỘT hàm, gán lần sau đè lần trước
+      </textarea>
+      <p>Tên có tiền tố <code>on</code>.</p>
+    </div>
+    <div data-tab="Trong thẻ HTML">
+      <textarea class="code-src" data-lang="html">
+        <button onclick="alert('Đã lưu')">Lưu</button>
+      </textarea>
+      <p>Chú ý lồng dấu <code>"…"</code> và <code>'…'</code>. Trộn JS vào HTML nên khó bảo trì.</p>
+    </div>
+  </div>
+  <div class="callout bad"><b class="t">Truyền hàm, đừng gọi hàm (lỗi trong slide 44)</b><code>window.onload = GreetingMessage();</code> gọi hàm <b>ngay lập tức</b> rồi gán kết quả <code>undefined</code>. Viết đúng: <code>window.onload = GreetingMessage;</code></div>
+  <div class="play" data-title="So sánh onclick, addEventListener và input/change" data-h="290">
+    <textarea data-part="js">
+      const btn = document.querySelector("#save");
+      btn.onclick = () => console.log("onclick 1");
+      btn.onclick = () => console.log("onclick 2");      // đè onclick 1
+
+      btn.addEventListener("click", () => console.log("listener A"));
+      btn.addEventListener("click", () => console.log("listener B"));
+
+      function hello() { console.log("Đã gọi hello"); }
+      // btn.addEventListener("click", hello());   // SAI: chạy ngay
+      btn.addEventListener("click", hello);        // ĐÚNG
+
+      const name = document.querySelector("#name");
+      name.addEventListener("input", () => console.log("input:", name.value));
+      name.addEventListener("change", () => console.log("change:", name.value));
+    </textarea>
+    <textarea data-part="html">
+      <button id="save">Lưu</button>
+      <p><input id="name" placeholder="Gõ rồi bấm ra ngoài"></p>
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="bubbling" data-title="Event object & bubbling">
+  <h2>Event object &amp; bubbling</h2>
+  <p>Khi sự kiện xảy ra, trình duyệt tạo một <b>đối tượng event</b> và tự truyền vào hàm xử lý.</p>
+  <dl class="terms">
+    <dt>event.target</dt><dd>Phần tử <b>gây ra</b> sự kiện (nơi người dùng thật sự bấm).</dd>
+    <dt>event.currentTarget</dt><dd>Phần tử <b>đang gắn listener</b> này.</dd>
+    <dt>event.type, event.key</dt><dd>Tên sự kiện; phím được nhấn (với sự kiện bàn phím).</dd>
+  </dl>
+  <p><b>Bubbling</b>: sự kiện trên phần tử con tiếp tục “nổi” lên từng phần tử cha. Trước đó có pha <b>capturing</b> đi từ ngoài vào trong; listener mặc định chỉ chạy ở pha nổi bọt.</p>
+  <div class="widget">
+    <div class="widget-title">Quan sát sự kiện nổi bọt</div>
+    <p class="widget-sub">Bấm vào nút, vùng tím hoặc vùng xanh. Bật từng tùy chọn rồi bấm lại để so sánh.</p>
+    <div class="split">
+      <div>
+        <div class="bub" id="bOuter">div#outer<div class="bub" id="bMid">div#middle<br><button class="btn sm primary" id="bBtn" type="button">button</button></div></div>
+        <div class="checks">
+          <label><input type="checkbox" id="oCap"> Ghi cả pha capturing</label>
+          <label><input type="checkbox" id="oStop"> #middle gọi <code>stopPropagation()</code></label>
+          <label><input type="checkbox" id="oImm"> button gọi <code>stopImmediatePropagation()</code></label>
+        </div>
+      </div>
+      <div class="out" id="bLog" aria-live="polite">Chưa có sự kiện.</div>
+    </div>
+  </div>
+  <div class="tablewrap"><table>
+    <tr><th>Phương thức</th><th>Ngăn lan truyền</th><th>Ngăn hành động mặc định</th></tr>
+    <tr><td><code>preventDefault()</code></td><td>Không</td><td><b>Có</b> (mở link, gửi form…)</td></tr>
+    <tr><td><code>stopPropagation()</code></td><td><b>Có</b></td><td>Không</td></tr>
+    <tr><td><code>stopImmediatePropagation()</code></td><td><b>Có</b>, và chặn cả các listener còn lại trên cùng phần tử</td><td>Không</td></tr>
+  </table></div>
+  <div class="play" data-title="preventDefault: chặn hành vi mặc định" data-h="240">
+    <textarea data-part="js">
+      document.querySelector("#agree").addEventListener("click", (event) => {
+        event.preventDefault();               // ô không được tích
+        console.log("Bị chặn:", event.target.id);
+      });
+
+      document.querySelector("#phone").addEventListener("keydown", (event) => {
+        // chặn phím ký tự không phải chữ số, vẫn cho Backspace, Tab…
+        if (event.key.length === 1 && !/\d/.test(event.key)) {
+          event.preventDefault();
+          console.log("Chặn phím", event.key);
+        }
+      });
+    </textarea>
+    <textarea data-part="html">
+      <label><input type="checkbox" id="agree"> Tích thử tôi đi</label>
+      <p><input id="phone" placeholder="Chỉ gõ được số"></p>
+    </textarea>
+  </div>
+</section>
+
+<section class="sec" id="delegation" data-title="Event delegation">
+  <h2>Event delegation</h2>
+  <p>Thay vì gắn listener cho từng phần tử con, gắn <b>một listener ở phần tử cha</b> rồi dùng <code>event.target</code> để biết con nào được bấm. Cách này hoạt động nhờ bubbling, và hợp với <b>danh sách động</b> vì phần tử thêm sau vẫn được xử lý.</p>
+  <div class="play" data-title="Thêm mục mới rồi bấm vào nó: cách nào còn hoạt động?" data-h="350">
+    <textarea data-part="js">
+      const list = document.querySelector("#course-list");
+
+      // Cách 1: gắn từng nút → bỏ sót nút thêm sau
+      list.querySelectorAll("button").forEach((b) =>
+        b.addEventListener("click", () => console.log("gắn riêng:", b.dataset.id))
+      );
+
+      // Cách 2: ủy quyền cho cha → nút nào cũng bắt được
+      list.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;                // bấm vào khoảng trống
+        console.log("delegation:", button.dataset.id);
+      });
+
+      let n = 1;
+      document.querySelector("#add").addEventListener("click", () => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.dataset.id = "moi-" + n;
+        b.textContent = "Môn mới " + n++;
+        li.appendChild(b);
+        list.appendChild(li);
+      });
+    </textarea>
+    <textarea data-part="html">
+      <ul id="course-list">
+        <li><button data-id="html"><b>HTML</b> cơ bản</button></li>
+        <li><button data-id="css">CSS</button></li>
+      </ul>
+      <button id="add">+ Thêm môn</button>
+    </textarea>
+  </div>
+  <div class="callout key"><b class="t">Vì sao cần closest("button")?</b>Nếu bấm trúng chữ đậm trong nút, <code>event.target</code> là thẻ <code>&lt;b&gt;</code>, không phải <code>&lt;button&gt;</code>. <code>closest()</code> đi ngược lên để tìm đúng nút.</div>
+</section>
+
+<section class="sec" id="bai-tap" data-title="Bài tập Tuần 03" data-kind="ex">
+  <h2>Bài tập Tuần 03</h2>
+  <h3>Bài 1. Bàn cờ di chuyển bằng chuột</h3>
+  <div class="callout pc"><b class="t">Đề bài (slide 70)</b>Dựng trang HTML là bàn cờ (cờ vua hoặc cờ tướng), cho phép dùng chuột di chuyển quân cờ, <b>chỉ cho phép vào ô đúng</b>.</div>
+  <ol>
+    <li>Tạo 64 ô bằng vòng lặp, lưu tọa độ vào <code>data-r</code>, <code>data-c</code>.</li>
+    <li><code>dragstart</code>: nhớ quân đang kéo.</li>
+    <li><code>dragover</code>: nếu nước đi hợp lệ thì gọi <code>preventDefault()</code>; không gọi thì trình duyệt <b>không cho thả</b>.</li>
+    <li><code>drop</code>: ô đích <code>replaceChildren(quân)</code>, quân tự chuyển khỏi ô cũ.</li>
+  </ol>
+  <details class="reveal"><summary>Xem lời giải mẫu (xe, tượng, mã, vua)</summary>
+  <div class="play" data-title="Kéo thả quân cờ vua" data-h="380" data-note="Bản mẫu có 4 loại quân cùng một bên nên không ăn quân nhau. Hãy tự thêm tốt, hậu, quân đối phương và lượt đi.">
+    <textarea data-part="js">
+      const board = document.querySelector("#board");
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell" + ((r + c) % 2 ? " dark" : "");
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          board.appendChild(cell);
+        }
+      }
+      const at = (r, c) => board.children[r * 8 + c];
+
+      function put(type, icon, r, c) {
+        const p = document.createElement("span");
+        p.textContent = icon;
+        p.dataset.type = type;
+        p.draggable = true;
+        at(r, c).appendChild(p);
+      }
+      put("rook", "♜", 7, 0);
+      put("knight", "♞", 7, 1);
+      put("bishop", "♝", 7, 2);
+      put("king", "♚", 7, 4);
+
+      function canMove(type, from, to) {
+        const r1 = +from.dataset.r, c1 = +from.dataset.c;
+        const r2 = +to.dataset.r, c2 = +to.dataset.c;
+        const dr = Math.abs(r2 - r1), dc = Math.abs(c2 - c1);
+        if (to.firstElementChild) return false;      // ô đã có quân
+        if (type === "knight") return dr * dc === 2;
+        if (type === "king") return Math.max(dr, dc) === 1;
+        if (type === "rook" && dr && dc) return false;
+        if (type === "bishop" && dr !== dc) return false;
+        // xe, tượng: đường đi phải trống
+        const sr = Math.sign(r2 - r1), sc = Math.sign(c2 - c1);
+        for (let i = 1; i < Math.max(dr, dc); i++) {
+          if (at(r1 + sr * i, c1 + sc * i).firstElementChild) return false;
+        }
+        return true;
+      }
+
+      let piece = null;
+      // delegation: một bộ listener cho cả bàn cờ
+      board.addEventListener("dragstart", (e) => {
+        piece = e.target;
+        e.dataTransfer.setData("text/plain", piece.dataset.type);
+      });
+      board.addEventListener("dragover", (e) => {
+        const cell = e.target.closest(".cell");
+        if (piece && cell && canMove(piece.dataset.type, piece.parentElement, cell)) {
+          e.preventDefault();                        // cho phép thả
+        }
+      });
+      board.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const cell = e.target.closest(".cell");
+        cell.replaceChildren(piece);
+        console.log(piece.dataset.type, "→ hàng", cell.dataset.r, "cột", cell.dataset.c);
+      });
+      board.addEventListener("dragend", () => { piece = null; });
+    </textarea>
+    <textarea data-part="html">
+      <div id="board"></div>
+    </textarea>
+    <textarea data-part="css">
+      #board { display: grid; grid-template-columns: repeat(8, 38px); width: max-content; border: 2px solid #543; }
+      .cell { width: 38px; height: 38px; display: grid; place-items: center; background: #f3e3c3; }
+      .cell.dark { background: #b98b5e; }
+      .cell span { font-size: 28px; line-height: 1; cursor: grab; }
+    </textarea>
+  </div>
+  </details>
+
+  <h3>Bài 2. Bé tập tính</h3>
+  <div class="callout pc"><b class="t">Đề bài (slide 71)</b>Nhập hai số, chọn <b>một</b> trong bốn phép tính, bấm Tính để điền kết quả. Báo lỗi khi: rời ô nhập mà dữ liệu không phải số thực; chưa chọn phép tính; chưa điền đủ hai số hợp lệ.</div>
+  <ul>
+    <li>“Rời khỏi ô nhập” là sự kiện <code>blur</code>.</li>
+    <li>Radio cùng <code>name</code> để chỉ chọn được một phép.</li>
+    <li>Dùng <code>Number()</code>, không dùng <code>parseFloat()</code>, vì <code>parseFloat("12abc")</code> vẫn ra 12. Ô trống phải kiểm tra riêng vì <code>Number("")</code> là 0.</li>
+  </ul>
+  <details class="reveal"><summary>Xem lời giải mẫu</summary>
+  <div class="play" data-title="Bé tập tính" data-h="380">
+    <textarea data-part="js">
+      const a = document.querySelector("#a");
+      const b = document.querySelector("#b");
+      const kq = document.querySelector("#kq");
+      const msg = document.querySelector("#msg");
+
+      function isNumber(text) {
+        return text.trim() !== "" && Number.isFinite(Number(text));
+      }
+      function check(input, label) {
+        if (isNumber(input.value)) { msg.textContent = ""; return true; }
+        msg.textContent = `${label} phải là số thực`;
+        return false;
+      }
+      a.addEventListener("blur", () => check(a, "Số thứ nhất"));
+      b.addEventListener("blur", () => check(b, "Số thứ hai"));
+
+      document.querySelector("form").addEventListener("submit", (e) => {
+        e.preventDefault();                 // không tải lại trang
+        kq.value = "";
+        if (!check(a, "Số thứ nhất") || !check(b, "Số thứ hai")) return;
+
+        const op = document.querySelector("[name=op]:checked");
+        if (!op) { msg.textContent = "Chưa chọn phép tính"; return; }
+
+        const x = Number(a.value), y = Number(b.value);
+        if (op.value === "/" && y === 0) { msg.textContent = "Không chia được cho 0"; return; }
+        switch (op.value) {
+          case "+": kq.value = x + y; break;
+          case "-": kq.value = x - y; break;
+          case "*": kq.value = x * y; break;
+          case "/": kq.value = x / y; break;
+        }
+      });
+    </textarea>
+    <textarea data-part="html">
+      <form>
+        <label for="a">Số thứ nhất</label> <input id="a">
+        <label for="b">Số thứ hai</label> <input id="b">
+        <span>Phép tính</span>
+        <div>
+          <label><input type="radio" name="op" value="+"> Cộng</label>
+          <label><input type="radio" name="op" value="-"> Trừ</label>
+          <label><input type="radio" name="op" value="*"> Nhân</label>
+          <label><input type="radio" name="op" value="/"> Chia</label>
+        </div>
+        <span>Thông báo</span> <output id="msg"></output>
+        <label for="kq">Kết quả</label> <input id="kq" readonly>
+        <button>Tính</button>
+      </form>
+    </textarea>
+    <textarea data-part="css">
+      form { display: grid; grid-template-columns: 100px 1fr; gap: 10px; align-items: center; }
+      input:not([type=radio]) { min-width: 0; padding: 4px; }
+      #msg { color: crimson; min-height: 1.5em; }
+      button { grid-column: 2; justify-self: start; }
+    </textarea>
+  </div>
+  </details>
+
+  <h3>Bài 3. Form Đăng ký / Đăng nhập</h3>
+  <p>Đề ở slide 72, làm kèm phần validation. Xem hướng dẫn tại <a href="04-html-form.html#bai-tap">HTML Form · Bài tập: form Đăng ký</a>.</p>
+</section>
+
+<section class="sec" id="tu-kiem-tra" data-title="Tự kiểm tra" data-kind="qz">
+  <h2>Tự kiểm tra</h2>
+  <div class="quiz"><script type="application/json">[
+    {"q":"<code>document.querySelector(\".btn\")</code> trả về gì khi trang có 3 phần tử <code>.btn</code>?","o":["Danh sách 3 phần tử","Phần tử đầu tiên khớp","Phần tử cuối cùng khớp","null"],"a":1,"why":"querySelector chỉ lấy phần tử đầu tiên; muốn lấy tất cả dùng querySelectorAll."},
+    {"q":"Cách nào an toàn để hiển thị bình luận người dùng?","o":["output.innerHTML = comment.value","output.insertAdjacentHTML(\"beforeend\", comment.value)","output.textContent = comment.value","document.write(comment.value)"],"a":2,"why":"textContent coi mọi thứ là chữ; ba cách còn lại phân tích chuỗi thành HTML nên có rủi ro XSS."},
+    {"q":"Đọc <code>data-course-id</code> bằng JavaScript thế nào?","o":["el.dataset.course-id","el.dataset.courseId","el.data.courseId","el.courseId"],"a":1,"why":"Bỏ tiền tố data-, phần gạch nối đổi thành camelCase."},
+    {"q":"<code>btn.addEventListener(\"click\", save());</code> sai ở đâu?","o":["Phải viết \"onclick\"","save được gọi ngay, không đợi click","Thiếu tham số thứ ba","Không sai"],"a":1,"why":"Có dấu () là gọi hàm ngay. Cần truyền chính hàm: save."},
+    {"q":"Bấm vào nút nằm trong <code>div</code> có listener click. <code>event.target</code> và <code>event.currentTarget</code> trong listener của div lần lượt là?","o":["div, div","nút, nút","nút, div","div, nút"],"a":2,"why":"target là nơi bị bấm; currentTarget là phần tử đang gắn listener."},
+    {"q":"Muốn form không tải lại trang khi submit, gọi?","o":["event.stopPropagation()","event.preventDefault()","event.stopImmediatePropagation()","event.target.remove()"],"a":1,"why":"Gửi form là hành động mặc định, chỉ preventDefault mới chặn được."},
+    {"q":"Lợi ích chính của event delegation với danh sách động?","o":["Phần tử thêm sau vẫn được xử lý","Chặn được bubbling","Không cần event object","Trang tải nhanh gấp đôi"],"a":0,"why":"Listener nằm ở cha nên bắt được sự kiện nổi lên từ mọi phần tử con, kể cả con mới."},
+    {"q":"Lỗi <code>Cannot read properties of null</code> khi dùng kết quả querySelector thường do?","o":["Phần tử chưa có hoặc selector sai","Biến khai báo bằng const","Trang có quá nhiều phần tử","Dùng defer"],"a":0,"why":"querySelector trả về null khi không tìm thấy: sai selector, script chạy quá sớm, hoặc trang không có phần tử đó."}
+  ]</script></div>
+</section>
+</main>
+
+<script src="assets/topic.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = T;
+
+/* DOM tree explorer (slide 34) */
+const SRC = `<html>
+<head>
+  <title>DOM Test</title>
+</head>
+<body>
+  <h1>DOM Test Heading</h1>
+  <hr>
+  <!-- Just a comment -->
+  <p id="p1">A paragraph of <em>text</em> is just an example</p>
+  <ul>
+    <li><a href="http://www.yahoo.com">Yahoo!</a></li>
+  </ul>
+</body>
+</html>`;
+const doc = new DOMParser().parseFromString(SRC, "text/html");
+const blank = (n) => n.nodeType === 3 && !n.data.trim();
+const label = (n) => n.nodeType === 1 ? `<${n.localName}${n.id ? ` id="${n.id}"` : ""}>` : n.nodeType === 3 ? (blank(n) ? "#text (khoảng trắng)" : JSON.stringify(n.data.trim())) : n.nodeType === 8 ? `<!--${n.data}-->` : "document";
+let picked = [];
+function drawTree() {
+  picked = [];
+  const ws = $("#treeWs").checked;
+  const walk = (n) => {
+    if (blank(n) && !ws) return "";
+    const i = picked.push(n) - 1;
+    const kids = [...n.childNodes].map(walk).join("");
+    return `<li><button type="button" class="n${n.nodeType}" data-i="${i}">${esc(label(n))}</button>${kids ? `<ul>${kids}</ul>` : ""}</li>`;
+  };
+  $("#tree").innerHTML = walk(doc);
+  pick(picked.findIndex((n) => n.id === "p1"));
+}
+function pick(i) {
+  const n = picked[i];
+  $$("#tree button").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
+  $("#treeOut").textContent = [
+    `nodeName:    ${n.nodeName}`,
+    `nodeType:    ${n.nodeType}`,
+    `parentNode:  ${n.parentNode ? label(n.parentNode) : "null"}`,
+    `childNodes:  ${n.childNodes.length}`,
+    n.children ? `children:    ${n.children.length}` : `nodeValue:   ${JSON.stringify(n.nodeValue)}`,
+    n.nodeType === 1 ? `textContent: ${JSON.stringify(n.textContent.replace(/\s+/g, " ").trim())}` : "",
+  ].filter(Boolean).join("\n");
+}
+$("#tree").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
+$("#treeWs").addEventListener("change", drawTree);
+drawTree();
+
+/* selector lab */
+const SEL = new DOMParser().parseFromString(`<main><h1 id="page-title">Khóa học</h1><ul id="list"><li class="item">HTML</li><li class="item done">CSS</li><li class="item">JavaScript</li></ul><button class="btn" data-id="web101">Đăng ký</button><button class="btn" disabled>Hủy</button></main>`, "text/html");
+const els = [...SEL.body.querySelectorAll("*")];
+const depth = (e) => { let d = 0; while ((e = e.parentElement) && e !== SEL.body) d++; return d; };
+const line = (e) => { const open = e.cloneNode(false).outerHTML.replace(/<\/[^>]+>$/, ""); return "  ".repeat(depth(e)) + open + (e.children.length ? "" : `${e.textContent}</${e.localName}>`); };
+const PRE = [".item", "#page-title", "main", ".item.done", "li:nth-child(2)", "ul > li", "[data-id]", "button:not([disabled])", ".khong-co"];
+$("#selPre").innerHTML = PRE.map((p) => `<button class="btn sm mono" type="button">${esc(p)}</button>`).join("");
+function runSel() {
+  const q = $("#selIn").value.trim();
+  let hits = [], err = "";
+  try { hits = [...SEL.body.querySelectorAll(q)]; } catch (e) { err = q ? "Selector không hợp lệ → trình duyệt ném SyntaxError" : "Hãy nhập selector"; }
+  $("#selView").innerHTML = els.map((e) => `<div class="sel-line${hits.includes(e) ? " hit" : ""}${hits[0] === e ? " first" : ""}">${esc(line(e))}</div>`).join("");
+  $("#selOut").textContent = err || `querySelector(${JSON.stringify(q)})    → ${hits[0] ? line(hits[0]).trim() : "null"}\nquerySelectorAll(${JSON.stringify(q)}) → NodeList(${hits.length})`;
+}
+$("#selIn").addEventListener("input", runSel);
+$("#selPre").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { $("#selIn").value = b.textContent; runSel(); } });
+runSel();
+
+/* bubbling lab: real listeners in both phases */
+const outer = $("#bOuter"), mid = $("#bMid"), btn = $("#bBtn");
+let log = [];
+const add = (t) => { log.push(`${log.length}. ${t}`); $("#bLog").textContent = log.join("\n"); };
+const lit = (el, n) => setTimeout(() => { el.classList.add("lit"); setTimeout(() => el.classList.remove("lit"), 260); }, n * 280);
+const nameOf = (e) => (e === btn ? "button" : "#" + (e === mid ? "middle" : "outer"));
+outer.addEventListener("click", (e) => { log = []; add(`Bấm vào target = ${nameOf(e.target.closest("button, .bub"))}`); }, true);
+[outer, mid, btn].forEach((el) => {
+  el.addEventListener("click", () => { if ($("#oCap").checked) { lit(el, log.length - 1); add(`capturing  ${nameOf(el)}`); } }, true);
+  el.addEventListener("click", (e) => {
+    lit(el, log.length - 1);
+    add(`bubbling   ${nameOf(el)}${el === btn ? " (listener 1)" : ""}`);
+    if (el === btn && $("#oImm").checked) { e.stopImmediatePropagation(); add("⛔ dừng hẳn: listener 2 và các cha không chạy"); }
+    if (el === mid && $("#oStop").checked) { e.stopPropagation(); add("⛔ dừng: #outer không nhận được"); }
+  });
+});
+btn.addEventListener("click", () => add("bubbling   button (listener 2)"));
+})();
+</script>
+</body>
+</html>
