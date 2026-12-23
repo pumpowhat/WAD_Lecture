@@ -133,7 +133,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   $("[data-reset]", el).addEventListener("click", () => { tas.forEach((ta, i) => (ta.value = orig[i])); run(); });
   run();
 }
-$$(".play").forEach(buildPlay);
 
 /* ================= quiz =================
    <div class="quiz"><script type="application/json">[{"q":"…","o":["…"],"a":0,"why":"…"}]</script></div>  (q/o/why may contain HTML) */
@@ -233,6 +232,8 @@ const scrim = document.createElement("div"); scrim.className = "scrim";
 const main = $("main");
 const app = document.createElement("div"); app.className = "app";
 main.before(app); app.append(rail, main);
+// build playgrounds only after <main> has moved: moving an iframe reloads it and logs everything twice
+$$(".play").forEach(buildPlay);
 body.prepend(top, scrim);
 $("#menuBtn").addEventListener("click", () => { rail.classList.add("open"); scrim.classList.add("on"); });
 scrim.addEventListener("click", () => { rail.classList.remove("open"); scrim.classList.remove("on"); });
